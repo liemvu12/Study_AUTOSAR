@@ -7,7 +7,7 @@
  */
 MEMORY
 {
-    FLASH (rx) : ORIGIN = 0x00010000, LENGTH = 192K
+    FLASH (rx) : ORIGIN = 0x00000000, LENGTH = 256K
     RAM (rwx)  : ORIGIN = 0x20000000, LENGTH = 64K
 }
 

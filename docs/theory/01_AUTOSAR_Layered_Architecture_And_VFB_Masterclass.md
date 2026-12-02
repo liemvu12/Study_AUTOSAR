@@ -421,6 +421,22 @@ Dù là chip giá vài USD hay chip siêu an toàn ASIL-D của Infineon giá h�
   }
   ```
 
+###### 5. Ghi Chú Thực Chiến: Static Allocation vs Heap, Bẫy `.rodata` & Kiểm Soát Stack Overflow
+
+1. **Kỷ luật Static Allocation vs Heap (`malloc`/`free`):**
+   * **So sánh 3 cơ chế cấp phát:**
+     * **Heap (`malloc`/`free`):** Chậm (tìm/ghép block, khóa ngắt), tiềm ẩn cả **Memory Leak** lẫn **Phân mảnh (Fragmentation)** $\rightarrow$ có thể còn RAM trống rải rác nhưng `malloc(512)` vẫn trả `NULL` làm sập ECU giữa đường $\rightarrow$ **Cấm trong AUTOSAR Classic (MISRA-C)**.
+     * **Static (`.data` / `.bss`):** Giữ RAM cố định suốt vòng đời (nhìn `.map` lúc rảnh có vẻ "tốn RAM" hơn vì phải cấp sẵn cho cả module chưa dùng thường xuyên như `Buffer1/2[512]` của `DCM`), nhưng ở tình huống xấu nhất (*Worst-Case*) thì **đảm bảo 100% không bao giờ `Out-Of-Memory`**, kiểm soát chính xác từng byte ngay từ lúc Link.
+     * **Stack (`SP` LIFO):** Cấp khi gọi hàm, tự thu hồi ngay khi `return` (tốc độ 1 chu kỳ CPU, không leak, không phân mảnh), dùng cho biến cục bộ, `LR`, và lưu ngữ cảnh khi Task bị preempt.
+
+2. **Bẫy khai báo C với `.rodata` (Flash) vs `.data`/`.bss` (RAM):**
+   * Chỉ biến toàn cục hoặc `static` + `const` có giá trị khởi tạo biết trước lúc biên dịch mới chắc chắn nằm ở **`.rodata` (Flash)**.
+   * **2 bẫy hay gặp:** *(i)* `const` cục bộ trong hàm thiếu `static` vẫn cấp trên Stack RAM; *(ii)* `const char * Names[] = {"A", "B"};` thiếu `const` sau dấu `*` khiến chuỗi ở `.rodata` nhưng bản thân mảng con trỏ `Names[]` vẫn rơi vào `.data` (tốn RAM) — phải viết `const char * const Names[]`.
+
+3. **Stack của Task & 4 hàng rào chống `Stack Overflow`:**
+   * **Stack riêng của Task KHÔNG chứa mã lệnh của Task:** Code hàm Task vẫn chạy trên Flash (`.text`); mảng Stack RAM (ví dụ `TaskIdle_Stack[512]`) chỉ chứa biến cục bộ, `LR`, và bản chụp 16 thanh ghi CPU khi bị Task ưu tiên cao hơn chen ngang. *(Các OS Hook không có Stack riêng mà dùng ké Kernel Stack / Stack hiện hành nên phải viết cực gọn).*
+   * **4 hàng rào khóa tràn Stack:** *(1)* Cấm đệ quy; *(2)* Không khai báo mảng/struct cục bộ lớn trong hàm; *(3)* Tính Worst-Case Call Depth + dự phòng ISR; *(4)* Gieo **Stack Watermark (`0xDEADBEEFU`)** ở đáy Stack trong `StartupHook()` và kiểm tra lại trong `PostTaskHook()`.
+
 ---
 
 ##### C. Tính Phổ Quát Toàn Ngành Ô Tô: Áp Dụng Cho Mọi Dòng Chip & Mọi ECU

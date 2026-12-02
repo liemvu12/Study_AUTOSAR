@@ -32,7 +32,7 @@ DBC (viết tắt của **D**ata**B**ase cho **C**AN) là một định dạng f
 ### Tại sao cần DBC?
 - **Thay thế Excel/Spreadsheet:** Trước đây kỹ sư thường dùng Excel để định nghĩa: byte 0 bit 1 là tín hiệu nhiệt độ... Rất dễ sai sót và khó tự động hóa.
 - **Machine-readable:** File DBC là text thuần túy có cấu trúc chặt chẽ, các công cụ phần mềm (CANoe, CANalyzer) hoặc code (C code generator) có thể đọc (parse) trực tiếp để tự động sinh ra code encode/decode hoặc hiển thị lên đồ thị (graph) ở dạng vật lý.
-- **Communication Contract:** Trong Automotive, OEM (Hãng xe) sẽ thiết kế toàn bộ mạng CAN của xe và gửi file DBC này cho các Tier-1 (Nhà cung cấp ECU). File DBC đóng vai trò là "Hợp đồng giao tiếp". ECU của bạn chỉ được phép phát/nhận đúng như những gì định nghĩa trong DBC.
+- **Communication Interface Specification:** Trong Automotive, OEM thiết kế kiến trúc truyền thông mạng CAN toàn xe và bàn giao file DBC cho các Tier-1 làm đặc tả giao diện truyền thông (Communication Specification). ECU chỉ được phép phát và nhận đúng các frame/signal định nghĩa trong DBC.
 
 ---
 
@@ -125,9 +125,45 @@ BO_ 384 BMS_Status: 8 BMS
   - Muốn gửi PackVoltage = 400.5V. (Factor=0.1, Offset=0).
   - `Raw_Value = (Physical_Value - Offset) / Factor` = (400.5 - 0) / 0.1 = 4005 (Dec) = `0x0FA5` (Hex).
 
-### Byte Order (Intel vs Motorola)
-- **Intel (Little Endian - `@1`):** Start bit được đếm từ LSB (Least Significant Bit) của tín hiệu. Dữ liệu mọc từ bit thấp lên bit cao theo thứ tự byte xuôi. Phổ biến nhất.
-- **Motorola (Big Endian - `@0`):** Start bit được định nghĩa là MSB (Most Significant Bit) của tín hiệu. Dữ liệu chạy ngược từ bit cao xuống thấp, vắt ngang qua các byte theo chiều ngược. Gây nhầm lẫn rất cao khi tính toán bitmask.
+### Byte Order (Intel vs Motorola) & Hiện Thực Bitwise Trong AUTOSAR COM
+- **Intel (Little Endian - `@1`):** Start bit được đếm từ LSB (Least Significant Bit) của tín hiệu. Dữ liệu mọc từ bit thấp lên bit cao theo thứ tự byte xuôi.
+- **Motorola (Big Endian - `@0`):** Start bit được định nghĩa là MSB (Most Significant Bit) của tín hiệu. Dữ liệu chạy ngược từ bit cao xuống thấp, vắt ngang qua các byte theo chiều ngược.
+
+> [!NOTE]
+> **`[CODEBASE REALITY trong repo as]` — Công thức Bitmask Intel vs Motorola thật trong AUTOSAR COM (`Com_misc.c`):**
+> Để thấy rõ vì sao tài liệu DBC nhấn mạnh sự khác biệt giữa `@1` và `@0`, dưới đây là mã nguồn thật của hàm đọc/ghi signal từ `IPduBuffer` 8 byte trong [`Com_misc.c: L46-L72`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L46-L72) và [`Com_misc.c: L151-L210`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L151-L210):
+> - Nếu `endian == COM_BIG_ENDIAN` (Motorola): COM phải quy đổi `bitPosition` sang chỉ số LSB bằng phép XOR `((bitPosition ^ 0x7) + bitSize - 1) ^ 7` rồi ghép 4 byte theo chiều xuôi Big Endian.
+> - Nếu `endian == COM_LITTLE_ENDIAN` (Intel): `lsbIndex = bitPosition`, ghép 4 byte từ `pduDataPtr[3]` ngược về `pduDataPtr[0]`.
+
+```c
+		if(endian == COM_BIG_ENDIAN) {
+			uint32 lsbIndex = ((bitPosition ^ 0x7) + bitSize - 1) ^ 7; // calculate lsb bit index. This could be moved to generator
+			const uint8 *pduDataPtr = comIPduDataPtr + lsbIndex / 8 - 3; // calculate big endian ptr to data
+			uint8 bitShift = lsbIndex % 8;
+			pduData = 0;
+			for(uint32 i = 0; i < 4; i++) {
+				pduData = (pduData << 8) | pduDataPtr[i];
+			}
+			pduData >>= bitShift;
+			if(32 - bitShift < bitSize) {
+				pduData |= pduDataPtr[-1] << (32 - bitShift);
+			}
+		} else if (endian == COM_LITTLE_ENDIAN) {
+			uint32 lsbIndex = bitPosition;
+			const uint8 *pduDataPtr = comIPduDataPtr + (bitPosition/8);
+			uint8 bitShift = lsbIndex % 8;
+			pduData = 0;
+			for(sint32 i = 3; i >= 0; i--) {
+				pduData = (pduData << 8) | pduDataPtr[i];
+			}
+			pduData >>= bitShift;
+			if(32 - bitShift < bitSize) {
+				pduData |= pduDataPtr[4] << (32 - bitShift);
+			}
+		} else {
+			asAssert(0);
+		}
+```
 
 ### Signed Value (Số âm)
 Nếu tín hiệu định nghĩa là có dấu `@1-` (ví dụ Dòng điện xả/sạc `PackCurrent`), Raw Value sử dụng biểu diễn bù hai (Two's complement).
@@ -287,13 +323,42 @@ Trong chuỗi cung ứng kỹ nghệ ô tô tiêu chuẩn, quy trình bàn giao 
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-> 🛠️ **Đoạn mã Python mẫu tự động hóa DBC sang System Signal Mapping (dùng thư viện `cantools`):**
+> 🛠️ **Công Cụ DBC Có Sẵn Ngay Trong Repo `as` (`[CODEBASE REALITY]` vs Toolchain Tham Khảo `cantools`):**
+> Ngoài thư viện phổ biến `cantools` trong hệ sinh thái Python, chính codebase `as` đã tích hợp sẵn bộ công cụ import/export DBC trực tiếp từ ARXML:
+> 1. **CLI DBC Parser ([`ascc.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/py.can.database.access/ascc/ascc.py#L1-L27)):** Phân tích cú pháp file `.dbc` thành cấu trúc Python dict (`boList` $\rightarrow$ `sgList`).
+> 2. **Studio Plugin Import DBC ([`ImportDBC.py: L181-L196`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L181-L196)):** Tự động nạp `.dbc` và cập nhật đồng loạt 4 module ARXML: `modifyEcuCbyCANDBC()` $\rightarrow$ `modifyCanIfbyCANDBC()` $\rightarrow$ `modifyPduRbyCANDBC()` $\rightarrow$ `modifyCombyCANDBC()`. Lưu ý giới hạn hiện tại ở dòng 145: plugin này mặc định ép `Endianess = 'BIG_ENDIAN'` khi sinh thẻ `<Signal>`.
+> 3. **Studio Plugin Export DBC ([`ExportDBC.py: L71-L97`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ExportDBC.py#L71-L97)):** Duyệt `<CanIf>` + `<Com>` từ file cấu hình sạch (như [`config/autosar.arxml: L144-L175`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175)) để xuất ngược ra file `.dbc` chuẩn `BO_ ...` / `SG_ ...`.
+>
+> *Trích dẫn nguyên văn logic sinh ARXML từ DBC trong [`ImportDBC.py: L145-L162`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L145-L162):*
+>
+> ```python
+>         print('WARNING: This plugin only support BIG_ENDIAN(Motorola) Format signals')
+>         for msg in dbc['boList']:
+>             msg = msg['bo']
+>             ipdu = ET.Element('IPdu')
+>             ipdu.attrib['Name'] = msg['name']
+>             ipdu.attrib['PduRef'] = msg['name']
+>             if(msg['node'] == self.CAN_SELF_DBC_NODE):
+>                 ipdu.attrib['Direction'] = 'SEND'
+>             else:
+>                 ipdu.attrib['Direction'] = 'RECEIVE'
+>             slist = ET.Element('SignalList')
+>             for sg in msg['sgList']:
+>                 sg = sg['sg']
+>                 sig = ET.Element('Signal')
+>                 sig.attrib['Name'] = sg['name']
+>                 sig.attrib['Endianess'] = 'BIG_ENDIAN'
+>                 sig.attrib['StartBit'] = str(sg['start'])
+>                 sig.attrib['Size'] = str(sg['size'])
+> ```
+>
+> *Và ví dụ dùng thư viện ngoài `cantools` (đoạn mã minh họa bổ sung khi viết script CI/CD độc lập):*
 > ```python
 > import cantools
-> 
+>
 > # Nạp file DBC
 > db = cantools.database.load_file('BMS_System.dbc')
-> 
+>
 > # Tự động duyệt qua toàn bộ Messages và Signals để xuất sang định dạng AUTOSAR mapping
 > for message in db.messages:
 >     print(f"I-PDU: {message.name} (CAN ID: {hex(message.frame_id)}, Length: {message.length}B)")
@@ -389,21 +454,22 @@ VAL_ 513 Contactor_State 0 "Open" 1 "Precharge" 2 "Closed" 3 "Error";
 
 ## 10. Phân Tích Ma Trận Gói Tin CAN Trong Dự Án Mã Nguồn Gốc `as` (Case Study Thực Tế)
 
-Trong dự án mã nguồn AUTOSAR mở `as` (target `ascore` chạy trên vi điều khiển `lm3s6965evb`), toàn bộ mạng truyền thông CAN được định nghĩa trong file cấu hình [`CanIf_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L125-L310), [`Com_PbCfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L335-L395) và [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml).
+Trong dự án mã nguồn AUTOSAR mở `as` (target `BOARD="lm3s6965evb"`, `RELEASE="ascore"`), toàn bộ mạng truyền thông CAN được định nghĩa trong file cấu hình sinh tự động [`CanIf_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L123-L315), [`Com_PbCfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L415) và file ARXML sạch sau tiền xử lý [`config/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175) (lưu ý file gốc [`common/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L352-L387) là C-preprocessor template chứa `#ifdef`).
 
-Dưới đây là ma trận phân tích các gói tin CAN gốc có mặt trong hệ thống và lý do kỹ thuật vì sao có gói tự động phát ra bus, có gói lại ở trạng thái chờ kích hoạt:
+Dưới đây là ma trận phân tích các gói tin CAN có mặt trong target `lm3s6965evb/ascore` và lý do kỹ thuật vì sao có gói tự động phát ra bus, có gói lại ở trạng thái chờ kích hoạt:
 
 ---
 
-### 10.1 Bảng Ma Trận Tổng Hợp Toàn Bộ Gói Tin CAN Trong Mã Nguồn Gốc
+### 10.1 Bảng Ma Trận Tổng Hợp Toàn Bộ Gói Tin CAN Trong Target `lm3s6965evb/ascore`
 
 | Tên Gói Tin (PDU Name) | CAN ID (Hex) | CAN ID (Dec) | DLC | Chiều | Module Sở Hữu | Trạng Thái Trên Bus | Cơ Chế Kích Hoạt (Trigger Condition) |
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| **`TxMsgTime`** | `0x101` | `257` | 8 | **TX** | COM / PduR | 🟢 **Tự động phát gốc** | Chu kỳ định thời `COM_PERIODIC` (100ms) của BSW COM |
+| **`TxMsgTime`** | `0x101` | `257` | 8 | **TX** | COM / PduR | 🟢 **Tự động phát gốc** | Chu kỳ định thời `PERIODIC` (factor 100) của BSW COM |
+| **`TxMsgBmsStatus`** | `0x200` | `512` | 8 | **TX** | COM / PduR | 🟢 **Tự động phát (SWC BMS)** | `Swc_Bms_Tx_Step()` (`Task_Bms_Tx_20ms`) gọi `Com_SendSignal()` + `PERIODIC` (factor 20) |
 | **`OSEK_NM_TX`** | `0x401` | `1025` | 8 | **TX** | OSEK NM | 🟢 **Tự động phát gốc** | Chu kỳ duy trì vòng logic OSEK Ring (Node ID 1) |
 | **`LS_NM_TX`** | `0x502` | `1282` | 8 | **TX** | AUTOSAR CanNm | 🟢 **Tự động phát gốc** | Chu kỳ quản trị mạng AUTOSAR Network Management |
-| **`RxMsgAbsInfo`** | `0x102` | `258` | 8 | **RX** | COM / PduR | 🟡 **Chờ nhận từ bus** | Chiều nhận: Táp-lô lắng nghe tốc độ xe từ ECU Động cơ |
-| **`XCP_RX`** | `0x554` | `1364` | 1-8 | **RX** | XCP on CAN | 🟡 **Chờ nhận từ bus** | Chờ lệnh hiệu chỉnh CTO từ Master (CANape/INCA) |
+| **`RxMsgAbsInfo`** | `0x102` | `258` | 8 | **RX** | COM / PduR | 🟡 **Chờ nhận từ bus** | Chiều nhận: Táp-lô lắng nghe tốc độ xe & LED từ bên ngoài |
+| **`XCP_RX`** | `0x554` | `1364` | 1 | **RX** | XCP on CAN | 🟡 **Chờ nhận từ bus** | Chờ lệnh hiệu chỉnh CTO từ Master (CANape/INCA) |
 | **`XCP_TX`** | `0x555` | `1365` | 8 | **TX** | XCP on CAN | 🔴 **Chưa phát** | Master-Slave: Chỉ phát khi nhận lệnh `CONNECT` (0x554) |
 | **`RxDiagP2P`** | `0x731` | `1841` | 8 | **RX** | CanTp / DCM | 🟡 **Chờ nhận từ bus** | Nhận yêu cầu chẩn đoán Physical 1:1 từ Tester |
 | **`TxDiagP2P`** | `0x732` | `1842` | 8 | **TX** | CanTp / DCM | 🔴 **Chưa phát** | Request-Response: Chỉ phát khi có UDS Request (0x731) |
@@ -412,42 +478,98 @@ Dưới đây là ma trận phân tích các gói tin CAN gốc có mặt trong 
 
 ---
 
-### 10.2 Phân Tích Chuyên Sâu Từng Nhóm Gói Tin Trong Mã Nguồn Gốc
+### 10.2 Phân Tích Chuyên Sâu Từng Nhóm Gói Tin & Đối Chiếu ARXML $\rightarrow$ Generated C
 
-#### 🅰️ Nhóm 1: Gói Tin Ứng Dụng Tầng COM Gốc (`TxMsgTime` & `RxMsgAbsInfo`)
-1. **`TxMsgTime` (CAN ID `0x101` — TX):**
-   * **Nội dung:** Group Signal `SystemTime` gồm 6 tín hiệu con: `year` (16-bit), `month` (8-bit), `day` (8-bit), `hour` (8-bit), `minute` (8-bit), `second` (8-bit).
-   * **Lý do tự động phát trong mã nguồn gốc:** Được tác giả định nghĩa trong `autosar.arxml` (Dòng 352) với chế độ `COM_PERIODIC` chu kỳ 100ms. Khi hệ thống boot, `SchM.c: L441` gọi `Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP, True)` kích hoạt `PduGroup1`. Định kỳ mỗi 100ms, Alarm kích hoạt `TASK(SchM_BswService)` gọi `Com_MainFunctionTx()` tự động đóng gói buffer `TxMsgTime_IPduBuffer` phát ra CAN ID `0x101`.
+#### 🅰️ Nhóm 1: Gói Tin Ứng Dụng Tầng COM (`TxMsgTime`, `TxMsgBmsStatus`, `RxMsgAbsInfo`)
+1. **`TxMsgTime` (CAN ID `0x101` — TX) & `TxMsgBmsStatus` (CAN ID `0x200` — TX):**
+   * **Trong ARXML sạch ([`lm3s6965evb/ascore/config/autosar.arxml: L145-L165`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L145-L165)):**
+     * `MsgTime` mang Group Signal `SystemTime` (`year`, `month`, `day`, `hour`, `minute`, `second`, `BIG_ENDIAN`), `TxMode="PERIODIC"`, `TimePeriodFactor="100"`.
+     * `BmsStatus` mang 3 signal `LITTLE_ENDIAN` (`BatterySoc` 8-bit tại bit 0, `BatteryVoltage` 16-bit tại bit 8, `BatteryCurrent` 16-bit tại bit 24), `TimePeriodFactor="20"`.
+   * **Cơ chế kích hoạt ([`SchM.c: L441`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L441)):** Khi hệ thống khởi động, `SchM.c` gọi `Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP,True);` kích hoạt `PduGroup1`.
+
+   *Trích dẫn nguyên văn ARXML sạch ([`config/autosar.arxml: L159-L165`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L159-L165)):*
+
+```xml
+<IPdu Callout="NULL" Comment="*" DefaultValueForUnusedArea="0x5A" Direction="SEND" Name="BmsStatus" NumberOfRepetions="0" PduGroupRef="PduGroup1" PduRef="TxMsgBmsStatus" PduSize="8" RepetionsPeriodFactor="10" RxSignalProcessing="DEFERRED" TimeOffsetFactor="0" TimePeriodFactor="20" TxMinimumDelayFactor="1" TxMode="PERIODIC">
+<SignalList Max="TBD">
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="85" Name="BatterySoc" ReceivedNotification="NULL" Size="8" StartBit="0" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint8" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="3985" Name="BatteryVoltage" ReceivedNotification="NULL" Size="16" StartBit="8" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint16" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="1500" Name="BatteryCurrent" ReceivedNotification="NULL" Size="16" StartBit="24" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint16" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+</SignalList>
+</IPdu>
+```
+
+   *Mã C được sinh tự động tương ứng trong [`CanIf_Cfg.c: L182-L194`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L182-L194) và [`Com_PbCfg.c: L333-L358`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L358):*
+
+```c
+    {
+        /*.CanIfTxPduId =*/ PDUR_ID2_TxMsgBmsStatus,
+        /*.CanIfCanTxPduIdCanId =*/ 0x200, 
+        /*.CanIfCanTxPduIdDlc =*/ 8,
+        /*.CanIfCanTxPduType =*/ CANIF_PDU_TYPE_STATIC,
+    #if ( CANIF_READTXPDU_NOTIFY_STATUS_API == STD_ON )
+        /*.CanIfReadTxPduNotifyStatus =*/ TRUE,
+    #endif
+        /*.CanIfTxPduIdCanIdType =*/ CANIF_CAN_ID_TYPE_11,
+        /*.CanIfUserTxConfirmation =*/ PduR_CanIfTxConfirmation,
+        /*.CanIfCanTxPduHthRef =*/ &CanIfHthConfigData_CANIF_CHL_LS[0],
+        /*.PduIdRef =*/ NULL
+    },
+```
+
+```c
+    {
+        #if defined(USE_SHELL)
+        .name = "BatteryVoltage",
+        #endif
+        .ComBitPosition = 8,
+        .ComBitSize = 16,
+        .ComErrorNotification = NULL,
+        .ComFirstTimeoutFactor = 0,
+        .ComHandleId = COM_SID_BatteryVoltage,
+        .ComNotification = NULL,
+        .ComRxDataTimeoutAction = COM_TIMEOUT_DATA_ACTION_NONE,
+        .ComSignalEndianess = COM_LITTLE_ENDIAN,
+        .ComSignalInitValue = &BatteryVoltage_InitValue,
+        .ComSignalType = COM_SIGNAL_TYPE_UINT16,
+        .ComTimeoutFactor = 0,
+        .ComTimeoutNotification = NULL,
+        .ComTransferProperty = COM_PENDING,
+        .ComUpdateBitPosition = 0xDB,
+        .ComSignalArcUseUpdateBit = FALSE,
+        .Com_Arc_IsSignalGroup = FALSE,
+        .ComGroupSignal = NULL,
+        .Com_Arc_ShadowBuffer = NULL,
+        .Com_Arc_ShadowBuffer_Mask = NULL,
+        .ComIPduHandleId = COM_ID_TxMsgBmsStatus,
+        .Com_Arc_EOL = FALSE
+    },
+```
+
 2. **`RxMsgAbsInfo` (CAN ID `0x102` — RX):**
-   * **Nội dung:** `VehicleSpeed` (16-bit), `TachoSpeed` (16-bit), `Led1Sts` (2-bit), `Led2Sts` (2-bit), `Led3Sts` (2-bit).
-   * **Lý do không tự phát:** Đây là **PDU Chiều Nhận (Rx PDU)**. Bản demo `ascore` đóng vai trò là **ECU Đồng Hồ Táp-Lô (Cluster ECU)**. Táp-lô không sinh ra tốc độ xe mà nó chỉ chờ ECU Động Cơ / ABS bên ngoài bắn vào qua CAN ID `0x102` để giải mã và quay kim đồng hồ hiển thị.
+   * **Nội dung ([`config/autosar.arxml: L166-L174`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L166-L174)):** `VehicleSpeed` (16-bit), `TachoSpeed` (16-bit), `Led1Sts` (2-bit), `Led2Sts` (2-bit), `Led3Sts` (2-bit), tất cả đều cấu hình `BIG_ENDIAN` (Motorola).
+   * **Lý do không tự phát:** Đây là **PDU Chiều Nhận (Rx PDU)**. Bản demo `ascore` đóng vai trò là **ECU Đồng Hồ Táp-Lô (Cluster ECU)** chờ nhận tín hiệu tốc độ từ bên ngoài qua `CanIfRxPduConfigData[]` ([`CanIf_Cfg.c: L268-L285`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L268-L285)).
 
 ---
 
 #### 🅱️ Nhóm 2: Quản Trị Mạng Xe Tự Động (`0x401` & `0x502` — TX NATIVE)
 1. **`OSEK_NM_TX` (CAN ID `0x401` — TX):**
    * **Nội dung:** Token quản trị mạng dạng vòng Ring của tiêu chuẩn OSEK NM (Node ID = 1).
-   * **Lý do tự động phát trong mã nguồn gốc:** Khi `SchM.c: L455` gọi `StartNM(0)`, nhân OSEK NM trong [`OsekNm_Cfg.c: L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/OsekNm_Cfg.c#L71) tự động khởi động máy trạng thái và định kỳ phát chu kỳ `0x401` (`t40180101...`) qua `CanIf_Transmit()` $\rightarrow$ `Can_Write()` để duy trì mạng thức.
+   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L455`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L455) gọi `StartNM(i)`, nhân OSEK NM thông qua [`OsekNm_Cfg.c: L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/OsekNm_Cfg.c#L71) gọi `CanIf_Transmit(CANIF_ID_OSEK_NM_TX,&pdu);` để phát gói `0x401`.
 2. **`LS_NM_TX` (CAN ID `0x502` — TX):**
    * **Nội dung:** Gói tin quản trị mạng theo tiêu chuẩn AUTOSAR CAN NM.
-   * **Lý do tự động phát trong mã nguồn gốc:** Khi `SchM.c: L448` gọi `Nm_NetworkRequest(i)`, module `CanNm` trong [`CanNm.c: L524`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanNm/CanNm.c#L524) tự động phát chu kỳ `0x502` (`t50280050...`).
+   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L448`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L448) gọi `Nm_NetworkRequest(i)`, module `CanNm` trong [`CanNm.c: L524`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanNm/CanNm.c#L524) gọi `CanIf_Transmit(ChannelConf->CanIfPduId, &pdu);` phát chu kỳ `0x502`.
 
 ---
 
 #### 🅲 Nhóm 3: Gói Tin Chẩn Đoán UDS / Diagnostic Stack (`0x731 / 0x732` & `0x743 / 0x744`)
-1. **`TxDiagP2P` (CAN ID `0x732` — TX):**
-   * **Nội dung:** Khung phản hồi chẩn đoán UDS Response (Physical 1:1) từ module DCM (như trả lời mã lỗi DTC, đọc số VIN 0x22 F190).
-   * **Lý do chưa phát:** Giao thức UDS hoạt động theo mô hình **Hỏi - Đáp (Request - Response)**. ECU đóng vai trò là Diagnostic Server, nó sẽ giữ im lặng tuyệt đối cho đến khi Thiết bị chẩn đoán (Diagnostic Tester / CANoe) gửi gói tin Request `0x731` vào thì nó mới gửi phản hồi `0x732`.
-2. **`TxDiagP2A` (CAN ID `0x744` — TX):**
-   * **Nội dung:** Khung phản hồi chẩn đoán UDS Functional (Broadcast).
-   * **Lý do chưa phát:** Tương tự như trên, chỉ gửi khi có Functional Request từ CAN ID `0x743`.
+1. **`TxDiagP2P` (CAN ID `0x732` — TX):** Khung phản hồi chẩn đoán Physical 1:1 từ CanTp/DCM (`CanIfTxPduConfigData[0]` tại [`CanIf_Cfg.c: L126-L138`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L126-L138)). Chỉ phát khi nhận Request `0x731`.
+2. **`TxDiagP2A` (CAN ID `0x744` — TX):** Khung phản hồi Functional Broadcast. Chỉ gửi khi có Functional Request `0x743`.
 
 ---
 
 #### 🅳 Nhóm 4: Gói Tin Hiệu Chỉnh Thông Số XCP on CAN (`0x554 / 0x555`)
-1. **`XCP_TX` (CAN ID `0x555` — TX):**
-   * **Nội dung:** Khung dữ liệu phản hồi XCP Response (CTO) và luồng đo trực tiếp biến nhớ RAM theo thời gian thực (DAQ DTO) gửi lên phần mềm hiệu chỉnh (Vector CANape / ETAS INCA).
-   * **Lý do chưa phát:** XCP là giao thức **Chủ - Tớ (Master - Slave)**. Vi điều khiển đóng vai trò là Slave. Nó không tự ý truyền dữ liệu cho đến khi Tool trên PC (Master) gửi lệnh `CONNECT` qua CAN ID `0x554` và bắt đầu kích hoạt DAQ List.
+1. **`XCP_TX` (CAN ID `0x555` — TX):** Khung dữ liệu phản hồi XCP Response / DAQ DTO (`CanIfTxPduConfigData[6]` tại [`CanIf_Cfg.c: L210-L222`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L210-L222)). Chỉ truyền khi Master gửi lệnh qua `XCP_RX` (`0x554`, DLC=1 theo [`CanIf_Cfg.c: L309`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L309)).
 
 ---
 

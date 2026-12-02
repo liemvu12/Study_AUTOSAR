@@ -2386,6 +2386,31 @@ Dưới đây là chuỗi gọi hàm thời gian thực chi tiết cho ca sử d
 
 ---
 
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 8 TẦNG PHÁT TÍN HIỆU BATTERYSOC (SWC BMS -> RTE -> COM -> PDUR -> CANIF -> CAN) │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [Tầng 6-5: SWC BMS & RTE (Swc_Bms_Tx_Step -> Com_SendSignal)]                                  │
+│    • Task 20ms gọi Swc_Bms_Tx_Step() -> (RTE Rte_Write) -> Com_SendSignal(COM_SID_BatterySoc)    │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Tầng 4: COM — Signal Packing (Giai đoạn 1) & Cyclic Tx (Giai đoạn 2)]                         │
+│    • GĐ1: Com_WriteSignalDataToPdu() đóng gói giá trị 85 (0x55) vào RAM Com_IPduBuffer           │
+│    • GĐ2: Com_MainFunctionTx() -> Com_Internal_TriggerIPduSend() -> PduR_ComTransmit()           │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Tầng 3-2: Định Tuyến PduR & CanIf]                                                            │
+│    • PduR_ARC_Transmit() -> PduR_ARC_RouteTransmit() -> CanIf_Transmit() -> Can_Write()          │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Tầng 1-0 & Vòng Lặp Xác Nhận (MCAL -> Hardware -> Tx Confirmation Loop)]                      │
+│    • SCan.c (QEMU SLCAN UART) / Can.c (STM32 bxCAN sTxMailBox[0]) phát khung CAN ID 0x200        │
+│    • Ngắt/Callback Can_TxIsr() -> CanIf_TxConfirmation() -> PduR_CanIfTxConfirmation() -> Com    │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi tín hiệu dung lượng pin `BatterySoc` được phát từ Application SWC BMS ra bus mạng, được đối chiếu chi tiết theo từng Target Build:
 
 ```
@@ -2551,6 +2576,16 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
      - CanIf chuyển tiếp lên PduR: PduR_CanIfTxConfirmation(PduId).
      - PduR chuyển tiếp lên COM: Com_TxConfirmation(PduId) hoàn tất chu kỳ phát an toàn.
 ```
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Phát Tín Hiệu `BatterySoc` Qua ComStack
+
+> **🎯 Một câu chốt bản chất:** Để SWC BMS không bị kẹt chờ bus CAN chậm và không phát thừa khung tin, ComStack **gom nhiều tín hiệu vào mảng RAM 8 byte qua `Com_SendSignal()`, phát gộp theo chu kỳ `20ms` qua `Com_MainFunctionTx()`**, rồi chuyển qua `PduR → CanIf → Can` xuống phần cứng và chỉ chốt hoàn tất khi ngắt TX báo ngược về `Com_TxConfirmation()`.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Chênh lệch tốc độ CPU vs CAN bus (chủ đạo):** CPU chạy mức nano-giây trong khi truyền 1 khung CAN mất hàng trăm micro-giây; SWC không thể đứng chờ bus.<br>• **Tiết kiệm băng thông & Tách phần cứng:** Không thể mỗi lần đổi 1 tín hiệu lại phát riêng 1 khung 8 byte, và `COM` ở tầng trên không được phép phụ thuộc vào thanh ghi CAN của từng dòng chip. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Ghi gom vào RAM (`Com_SendSignal`):** SWC ghi `BatterySoc`, `BatteryVoltage`, `BatteryCurrent` vào đúng vị trí bit trên `TxMsgBmsStatus_IPduBuffer[8]` (RAM `.bss`) dựa theo bảng `const` trên Flash rồi trả về ngay.<br>• **Chặng 2 — Phát gộp & định tuyến (`Com_MainFunctionTx` $\rightarrow$ `Can_Write`):** Đúng chu kỳ `20ms`, `COM` đẩy trọn khung 8 byte qua `PduR` (định tuyến ID), `CanIf` (gắn CAN ID `0x200`, DLC `8`), xuống `MCAL Can` (`SCan.c` trên QEMU hoặc `Can.c` ghi `sTxMailBox[0]` trên STM32).<br>• **Chặng 3 — Xác nhận khép kín (`Can_1_TxIsr` $\rightarrow$ `Com_TxConfirmation`):** `Can_Write()` trả `CAN_OK` mới chỉ là đã nạp Mailbox; chỉ khi nhận bit `ACK` trên dây CAN và ngắt TX gọi ngược lên `Com_TxConfirmation()`, chu kỳ phát mới hoàn tất. |
+| **3. Lợi ích đạt được** | • **Không chặn SWC & tối ưu băng thông:** Gộp 3 tín hiệu cập nhật riêng lẻ thành 1 khung CAN duy nhất mỗi `20ms`, tránh nghẽn bus.<br>• **Độc lập phần cứng 100%:** Đổi từ QEMU SLCAN sang STM32 bxCAN chỉ thay tầng `MCAL Can`, toàn bộ `COM`/`PduR`/`CanIf`/SWC giữ nguyên. |
 
 ---
 

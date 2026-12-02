@@ -190,7 +190,17 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
 
 > 🚨 **QUY TẮC BẮT BUỘC:** Khi được yêu cầu viết luồng **Function-Call-Function (chuỗi gọi hàm liên tục)**, Fixer **BẮT BUỘC PHẢI TUÂN THỦ 100% PHONG CÁCH KỸ NGHỆ** đã được thiết lập tại tài liệu [`docs/theory/03_Communication_Stack_And_CAN_Protocol.md: L2389-L2553`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/03_Communication_Stack_And_CAN_Protocol.md#L2389-L2553) (ca sử dụng phát tín hiệu `BatterySoc` từ SWC BMS ra CAN bus).
 
-#### 6 Trụ Cột Định Dạng Cốt Lõi Của Phong Cách "BatterySoc Style":
+#### 8 Trụ Cột Định Dạng Cốt Lõi Của Phong Cách "BatterySoc Style":
+
+0. **Khung Tổng Quan Các Pha Trước Flow Dài (Mandatory Executive Overview Box — Bản Đồ Thu Nhỏ):**
+   * Trước mọi chuỗi *Function-Call-Function* dài, **BẮT BUỘC** phải đặt một khối tổng quan tóm tắt các pha/giai đoạn trọng tâm theo đúng trình tự thực thi từ trên xuống dưới.
+   * **3 Nguyên Tắc Bắt Buộc Khi Thiết Kế Bản Đồ Thu Nhỏ:**
+     1. **Khớp 1:1 theo trình tự thực thi (CẤM vẽ lệch sang sơ đồ dữ liệu tĩnh):** Tên từng `[PHA]` / `[Giai đoạn]` và thứ tự mũi tên `▼` trong bản đồ thu nhỏ phải trùng khớp 1:1 với các đề mục `PHA` / `GIAI ĐOẠN` trong chuỗi chi tiết bên dưới. Không vẽ sơ đồ khối dữ liệu tĩnh thay cho bản đồ luồng chạy.
+     2. **Công thức cô đọng 2 thành phần (1–2 dòng / Pha):** Mỗi pha chỉ nêu đúng **(a) Hàm mỏ neo** (`EcuM_Init()`, `Dem_Init()`, `NvM_WriteBlock()`...) và **(b) Tác động cốt lõi** (biến đổi RAM, ghi Flash, dựng/xóa cờ trạng thái), giúp người đọc nắm trọn xương sống trong 10 giây.
+     3. **Chọn đúng mẫu chuẩn theo bản chất luồng:**
+        * *Luồng xuyên tầng tuyến tính:* Khung ASCII theo từng `[PHA]` / `[Giai đoạn]` (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L1294-L1318`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1294-L1318), [`L1455-L1479`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1455-L1479)).
+        * *Module đa phân hệ nội bộ chạy vòng lặp 2 chiều:* Khung ASCII phân tầng kèm đánh số `[Bước 1] → [Bước N]` khép kín Rx $\rightarrow$ Xử lý $\rightarrow$ Tx (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L372-L410`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L372-L410)).
+        * *Luồng bất đồng bộ đa chu kỳ OS Task:* Kết hợp Mermaid `sequenceDiagram` (làm rõ tính *non-blocking* theo thời gian) + Khung ASCII Overview theo giai đoạn (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L2144-L2208`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L2144-L2208)).
 
 1. **Câu Dẫn Khởi Đầu Chuẩn Mực (Introductory Hook):**
    * Luôn mở đầu bằng câu dẫn định danh rõ use case nghiệp vụ và đối chiếu theo từng Target Build:
@@ -215,6 +225,9 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
 
 4. **Bóc Tách Chi Tiết Từng Bước Theo Chuỗi Hai Chiều (Two-Way Call & Return Chain):**
    * Bên trong mỗi tầng kiến trúc hoặc mỗi giai đoạn thời gian thực (Rx Call & Return Chain, Task Execution & Service Dispatching, Tx Transmission Call & Return Chain, Tx Confirmation Loop), chia nhỏ thành các mục `a)`, `b)`, `c)`...
+   * **Tách từng hàm xuống dòng độc lập (One-Function-Per-Indented-Level — CẤM viết dồn đoạn văn):**
+     - **TUYỆT ĐỐI KHÔNG** viết gộp nhiều lời gọi hàm, vòng lặp và logic xử lý thành một đoạn văn xuôi dài trên 1–2 hàng (ví dụ: *"Khi A() chạy, nó gọi B() để quét C[] rồi gán D..."*).
+     - Mỗi hàm được kích hoạt **phải xuống dòng và thụt lề đúng theo độ sâu Call Stack**, tách rõ `──► Gọi:`, `- Nhiệm vụ:`, và `◄── Trả về (Return):`.
    * **Chữ ký hàm clickable:** Header mỗi mục là tên hàm đầy đủ kèm con trỏ tham số và đường dẫn `file:///...#L...` chính xác.
    * **`- Nhiệm vụ:`** Cắt nghĩa ngắn gọn trách nhiệm của hàm, cơ chế chống tương tranh (ví dụ `Irq_Save`), kiểm tra điều kiện an toàn, tra cứu struct cấu hình `_Cfg.c`.
    * **`──► Gọi:`** Trỏ đích danh hàm kế tiếp được kích hoạt kèm các tham số thực tế.
@@ -236,6 +249,26 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
 
 6. **Khép Kín Vòng Lặp Phản Hồi / Xác Nhận / Ngắt (Confirmation & Interrupt Loop):**
    * Không bao giờ kết thúc lơ lửng tại phần cứng. Bắt buộc tái hiện tầng cuối cùng: Vòng lặp phản hồi xác nhận (Tx Confirmation Loop / Rx Indication Loop) từ cờ ngắt phần cứng / vector NVIC ngược lên MCAL $\rightarrow$ Interface $\rightarrow$ PduR $\rightarrow$ BSW $\rightarrow$ SWC Callback để khép kín 1 chu trình hoàn chỉnh.
+
+7. **Khối Tổng Hợp Bản Chất Chu Trình Ngay Sau Flow Dài (Post-Flow Essence Synthesis — Bố Cục 1 Câu Chốt + Bảng 3 Dòng):**
+   * Ngay **sau** khối kết thúc chuỗi *Function-Call-Function* (không đẩy sang chương khác tách rời), đặt tiểu mục `#### 💡 Tổng Hợp Bản Chất Chu Trình <Tên Chu Trình>` theo **đúng mẫu 9 dòng** (1 câu chốt + bảng 3 dòng):
+     ```markdown
+     #### 💡 Tổng Hợp Bản Chất Chu Trình <Tên Chu Trình>
+
+     > **🎯 Một câu chốt bản chất:** [1 câu duy nhất trả lời thẳng: cơ chế này là gì / sinh ra để giải quyết bài toán gì, rồi mới nêu cách các tầng phối hợp & chốt chu trình.]
+
+     | Trục Bản Chất | Nội Dung Cốt Lõi |
+     |---|---|
+     | **1. Nguyên nhân chủ đạo** | • **[Nhóm nguyên nhân chính] (chủ đạo):** ...<br>• **[Nguyên nhân bổ trợ]:** ... |
+     | **2. Cách các chặng giải quyết** | • **Chặng 1 (...):** ...<br>• **Chặng 2 (...):** ...<br>• **Chặng 3 (...):** ... |
+     | **3. Lợi ích đạt được** | • **[Lợi ích 1]:** ...<br>• **[Lợi ích 2]:** ... |
+     ```
+   * **Quy Chuẩn Văn Phong Sáng Rõ & Chống Tối Nghĩa (Mandatory Anti-Obscurity Rules):**
+     1. **Câu chốt phải nói thẳng bản chất trước, cơ chế sau:** Trả lời ngay *"Cái này là gì / giải quyết bài toán gì"* ở vế đầu, tránh dồn hàng loạt chi tiết kỹ thuật cấp thấp (`khóa ngắt, đánh dấu CallLevel...`) lên đầu câu làm người đọc mất trục chính.
+     2. **Cấm diễn đạt sai tầng kiến trúc hoặc mơ hồ:** Không được viết gộp/lệch tầng (ví dụ: nói OS Hook *"tránh dính phần cứng của từng xe"* là sai tầng vì tách phần cứng là việc của MCAL; OS Hook tách **nhân OS dùng chung** khỏi **logic giám sát & an toàn riêng của từng ECU**).
+     3. **Tách ý, cấm từ ngữ cộc lốc hoặc ẩn dụ tối nghĩa:** Không dùng lối nói tắt kiểu *"nhét bit"*, *"xả khung"*, *"cập nhật lẻ tẻ"*; không dồn 4–5 ý bằng `;` và `→` vào một đoạn văn. Mỗi gạch đầu dòng tối đa 1–2 câu tiếng Việt kỹ thuật rõ chủ–vị.
+     4. **Bám sát 3 trục thiết kế:** Luôn chỉ rõ **(1) Nguyên nhân chủ đạo** (Phần cứng / Flash vs RAM / Static Architecture / Băng thông bus / Tách tầng...), **(2) Cách các chặng giải quyết** (khớp tên hàm và mốc khép kín chu trình trong flow), và **(3) Lợi ích đạt được**.
+   * **Mẫu chuẩn tham chiếu:** [`02_AUTOSAR_OS_And_MCAL_Deep_Dive.md: L993-L1001`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md#L993-L1001), [`L2412-L2420`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md#L2412-L2420) và [`03_Communication_Stack_And_CAN_Protocol.md: L2580-L2588`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/03_Communication_Stack_And_CAN_Protocol.md#L2580-L2588).
 
 ### Quy Tắc Ưu Tiên Thể Hiện:
 $$\text{Concrete Trace (Dấu vết thực tế)} > \text{Architecture Diagram (Sơ đồ kiến trúc)} > \text{Theory (Lý thuyết)} > \text{Summary (Tóm tắt)}$$

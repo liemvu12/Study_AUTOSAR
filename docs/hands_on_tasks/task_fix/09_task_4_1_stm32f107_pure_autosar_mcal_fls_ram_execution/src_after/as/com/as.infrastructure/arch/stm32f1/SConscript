@@ -49,7 +49,7 @@ asenv.Append(CCFLAGS=['-mcpu=cortex-m3','-mthumb'])
 asenv.Append(ASFLAGS=['-mcpu=cortex-m3','-mthumb'])
 
 asenv.Append(CCFLAGS=['-ffunction-sections','-fdata-sections'])
-asenv.Append(LINKFLAGS=['--gc-sections'])
+asenv.Append(LINKFLAGS='--gc-sections')
 
 asenv.Append(LIBS=['c','gcc'])
 

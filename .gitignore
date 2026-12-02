@@ -9,6 +9,6 @@
 __pycache__/
 .DS_Store
 
-# Large binary backup archives & encoded text dumps (local backup only)
+# Large binary backup archives (raw zip excluded; encoded txt excluded to avoid false-positive secret scanning)
 BackUp/*.zip
-BackUp/*.txt
+BackUp/docs.txt

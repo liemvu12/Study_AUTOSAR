@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Newbie to Expert)
 > **Tiêu chuẩn tham chiếu:** AUTOSAR Toolchain SWS, AUTOSAR EcuM SWS, AUTOSAR BswM SWS, AUTOSAR WdgM SWS, ARXML Schema Release 4.x  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/system/EcuM/`, `com/as.tool/`)  
-> **Vị trí tài liệu:** [Study_AUTOSAR-main/docs/05_Toolchain_ARXML_And_ECU_Integration.md](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/05_Toolchain_ARXML_And_ECU_Integration.md)
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/system/EcuM/`, `com/as.tool/config.infrastructure.system/`)  
+> **Vị trí tài liệu:** [`docs/theory/05_Toolchain_ARXML_And_ECU_Integration.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/05_Toolchain_ARXML_And_ECU_Integration.md)
 
 ---
 
@@ -198,10 +198,10 @@ Tác giả dự án `parai/as` đã sử dụng một lối tắt kỹ thuật (
 4. **Wrong task mapping**: Map Runnable chạy 10ms vào OS Task chu kỳ 100ms gây sai lệch logic.
 5. **Missing BSW Default Config**: Quên import file BSWMD.arxml của một module dẫn đến thiếu param mặc định.
 
-🛠️ **Hands-On Exercise**: Import ARXML vào `parai/as` project.
-- Mở thư mục `Study_AUTOSAR-main/as/`.
-- Tìm kiếm các file ARXML mẫu trong `com/as.tool/config/`.
-- Thực thi script sinh code Python để trải nghiệm việc chuyển từ XML sang file C.
+🛠️ **Hands-On Exercise**: Khảo sát pipeline sinh mã trong `parai/as` project:
+- Mở thư mục [`as/com/as.tool/config.infrastructure.system/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system).
+- Xem [`argen/ArGen.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/ArGen.py#L45-L71) và [`xcc.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/xcc.py#L26-L68) để thấy cơ chế điều phối các module generator (`GenOS`, `GenCan`, `GenCanIf`, `GenCom`, `GenDcm`, `GenNvM`...).
+- Thực thi `scons -h` với `BOARD=stm32f107vc` hoặc `BOARD=lm3s6965evb`, `RELEASE=ascore` để sinh toàn bộ tệp cấu hình C vào `as/build/nt/<BOARD>/ascore/config/`.
 
 ---
 
@@ -286,9 +286,9 @@ Linker **hoàn toàn không cần quan tâm** hàm đó thuộc về driver nào
 
 ---
 
-#### 2. 4 "Cơn Ác Mộng" Của Kỹ Sư ECU Integration Với Linker Script Trong AUTOSAR
+#### 2. 4 Bài Toán Phần Cứng Bắt Buộc Của Kỹ Sư ECU Integration Với Linker Script Trong AUTOSAR
 
-Trong thế giới ô tô (Automotive ASIL-D), cơ chế "nhét chung một túi" của Linux/Zephyr bị cấm hoàn toàn. Thay vào đó, kỹ sư ECU Integration phải trực tiếp cấu hình Linker Script để giải quyết 4 bài toán phần cứng sống còn:
+Trong hệ thống ô tô (Automotive ASIL-D), cơ chế gộp tất cả vào một vùng chung của Linux/Zephyr không đáp ứng được yêu cầu an toàn. Thay vào đó, kỹ sư ECU Integration phải cấu hình trực tiếp Linker Script để giải quyết 4 yêu cầu phần cứng:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -365,7 +365,7 @@ Linker Script phải ghim toàn bộ biến hiệu chuẩn này vào một phân
 
 #### 4. Minh Chứng Pháp Y Trong Mã Nguồn Thực Tế `Study_AUTOSAR` (`parai/as`)
 
-Ngay trong dự án `Study_AUTOSAR`, hệ thống cung cấp tới **17 file Linker Script (`.lds`)** đại diện cho các phân đoạn vận hành khác nhau của chiếc xe:
+Ngay trong dự án `Study_AUTOSAR`, hệ thống cung cấp tới **20 file Linker Script (`.lds`)** trên toàn bộ các board và biến thể, trong đó riêng target `stm32f107vc` ([`board.stm32f107vc/script/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script)) có 3 kịch bản phân vùng tiêu biểu:
 
 1. **Linker Script Chạy Ứng Dụng Bình Thường** — [board.stm32f107vc/script/linker-app.lds](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds):
    * Phân bổ Flash từ `0x00000000`, RAM từ `0x20000000`.
@@ -583,7 +583,7 @@ Một câu hỏi thực tế rất hay: *"Trước giờ khi build chỉ chọn 
               ]
    asenv['MODULES'] = MODULES
    ```
-   Do vi điều khiển LM3S6965 không có phần cứng USB hay thẻ nhớ SD, danh sách trên chỉ bật các tính năng mà vi điều khiển hỗ trợ (CAN, UART, Flash, Timer). Ngược lại, ở bo mạch [`board.stm32f107vc/SConscript`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/SConscript#L17-L28), tác giả bật thêm các module: `'USB'`, `'USB_CAN'`, `'FATFS'`, `'SDCARD'`, `'SHELL'` vì phần cứng STM32F107 có các ngoại vi này.
+   Do vi điều khiển LM3S6965 không có phần cứng USB hay thẻ nhớ SD, danh sách trên chỉ bật các tính năng mà vi điều khiển hỗ trợ (`CAN`, `COM`, `CANTP`, `DCM`, `ASKAR`...). Ngược lại, ở bo mạch [`board.stm32f107vc/SConscript: L10-L42`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/SConscript#L10-L42), cho profile `ascore` tác giả bật thêm `'J1939TP'`, `'FLS'`, `'PORT'`, `'DIO'`, `'DEMO_LED_APP'`, `'SHELL'`; còn `'USB'` và `'USB_CAN'` chỉ được bật riêng trong nhánh `if(asenv['RELEASE']=='asboot'):` (`L34-L42`).
 
 2. **Làm thế nào để TẮT một tính năng mà bo mạch sẵn có?**  
    Hệ thống cung cấp **2 phương pháp kỹ nghệ** để can thiệp:
@@ -619,24 +619,52 @@ Một câu hỏi thực tế rất hay: *"Trước giờ khi build chỉ chọn 
 ---
 
 ##### 📌 Mắt xích 2: Hệ Thống Build Tập Hợp File Về Thư Mục Cấu Hình (`building.py`)
-Tại [`as/com/as.tool/config.infrastructure.system/building.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1307-L1344), SCons phân tách các tệp:
+Tại [`as/com/as.tool/config.infrastructure.system/building.py: L1307-L1344`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1307-L1344), SCons phân tách các tệp thu thập từ từng `SConscript`, kiểm tra băm `config.done` và gọi lần lượt `PreProcess`, `xcc.XCC`, và `argen.ArGen.ArGenMain`:
 ```python
-# Lọc các file từ tất cả SConscript
-for obj in sobjs:
-    if(str(obj)[-6:]=='.arxml'):
-        arxml = obj             # Nhận diện as/com/as.application/common/autosar.arxml
-    elif(str(obj)[-4:]=='.xml'):
-        xmls.append(obj)        # Gom app.xml, canif.xml, config.xml, infrastructure.xml
-    else:
-        objs.append(obj)        # Gom các file .c vào danh sách compile (app.c, CanIf.c, Os.c,...)
+    for obj in sobjs:
+        if(str(obj)[-6:]=='.arxml'):
+            if(arxml is None):
+                arxml = obj
+            else:
+                raise Exception('too much arxml specified! [%s %s]'%(arxml,obj))
+        elif(str(obj)[-4:]=='.xml'):
+            xmls.append(obj)
+        elif(str(obj)[-3:]=='.of'):
+            ofs.append(obj)
+        elif(str(obj)[-3:]=='.py'):
+            swcs.append(obj)
+        elif(str(obj)[-4:]=='.dts'):
+            dts.append(obj)
+        else:
+            objs.append(obj)
 
-# Đưa tất cả vào thư mục cấu hình build: as/build/nt/lm3s6965evb/ascore/config/
-if(arxml != None):
-    arxmlR = PreProcess(cfgdir, str(arxml))
-    for xml in xmls:
-        MKSymlink(str(xml), '%s/%s'%(cfgdir, os.path.basename(str(xml))))
-    xcc.XCC(cfgdir)             # Khởi chạy bộ sinh mã ArGen
+    AppendPythonPath([cfgdir])
+    os.environ['ARXML']=str(arxml)
+    cfgdone = '%s/config.done'%(cfgdir)
+    forceGen = GetOption('force')
+    if(os.path.exists(cfgdone) and not forceGen):
+        shaN = SHA256(glob.glob('%s/*xml'%(cfgdir)))
+        shaO = open(cfgdone).read()
+        if(shaN != shaO):
+            forceGen = True
+    if( ( (not os.path.exists(cfgdone)) and (not GetOption('clean')) ) 
+            or forceGen ):
+        MKDir(cfgdir)
+        RMFile(cfgdone)
+        xcc.XCC(cfgdir, env, True)
+        if(arxml != None):
+            arxmlR = PreProcess(cfgdir, str(arxml))
+            for xml in xmls:
+                MKSymlink(str(xml),'%s/%s'%(cfgdir,os.path.basename(str(xml))))
+            xcc.XCC(cfgdir)
+            argen.ArGen.ArGenMain(arxmlR,cfgdir)
+        MKFile(cfgdone, SHA256(glob.glob('%s/*xml'%(cfgdir))))
 ```
+Giải mã chuỗi 4 bước ngay trong đoạn mã trên:
+1. `xcc.XCC(cfgdir, env, True)` ([`xcc.py: L26-L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/xcc.py#L26-L65)): Sinh file `asmconfig.h` chứa toàn bộ macro `#define USE_<MODULE> 1`.
+2. `PreProcess(cfgdir, str(arxml))`: Gọi `gcc -E --include asmconfig.h` tiền xử lý file template `autosar.arxml.h` để sinh tệp XML sạch `config/autosar.arxml`.
+3. `xcc.XCC(cfgdir)` ([`xcc.py: L66-L68`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/xcc.py#L66-L68)): Chạy `KsmGen(cfgdir)` và `OsGen(cfgdir)` quét tất cả `*.xml` + `*.arxml` trong `config/`.
+4. `argen.ArGen.ArGenMain(arxmlR, cfgdir)` ([`ArGen.py: L45-L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/ArGen.py#L45-L71)): Ánh xạ từng thẻ gốc trong `autosar.arxml` tới generator Python tương ứng (`GenCan`, `GenCanIf`, `GenCanTp`, `GenPduR`, `GenCom`, `GenDcm`, `GenFls`, `GenFee`, `GenNvM`, `GenDem`, `GenRte`, `GenXcp`, `GenJ1939Tp`).
 
 ---
 
@@ -735,7 +763,7 @@ Nhiều kỹ sư khi soi xét cấu hình sẽ đặt câu hỏi:
 Dưới đây là 3 lý do kỹ nghệ cốt tử mà mọi kỹ sư tích hợp AUTOSAR bắt buộc phải khắc ghi:
 
 1. **Phân biệt rạch ròi giữa "Khai báo tài nguyên" (ARXML) và "Trách nhiệm thực thi" (C Implementation):**  
-   - File [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml) là **Bản hợp đồng tài nguyên tổng thể cấp ECU (System-level Resource Blueprint)**. Nhiệm vụ của nó là thông báo cho Toolchain biết ECU này cần bao nhiêu Task ID, kích thước bao nhiêu Stack để cấp phát bộ nhớ tĩnh.  
+   - File [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml) là **Đặc tả cấu hình tài nguyên tổng thể cấp ECU (System-level Resource Specification)**. Nhiệm vụ của nó là cung cấp dữ liệu đầu vào cho Toolchain xác định số lượng Task ID, kích thước Stack cần cấp phát bộ nhớ tĩnh.  
    - Tuy nhiên, việc xuất hiện chung trong một file ARXML **hoàn toàn không có nghĩa là chúng thuộc về cùng một module C**. Khai báo tài nguyên hệ thống (Resource Declaration) và thực thi mã nguồn nghiệp vụ (C Implementation) là hai miền trách nhiệm hoàn toàn độc lập trong quy chuẩn AUTOSAR.
 
 2. **Ranh giới bất khả xâm phạm giữa Tầng Hạ Tầng BSW và Tầng Ứng Dụng (Architecture Boundary):**  
@@ -784,8 +812,8 @@ Sự bối rối của kỹ sư khi tiếp cận AUTOSAR xuất phát từ việ
 └────────────────────────────────────────────────────────┘
 ```
 
-* **ARXML bản chất là một bảng dữ liệu cấu hình tĩnh:**  
-  Nó giống như một cơ sở dữ liệu (Database) hoặc một file cấu hình Excel. Khi bạn đọc một danh bạ điện thoại, bạn chỉ thấy số điện thoại và tên người, bạn không thể "thấy" người ta nói chuyện với nhau như thế nào. File ARXML cũng vậy: Nó chỉ khai báo `Buffer1 = 512B`, `Session = EXTDS`, `CanId = 0x731`, hoàn toàn không chứa dòng lệnh thực thi nào!
+* **ARXML bản chất là cơ sở dữ liệu cấu hình tĩnh:**  
+  Nó đóng vai trò tương tự một bảng tham số cấu hình (Configuration Schema / Data Model): chỉ chứa các giá trị khai báo tĩnh (`Buffer1 = 512B`, `Session = EXTDS`, `CanId = 0x731`), hoàn toàn không chứa luồng điều khiển hay câu lệnh thực thi.
 * **Dòng chảy thực thi (Control Flow) nằm sẵn trong BSW Static Core:**  
   Mọi logic nghiệp vụ (máy trạng thái UDS ISO 14229, thuật toán đóng gói frame ISO 15765-2, cơ chế khóa ngắt `Irq_Save`, giải mã PDU) **đã được viết sẵn 100% trong mã nguồn tĩnh của BSW** ([`Dcm_Dsl.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c), [`CanTp.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c), [`Com.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c)).
 * **Cơ chế hoạt động của Code Generator (Template Engine):**  
@@ -825,9 +853,9 @@ Sự bối rối của kỹ sư khi tiếp cận AUTOSAR xuất phát từ việ
 [BƯỚC 3: ĐỌC GENERATED C CODE]     ──► Mở file _Lcfg.c / _PbCfg.c để thấy trực quan mảng struct & con trỏ
 ```
 
-##### • Bước 1: Nguyên Tắc "Anti-Novel Reading" (Tuyệt Đối Không Đọc ARXML Như Tiểu Thuyết)
-* File ARXML chứa hàng chục ngàn dòng XML lồng nhau nhiều tầng phục vụ cho máy tính đọc (Machine-readable), không phục vụ cho mắt người đọc tuần tự.
-* Cố gắng đọc ARXML từ trên xuống dưới chỉ gây quá tải nhận thức (Cognitive Overload). Hãy chỉ coi ARXML như một cuốn từ điển: Cần biết PDU ID là bao nhiêu, buffer size bao nhiêu $\rightarrow$ Dùng `Ctrl + F` tìm đúng từ khóa đó.
+##### • Bước 1: Nguyên Tắc Tra Cứu Có Mục Tiêu (Lookup-Based Reading)
+* File ARXML chứa hàng chục ngàn dòng XML lồng nhau nhiều tầng phục vụ trình sinh mã (Machine-readable), không tối ưu để đọc tuần tự từ trên xuống.
+* Thay vì đọc toàn bộ tệp, chỉ cần tra cứu tham số mục tiêu (`Ctrl + F` theo PDU ID, Buffer size, Task name) trên tệp đã tiền xử lý [`config/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml).
 
 ##### • Bước 2: Nắm Chắc Bộ Khung Luồng Dữ Liệu Kiến Trúc (Architectural Data Pipeline)
 Trước khi nhìn vào bất kỳ file cấu hình nào, phải định vị bản tin đó đang nằm ở tầng nào trong chuỗi xương sống của AUTOSAR:
@@ -902,63 +930,200 @@ sequenceDiagram
 ```
 
 ### NÂNG CAO
-**Code C thực tế của chuỗi khởi động**:
+> [!IMPORTANT]
+> **Phân Định Thực Tế Codebase `as` vs Chuẩn Công Nghiệp:**
+> - Trong codebase `as` ([`EcuM.c: L248`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L248)), hàm `StartOS(appMode)` **được gọi ngay bên trong `EcuM_Init()`** (không phải gọi sau `EcuM_Init()` trong `main()`).
+> - Quá trình khởi tạo driver theo từng pha được tách ra các Callout trong [`EcuM_Callout_Stubs.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L203-L461) (`DriverInitZero`, `DriverInitOne`, `DriverInitTwo`, `DriverInitThree`) dùng cấu hình [`EcuMConfig`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/EcuM_PBcfg.c#L71-L156).
+> - Module `BswM` trong dự án ([`BswM.c: L1-L22`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/BswM/BswM.c#L1-L22)) hiện là tệp khung trống; vai trò điều phối chuyển pha khởi động BSW/Com được giao trực tiếp cho `TASK(SchM_Startup)` ([`SchM.c: L410-L488`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L410-L488)).
+
+**Trích dẫn nguyên văn mã nguồn khởi động thực tế (`main.c` & `EcuM.c`):**
+Tại [`as/release/ascore/app/main.c: L65-L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/main.c#L65-L71):
 ```c
-/* file: main.c */
-int main(void)
+int main(int argc,char* argv[])
 {
-    /* Vô hiệu hóa ngắt toàn cục */
-    SuspendAllInterrupts();
-
-    /* 1. Gọi EcuM_Init (Giai đoạn khởi động trước OS) */
-    EcuM_Init();
-
-    /* 2. Khởi động OS (Hàm này không bao giờ return) */
-    StartOS(OSDEFAULTAPPMODE);
-
-    return 0;
-}
-
-/* file: EcuM.c */
-void EcuM_Init(void)
-{
-    /* Cấu hình phần cứng cơ bản */
-    Mcu_Init(&Mcu_Config);
-    Mcu_InitClock(0);
-    while(Mcu_GetPllStatus() != MCU_PLL_LOCKED);
-    Mcu_DistributePllClock();
-
-    Port_Init(&Port_Config); /* Khởi tạo cấu hình chân */
-    Wdg_Init(); /* Bật Watchdog */
-}
-
-/* Thực thi trong Task_Startup (sau OS) */
-void EcuM_StartupTwo(void)
-{
-    SchM_Init();
-    BswM_Init();
-    
-    /* Khởi tạo ComStack */
-    Can_Init();
-    CanIf_Init();
-    Com_Init();
-
-    /* Khởi tạo chẩn đoán */
-    Dem_Init();
-    Dcm_Init();
-
-    /* Nạp dữ liệu cấu hình */
-    NvM_ReadAll();
-
-    /* Khởi chạy RTE (kích hoạt các SWC) */
-    Rte_Start();
+	ASENVINIT(argc,argv);
+	EcuM_Init();
+	while(1);
+	return 0;
 }
 ```
-💀 **Critical Bug**: Nếu `NvM_ReadAll()` bị kẹt quá lâu do Flash memory hỏng, ECU sẽ không bao giờ gọi được `Rte_Start()` $\rightarrow$ Timeout khởi động toàn hệ thống mạng xe.
+
+Tại [`as/com/as.infrastructure/system/EcuM/EcuM.c: L175-L197`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L175-L197) và [`L247-L249`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L247-L249):
+```c
+void EcuM_Init(void) {
+	Std_ReturnType status;
+	AppModeType appMode;
+
+	set_current_state(ECUM_STATE_STARTUP_ONE);
+
+	// Initialize drivers that are needed to determine PostBuild configuration
+	EcuM_AL_DriverInitZero();
+
+	// Initialize the OS
+	InitOS();
+
+	// Setup interrupts
+	Os_IsrInit();
+
+	// Determine PostBuild configuration
+	EcuM_World.config = EcuM_DeterminePbConfiguration();
+
+	// TODO: Check consistency of PB configuration
+
+	// Initialize drivers needed before the OS-starts
+	EcuM_AL_DriverInitOne(EcuM_World.config);
+```
+```c
+	KSM_INIT();
+	StartOS(appMode); /** @req EcuM2141 */
+}
+```
+
+#### Chu Trình Thực Thi Function-Call-Function Khởi Động ECU (Startup Call & Return Chain)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 2 GIAI ĐOẠN KHỞI ĐỘNG ECU (TỪ main() ĐẾN ECUM_STATE_APP_RUN)                    │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [Giai đoạn 1: Startup I — Khởi Tạo Phần Cứng Lõi & Bật OS (Pre-OS Context)]                   │
+│    • main() -> EcuM_Init() -> EcuM_AL_DriverInitZero() -> InitOS() & Os_IsrInit()                │
+│    • EcuM_DeterminePbConfiguration() -> EcuM_AL_DriverInitOne() (Mcu/Dem_PreInit/Port/Gpt/Wdg)   │
+│    • StartOS(appMode) khởi chạy nhân OSEK OS (không quay lại main())                             │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Giai đoạn 2: Startup II — Khởi Tạo BSW, NvM_ReadAll & Mở Mạng CAN (Post-OS Task Context)]     │
+│    • TASK(SchM_Startup) -> EcuM_StartupTwo() -> EcuM_AL_DriverInitTwo() (Fls/Fee/NvM/Com/Dcm...) │
+│    • Polling chờ NvM_ReadAll() -> EcuM_AL_DriverInitThree() (Dem_Init, ComM_Init)                │
+│    • EcuM_enter_run_mode() -> SetRelAlarm(Alarm_BswService) -> Mở COM & CAN Online -> Terminate  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai chiều (Chiều gọi `──► Gọi:` và Chiều hoàn tất `◄── Trả về (Return):`) khi vi điều khiển cấp nguồn khởi động ECU từ `main()` đến khi toàn bộ mạng CAN và Task định kỳ BSW đi vào vận hành (`ECUM_STATE_APP_RUN`), được đối chiếu chi tiết theo từng Target Build:
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+│  🚀 CHUỖI GỌI HÀM KHỞI ĐỘNG ECU: TỪ ENTRY POINT main() ĐẾN TRẠNG THÁI VẬN HÀNH APP_RUN         │
+│  [TARGET A: BOARD="lm3s6965evb" (QEMU Cortex-M3) | TARGET B: BOARD="stm32f107vc" (Silicon M3)]│
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+==================================================================================================
+  GIAI ĐOẠN 1: STARTUP I — KHỞI TẠO PHẦN CỨNG LÕI & BẬT HỆ ĐIỀU HÀNH (Pre-OS Context)
+==================================================================================================
+
+1. [TẦNG 0 / C ENTRY POINT: main.c]
+   a) [`main(argc, argv)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/main.c#L65-L71):
+      - Nhiệm vụ: Khởi tạo biến môi trường mô phỏng `ASENVINIT(argc, argv);` rồi chuyển giao quyền điều khiển khởi động ECU.
+      ──► Gọi: [`EcuM_Init()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L175-L249)
+         │
+         ▼
+2. [TẦNG BSW SYSTEM SERVICES: EcuM.c & EcuM_Callout_Stubs.c]
+   a) [`EcuM_Init()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L175-L249):
+      - Đặt trạng thái hệ thống: `set_current_state(ECUM_STATE_STARTUP_ONE);` (`L179`).
+      ──► Gọi: `EcuM_AL_DriverInitZero();` ([`EcuM_Callout_Stubs.c: L203-L213`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L203-L213))
+          ──► Gọi: `SHELL_Init();` (nếu bật `USE_SHELL`, `L206`)
+          ──► Gọi: `Det_Init();` (`L210`)
+          ──► Gọi: `Det_Start();` (`L211`)
+        ◄── Trả về (Return): return; (void)
+      ──► Gọi: `InitOS();` (`EcuM.c: L185`)
+          - Nhiệm vụ: Khởi tạo cấu trúc nhân OSEK `askar`.
+        ◄── Trả về (Return): return; (void)
+      ──► Gọi: `Os_IsrInit();` (`EcuM.c: L188`)
+          - Nhiệm vụ: Nạp bảng vector ngắt `tisr_pc`.
+        ◄── Trả về (Return): return; (void)
+      ──► Gọi: `EcuM_World.config = EcuM_DeterminePbConfiguration();` ([`EcuM_Callout_Stubs.c: L190-L193`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L190-L193))
+        ◄── Trả về (Return): Trả con trỏ `&EcuMConfig` (trỏ tới struct cấu hình toàn cục tại [`EcuM_PBcfg.c: L71-L156`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/EcuM_PBcfg.c#L71-L156)).
+      ──► Gọi: `EcuM_AL_DriverInitOne(EcuM_World.config);` ([`EcuM_Callout_Stubs.c: L220-L302`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L220-L302))
+         │
+         ▼
+3. [TẦNG MCAL HARDWARE INIT: DriverInitOne — PHÂN NHÁNH THEO TARGET BUILD]
+   a) Bên trong [`EcuM_AL_DriverInitOne()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L228-L265):
+      ──► Gọi: `Mcu_Init(ConfigPtr->McuConfig);`
+      ──► Gọi: `Mcu_InitClock(...);`
+      ──► Polling: `while (Mcu_GetPllStatus() != MCU_PLL_LOCKED)`
+      ──► Gọi: `Mcu_DistributePllClock();`
+      ──► Gọi: `Dem_PreInit();` (nếu bật `USE_DEM`)
+      ──► Gọi: `Port_Init(...);` (nếu bật `USE_PORT`)
+      ──► Gọi: `Gpt_Init(...);` (nếu bật `USE_GPT`)
+      ──► Gọi: `Wdg_Init(...);` (nếu bật `USE_WDG`)
+   ┌──────────────────────────────────────────────┬──────────────────────────────────────────────┐
+   │ 💻 TARGET A: MÔ PHỎNG QEMU (lm3s6965evb)     │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
+   ├──────────────────────────────────────────────┼──────────────────────────────────────────────┤
+   │ • Mcu_InitClock cấu hình clock ảo/SysTick    │ • Khởi tạo bộ dao động thạch anh HSE 25MHz & │
+   │   qua Stellaris driverlib trên QEMU.         │   khóa vòng pha PLL lên 72MHz (`STM32F107`). │
+   │ • Port/Fls không bật trong `MODULES` mặc định│ • Port_Init cấu hình MUX chân CAN1/GPIO LED. │
+   │   của `board.lm3s6965evb/SConscript: L20-L26`.│ • Watchdog phần cứng chưa bật nếu thiếu `WDG`.│
+   └──────────────────────────────────────────────┴──────────────────────────────────────────────┘
+      ◄── Trả về (Return): return; (void) (Thoát `DriverInitOne` về `EcuM_Init()`).
+
+   b) Chốt cấu hình Pre-OS & Khởi động OSEK Kernel trong [`EcuM_Init()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L199-L249):
+      - Đọc `Mcu_GetResetReason()`, thiết lập `EcuM_SelectShutdownTarget()` và `EcuM_SelectApplicationMode()`, gọi `KSM_INIT()`.
+      ──► Gọi: `StartOS(appMode);` ([`EcuM.c: L248`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L248))
+        (Hàm này khởi chạy bộ lập lịch OSEK OS và **không bao giờ quay lại** `main.c`).
+
+==================================================================================================
+  GIAI ĐOẠN 2: STARTUP II — KHỞI TẠO STACK BSW, NVRAM & KÍCH HOẠT MẠNG (Post-OS Task Context)
+==================================================================================================
+
+4. [TẦNG BSW SCHEDULER: TASK(SchM_Startup)]
+   a) OSEK OS tự động kích hoạt (Autostart) [`TASK(SchM_Startup)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L410-L488):
+      - Gọi `SchM_StartupHook();` (`L418`).
+      ──► Gọi: [`EcuM_StartupTwo()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L253-L333) (`SchM.c: L429`)
+         │
+         ▼
+   b) Bên trong [`EcuM_StartupTwo()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L264-L332):
+      - Chuyển trạng thái: `set_current_state(ECUM_STATE_STARTUP_TWO);` (`L264`).
+      - Gọi `SchM_Init();` (`L271`).
+      ──► Gọi: `EcuM_AL_DriverInitTwo(EcuM_World.config);` ([`EcuM_Callout_Stubs.c: L315-L439`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L315-L439))
+          - Nhiệm vụ: Tuần tự khởi tạo Memory Stack & Com/Diag Stack:
+          ──► Gọi: `Fls_Init(...)` -> `Fee_Init()` -> `NvM_Init()` -> `NvM_ReadAll()` (`L333-L349`)
+          ──► Gọi: `Can_Init(...)` -> `CanIf_Init(...)` -> `CanTp_Init()` -> `CanSM_Init(...)`
+          ──► Gọi: `PduR_Init(...)` -> `CanNm_Init(...)` -> `Nm_Init(...)` -> `Com_Init(...)`
+          ──► Gọi: `Xcp_Init(...)` -> `Dcm_Init()` (`L368-L424`)
+        ◄── Trả về (Return): return; (void)
+      ──► Gọi: `Rte_Start();` (nếu bật `USE_RTE`, `EcuM.c: L299`)
+      - Nếu bật `USE_NVM`, chạy vòng polling chờ `NvM_ReadAll()` nạp xong dữ liệu Flash vào RAM Mirror (`EcuM.c: L307-L323`):
+          ──► Gọi: `Schedule();`
+          ──► Gọi: `SchM_RunMemory();`
+          ──► Gọi: `NvM_GetErrorStatus(0, &readAllResult);`
+      ──► Gọi: `EcuM_AL_DriverInitThree(EcuM_World.config);` ([`EcuM_Callout_Stubs.c: L447-L461`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L447-L461))
+          ──► Gọi: `Dem_Init();` (khôi phục DTC/FreezeFrame sau khi NvM_ReadAll xong)
+          ──► Gọi: `ComM_Init(ConfigPtr->ComMConfig);`
+        ◄── Trả về (Return): return; (void)
+      ──► Gọi: `EcuM_enter_run_mode();` ([`EcuM_Main.c: L202-L233`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Main.c#L202-L233))
+          - Nhiệm vụ: Đặt `set_current_state(ECUM_STATE_APP_RUN);`
+          ──► Gọi: `EcuM_OnEnterRun();`
+        ◄── Trả về (Return): return; (void) (Thoát `EcuM_StartupTwo()` về lại `TASK(SchM_Startup)` tại `SchM.c: L429`).
+
+   c) Kích hoạt chu kỳ BSW & Mở thông mạng CAN trong [`TASK(SchM_Startup)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L433-L488):
+      ──► Gọi: `SetRelAlarm(ALARM_ID_Alarm_BswService, 10, SCHM_MAIN_ALARM_CYCLE);` (`L433`)
+          - Nhiệm vụ: Bật Alarm định kỳ cho toàn bộ BSW MainFunctions.
+      ──► Gọi: `EcuM_RequestRUN(ECUM_USER_User_1);` (`L436`)
+      ──► Gọi: `Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP, True);` (`L441`)
+      ──► Gọi: `CanSM_RequestComMode(i, COMM_FULL_COMMUNICATION);` (`L462`) (hoặc `CanIf_SetControllerMode()` + `CanIf_SetPduMode()` tại `L468-L469`).
+      ◄── Trả về / Kết thúc Task: `OsTerminateTask(SchM_Startup);` (`L485`) — giải phóng Task Startup, chuyển hệ thống sang vòng lặp vận hành chu kỳ qua `TASK(SchM_BswService)` và `TASK(TaskApp)`.
+```
+
+💀 **Critical Bug**: Nếu `NvM_ReadAll()` bị kẹt vượt quá `EcuMNvramReadAllTimeout`, vòng polling trong [`EcuM.c: L307-L323`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323) sẽ hết timeout và tiếp tục `EcuM_AL_DriverInitThree()`, dẫn đến `Dem_Init()` khởi tạo trên dữ liệu DTC chưa được khôi phục đầy đủ từ Flash.
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Khởi Động ECU (`EcuM_Init` $\rightarrow$ `StartOS` $\rightarrow$ `EcuM_StartupTwo` $\rightarrow$ `APP_RUN`)
+
+> **🎯 Một câu chốt bản chất:** Để ECU vừa bật nguồn thật nhanh vừa đảm bảo các module như `DEM` chỉ khởi tạo sau khi đã đọc xong dữ liệu từ Flash, `EcuM` **chia quá trình khởi động làm 2 pha: pha Pre-OS bật xung nhịp, chân I/O và `StartOS()`, còn pha Post-OS mới chạy `NvM_ReadAll()` trên nền Task** trước khi chuyển sang trạng thái `ECUM_STATE_APP_RUN`.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Phụ thuộc RTOS & NVRAM (chủ đạo):** `NvM_ReadAll()` cần OS Task và lịch định kỳ chạy nền mới kéo được dữ liệu từ Flash lên RAM, nên không thể chạy trước `StartOS()`; trong khi `Dem_Init()` lại bắt buộc phải chờ `NvM_ReadAll()` xong.<br>• **Yêu cầu thời gian boot:** Cần đưa MCU vào `StartOS()` sớm nhất có thể sau khi `reset_handler` dọn sạch RAM `.bss`/`.data`. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Startup I Pre-OS (`EcuM_Init` $\rightarrow$ `StartOS`):** `DriverInitZero` và `DriverInitOne` chỉ dựng phần cứng nền tảng (`Mcu`, `Det`, `Dem_PreInit`, `Port`, `Gpt`, `Wdg`), nạp vector ngắt `Os_IsrInit()` rồi trao quyền CPU cho `StartOS()` (không bao giờ quay lại `main()`).<br>• **Chặng 2 — Startup II Post-OS (`TASK(SchM_Startup)`):** Gọi `EcuM_StartupTwo()`, chạy `DriverInitTwo` và vòng chờ `NvM_ReadAll()` tại [`EcuM.c: L307-L323`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323) xong mới chạy `DriverInitThree` (`Dem_Init()`, `ComM_Init()`).<br>• **Chặng 3 — Chuyển sang `APP_RUN`:** `EcuM_enter_run_mode()` xác nhận `ECUM_STATE_APP_RUN`, bật `SetRelAlarm(Alarm_BswService)`, mở `Com_IpduGroupStart()`, đưa `CanSM`/`CanIf` lên Online rồi kết thúc `SchM_Startup`. |
+| **3. Lợi ích đạt được** | • **Khởi động đúng thứ tự phụ thuộc:** `Dem_Init()` luôn nhận đủ lịch sử DTC từ Flash thay vì đọc nhầm RAM rỗng.<br>• **Tối ưu thời gian boot & ổn định:** Phần cứng sống còn lên trước, các tác vụ đọc Flash nặng chạy an toàn trong môi trường RTOS đa nhiệm. |
 
 ---
 
 ## 5. Giám Sát An Toàn Chương Trình (Watchdog Manager - WdgM Masterclass)
+
+> [!NOTE]
+> **Phân Định Chuẩn Mực AUTOSAR vs Codebase Dự Án `as`:**  
+> Kiến thức về `WdgM` ở mục này trình bày **chuẩn công nghiệp AUTOSAR Classic (`AUTOSAR_SWS_WatchdogManager`)**. Trong codebase `as`, [`EcuM.c: L274-L278`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L274-L278) và [`EcuM_Callout_Stubs.c: L259-L264`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L259-L264) có sẵn điểm móc `#if defined(USE_WDGM)` / `#if defined(USE_WDG)`, nhưng **thư mục cài đặt nguồn `WdgM` hiện chưa được hiện thực hóa** trong [`as/com/as.infrastructure/system/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system).
 
 
 Để đạt chứng chỉ an toàn chức năng **ISO 26262 ASIL-D**, `WdgM` thực hiện 3 cơ chế giám sát độc lập: Alive, Deadline, Logical.
@@ -1027,28 +1192,55 @@ void EngineController_CalculateInjection(void) /* Chu kỳ 10ms */
 
 
 **Giao Diện Điều Khiển Trạng Thái: `EcuM.h`**
-File: `com/as.infrastructure/include/EcuM.h`
-Đây là nơi chứa các nguyên mẫu hàm (prototypes) để khởi động và tắt ECU.
+File: [`as/com/as.infrastructure/include/EcuM.h: L151-L193`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/EcuM.h#L151-L193)
+Đây là nơi chứa các nguyên mẫu hàm (prototypes) điều khiển khởi động, trạng thái RUN/POST_RUN, nguồn đánh thức và tắt ECU.
 
 ### NÂNG CAO
+Trích dẫn nguyên văn từ [`EcuM.h: L151-L193`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/EcuM.h#L151-L193):
 ```c
-/* Khởi tạo giai đoạn 1 trước OS */
-void EcuM_Init(void);
-
-/* Khởi tạo giai đoạn 2 sau OS */
+void EcuM_Init( void );
 void EcuM_StartupTwo(void);
-
-/* Chu trình tắt máy ECU */
 void EcuM_Shutdown(void);
 
-/* Đưa ECU vào chế độ ngủ tiết kiệm điện */
-Std_ReturnType EcuM_GoHalt(void);
+Std_ReturnType EcuM_GetState(EcuM_StateType* state);
 
-/* Báo cáo nguồn đánh thức ECU */
+Std_ReturnType EcuM_RequestRUN(EcuM_UserType user);
+Std_ReturnType EcuM_ReleaseRUN(EcuM_UserType user);
+
+Std_ReturnType EcuM_RequestPOST_RUN(EcuM_UserType user);
+Std_ReturnType EcuM_ReleasePOST_RUN(EcuM_UserType user);
+
+void EcuM_KillAllRUNRequests(void);
+
+#if defined(USE_COMM) &&  (ECUM_AR_VERSION < 40300)
+Std_ReturnType EcuM_ComM_RequestRUN(NetworkHandleType channel);
+Std_ReturnType EcuM_ComM_ReleaseRUN(NetworkHandleType channel);
+boolean EcuM_ComM_HasRequestedRUN(NetworkHandleType channel);
+#endif
+
+Std_ReturnType EcuM_SelectShutdownTarget(EcuM_StateType shutdownTarget, uint8 sleepMode);
+Std_ReturnType EcuM_GetShutdownTarget(EcuM_StateType* shutdownTarget, uint8* sleepMode);
+Std_ReturnType EcuM_GetLastShutdownTarget(EcuM_StateType* shutdownTarget, uint8* sleepMode);
+
+EcuM_WakeupSourceType EcuM_GetPendingWakeupEvents(void);
+void EcuM_ClearWakeupEvent(EcuM_WakeupSourceType source );
+EcuM_WakeupSourceType EcuM_GetValidatedWakeupEvents(void);
+EcuM_WakeupSourceType EcuM_GetExpiredWakeupEvents(void);
+EcuM_WakeupStatusType EcuM_GetStatusOfWakeupSource(EcuM_WakeupSourceType sources);
+
+Std_ReturnType EcuM_SelectApplicationMode(AppModeType appMode);
+Std_ReturnType EcuM_GetApplicationMode(AppModeType* appMode);
+
+Std_ReturnType EcuM_SelectBootTarget(EcuM_BootTargetType target);
+Std_ReturnType EcuM_GetBootTarget(EcuM_BootTargetType* target);
+
 void EcuM_SetWakeupEvent(EcuM_WakeupSourceType sources);
-
-/* Xác thực nguồn đánh thức hợp lệ */
 void EcuM_ValidateWakeupEvent(EcuM_WakeupSourceType sources);
+
+void EcuM_MainFunction(void);
+#if defined(USE_NVM)
+void EcuM_CB_NfyNvMJobEnd(uint8 ServiceId, NvM_RequestResultType JobResult);
+#endif
 ```
 
 ---

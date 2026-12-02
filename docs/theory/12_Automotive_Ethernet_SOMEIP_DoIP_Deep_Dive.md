@@ -51,8 +51,9 @@ Trong các hệ thống xe thông minh (SDV - Software-Defined Vehicle), mạng 
 | **Khối lượng bó dây** | Nặng, cồng kềnh, chi phí bấm đầu RJ45 đắt | **Giảm 30% - 50% trọng lượng dây**, giắc khóa cơ khí chống rung (Rosenberger H-MTD) |
 | **Khoảng cách truyền** | Lên tới 100 mét | **Tối đa 15 mét** (vừa đủ tối ưu cho toàn bộ chiều dài thân xe) |
 
-> ⚠️ **LƯU Ý KỸ THUẬT (HARDWARE NOTE):**  
-> Trong xe thật (như VinFast VF8/VF9 hay xe BMW/Audi), cổng Ethernet sử dụng chip Transceiver PHY chuyên dụng (Broadcom BCM89811, Marvell 88Q2112, NXP TJA1100). Trong mã nguồn mở `as`, module [`Eth.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Eth/Eth.c) triển khai driver MAC điều khiển phần cứng vi điều khiển (như STM32F107 MAC, NXP MAC) hoặc bọc qua socket TAP/TUN trên POSIX Simulator (`scons --board=posix`). Các tầng BSW phía trên (`EthIf`, `TcpIp`, `SoAd`, `DoIP`, `SD`) hoàn toàn giống hệt 100% so với ECU xe thật!
+> ⚠️ **LƯU Ý KỸ THUẬT (`[AUTOSAR STANDARD]` vs `[CODEBASE REALITY trong repo as]`):**  
+> - **Theo chuẩn công nghiệp AUTOSAR:** Cổng Ethernet dùng chip PHY chuyên dụng (BCM89811, Marvell 88Q2112, NXP TJA1100), tầng MCAL `Eth` điều khiển vòng đệm DMA Descriptors trên MAC vật lý, `EthIf` xử lý VLAN Tag IEEE 802.1Q, `TcpIp` chạy stack mạng rồi nối lên `SoAd` / `DoIP` / `SD`.
+> - **Thực tế trong repo `as`:** File [`Eth.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Eth/Eth.c#L1-L37) và [`EthIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/EthIf/EthIf.c#L1-L45) mới chỉ dừng ở mức **khai báo prototype hàm (chưa có thân hàm triển khai)**. Ngăn xếp chạy thực tế (`DoIP`, `SoAd`, `SD`) giao tiếp trực tiếp xuống **POSIX/Windows BSD Socket (`Bsd.h`) hoặc LwIP** thông qua `SoAd_SendIpMessage()` / `SoAd_RecvIpMessage()` trong [`SoAd.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c).
 
 ---
 
@@ -103,22 +104,18 @@ graph TD
 
 ### 2.2 Giải Phẫu Từng Module Trong Kho Mã Nguồn `as`:
 
-1. **`Eth.c` ([`as/com/as.infrastructure/communication/Eth/Eth.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Eth/Eth.c)):**
-   * Quản lý vòng đệm DMA Descriptors (TX/RX Buffer Ring).
-   * Khởi tạo Clock MAC, nạp địa chỉ MAC vật lý 6-byte của ECU (`Eth_SetPhysAddr`).
-   * Cung cấp API `Eth_Transmit(CtrlIdx, BufIdx, FrameType, TxConfirmation, DataLen, DestAddrPtr)`.
-2. **`EthIf.c` ([`as/com/as.infrastructure/communication/EthIf/EthIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/EthIf/EthIf.c)):**
-   * Trừu tượng hóa nhiều cổng Controller.
-   * Xử lý gán thẻ VLAN Tag IEEE 802.1Q (VLAN ID 12-bit, Priority PCP 3-bit) để phân tách luồng dữ liệu an toàn (Safety Critical) và giải trí (Infotainment).
+1. **`Eth.c` ([`as/com/as.infrastructure/communication/Eth/Eth.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Eth/Eth.c#L21-L35)):**
+   * **`[AUTOSAR STANDARD]`:** Quản lý vòng đệm DMA Descriptors TX/RX, nạp địa chỉ MAC (`Eth_SetPhysAddr`), cung cấp `Eth_ProvideTxBuffer()` & `Eth_Transmit()`.
+   * **`[CODEBASE REALITY]`:** File này hiện gồm 37 dòng prototype API chưa có thân hàm; trên POSIX/LwIP bỏ qua trực tiếp xuống socket OS/LwIP.
+2. **`EthIf.c` ([`as/com/as.infrastructure/communication/EthIf/EthIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/EthIf/EthIf.c#L26-L44)):**
+   * **`[AUTOSAR STANDARD]`:** Trừu tượng hóa Controller/Transceiver, gán thẻ VLAN Tag IEEE 802.1Q (PCP 3-bit, VID 12-bit).
+   * **`[CODEBASE REALITY]`:** File hiện gồm 45 dòng prototype API chưa có thân hàm.
 3. **`SoAd.c` ([`as/com/as.infrastructure/communication/SoAd/SoAd.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c)):**
-   * **Bản chất kỹ nghệ:** Thế giới AUTOSAR Classic thuần túy giao tiếp dựa trên **PDU ID tĩnh (PduIdType - số nguyên $0, 1, 2\dots$)**, trong khi thế giới Internet giao tiếp dựa trên **Socket động (IP:Port, TCP/UDP)**.
-   * `SoAd` chính là từ điển phiên dịch hai chiều:
-     * Chiều phát: Nhận `PduR_Transmit(PduId)` $\implies$ Tìm trong bảng cấu hình `SoAd_PduRoute` để biết phải đẩy ra Socket ID nào $\implies$ Gọi `TcpIp_Transmit()`.
-     * Chiều nhận: Khi Socket nhận gói tin $\implies$ Tìm trong bảng `SoAd_SocketRoute` để biết dữ liệu thuộc PDU ID nào $\implies$ Bắn callback `PduR_SoAdRxIndication()`.
+   * **Bản chất kỹ nghệ:** Thế giới AUTOSAR Classic giao tiếp bằng **PDU ID tĩnh (`PduIdType`)**, còn mạng IP giao tiếp bằng **Socket (`IP:Port`, TCP/UDP)**. `SoAd` đóng vai trò từ điển ánh xạ hai chiều qua `SoAd_PduRoute[]` (chiều phát) và `SoAd_SocketRoute[]` (chiều nhận), kèm cấu hình mẫu trong [`SoAd_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SoAd_Cfg.c#L26-L100).
 4. **`DoIP.c` ([`as/com/as.infrastructure/communication/DoIP/DoIP.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c)):**
-   * Triển khai chuẩn quốc tế ISO 13400-2 phục vụ chẩn đoán UDS và nạp Flash ECU qua mạng IP.
+   * Triển khai đầy đủ ISO 13400-2: Vehicle Identification (UDP), Routing Activation, Alive Check, Entity Status, Power Mode và Diagnostic Message (`0x8001` $\leftrightarrow$ `PduR`).
 5. **`SD.c` ([`as/com/as.infrastructure/communication/SD/SD.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c)):**
-   * Quản lý việc công bố dịch vụ (OfferService) và tìm kiếm dịch vụ (FindService) trong kiến trúc hướng dịch vụ SOME/IP.
+   * Quản lý máy trạng thái OfferService / FindService / SubscribeEventgroup qua socket Unicast (`30509`) và Multicast (`224.244.224.245:30490`).
 
 ---
 
@@ -153,12 +150,12 @@ flowchart TD
     end
 ```
 
-| Tiêu Chí So Sánh | `SoAd_IfTransmit` ([Dòng 730-780](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c#L730-L780)) | `SoAdTp_Transmit` ([Dòng 788-855](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c#L788-L855)) |
+| Tiêu Chí So Sánh | `SoAd_IfTransmit` ([`SoAd.c: L729-L784`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c#L729-L784)) | `SoAdTp_Transmit` ([`SoAd.c: L788-L855`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c#L788-L855)) |
 | :--- | :--- | :--- |
-| **Bản chất truyền** | Không đệm (Direct / Unbuffered Transmission). Dữ liệu có sẵn trọn vẹn trong `SduDataPtr`. | Đệm linh hoạt (Dynamic Buffered Transmission) thông qua cơ chế cấp phát buffer nội bộ. |
-| **Cơ chế sao chép** | Gửi thẳng con trỏ bộ nhớ sang tầng IP (`SoAd_SendIpMessage`). | Gọi callback `PduR_SoAdTpCopyTxData()` để sao chép từng phân đoạn từ PduR vào bộ đệm của SoAd. |
-| **Quản lý bộ nhớ** | Zero-Allocation (Không cần cấp phát thêm bộ nhớ đệm). | Quản lý nghiêm ngặt qua cặp hàm `SoAd_BufferGet()` và `SoAd_BufferFree()`. |
-| **Module sử dụng** | Các bản tin chu kỳ ngắn, tín hiệu COM thông thường, UdpNm. | Các gói tin khối lượng lớn: UDS qua DoIP (ISO 13400), nạp Flash phần mềm, gói SOME/IP lớn. |
+| **Bản chất truyền** | Không đệm (Direct / Unbuffered). Dữ liệu có sẵn trọn vẹn trong `SoAdSrcPduInfoPtr->SduDataPtr`. | Có hai nhánh theo `AutosarConnectorType`: nhánh `PDUR` dùng `SoAd_BufferGet()`, còn nhánh **`DOIP` (`SOAD_AUTOSAR_CONNECTOR_DOIP`)** rẽ sang `DoIp_HandleTpTransmit()`. |
+| **Cơ chế sao chép** | Đẩy thẳng con trỏ bộ nhớ xuống `SoAd_SendIpMessage(socketNr, ...)` rồi báo `PduR_SoAdIfTxConfirmation()`. | Với `PDUR`: gọi `PduR_SoAdTpCopyTxData()`. Với `DOIP`: gọi `PduR_SoAdTpProvideTxBuffer()` rồi ghép thêm 12 byte DoIP header (`SoAdSrcPduInfoPtr->SduLength + 12`). |
+| **Lưu ý code gốc (`[CODEBASE REALITY]`)** | Với `SOAD_UL_SD` (`L756-L757`), `SoAd_IfTransmit` không bắn TxConfirmation lên SD. | Trong nhánh `PDUR` ([`SoAd.c: L812-L822`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SoAd/SoAd.c#L812-L822)), bản ArcCore gốc đặt nhầm `SoAd_SendIpMessage` trong khối `else` của `SoAd_BufferGet`; còn luồng `DOIP` trong [`DoIP.c: L1262-L1301`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L1262-L1301) xử lý đúng chuẩn (`if(SoAd_BufferGet(...))`). |
+| **Module sử dụng** | Bản tin ngắn, UDP Multicast/Unicast của `SD`, `UdpNm`. | UDS qua DoIP (ISO 13400), nạp Flash ECU, các gói dữ liệu lớn trên TCP/UDP TP. |
 
 ---
 
@@ -181,23 +178,91 @@ Mọi thông điệp DoIP truyền qua mạng Ethernet đều bắt đầu bằn
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
 
-Trích dẫn định nghĩa trực tiếp từ [`as/com/as.infrastructure/communication/DoIP/DoIP.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L40-L65):
-```c
-#define DOIP_PROTOCOL_VERSION        2        /* ISO 13400-2:2012 */
-#define DOIP_INV_PROTOCOL_VERSION    (uint8)(~DOIP_PROTOCOL_VERSION) // 0xFD
+Trích dẫn nguyên văn định nghĩa phiên bản, mặt nạ UDP/TCP và mã lỗi NACK trong [`DoIP.c: L40-L64`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L40-L64):
 
-// Các loại Payload Type chuẩn (ISO 13400-2 Table 19):
-#define DOIP_PLT_GENERIC_NACK        0x0000UL // Phản hồi lỗi định dạng chung
-#define DOIP_PLT_VEHICLE_IDENT_REQ   0x0001UL // Hỏi danh tính xe qua UDP
-#define DOIP_PLT_VEHICLE_ANN_MSG     0x0004UL // Thông báo danh tính xe (VIN, MAC, IP)
-#define DOIP_PLT_ROUTING_ACTIV_REQ   0x0005UL // Yêu cầu kích hoạt định tuyến TCP
-#define DOIP_PLT_ROUTING_ACTIV_RES   0x0006UL // Phản hồi kích hoạt định tuyến TCP
-#define DOIP_PLT_ALIVE_CHECK_REQ     0x0007UL // Giữ kết nối TCP (Keep-alive)
-#define DOIP_PLT_ALIVE_CHECK_RES     0x0008UL
-#define DOIP_PLT_DIAGNOSTIC_MSG      0x8001UL // Khung chứa bản tin UDS chẩn đoán!
-#define DOIP_PLT_DIAG_ACK            0x8002UL // Xác nhận nhận thành công bản tin UDS
-#define DOIP_PLT_DIAG_NACK           0x8003UL // Từ chối bản tin UDS
+```c
+#define DOIP_PROTOCOL_VERSION	2
+
+#define AS_LOG_DOIP  0
+#define AS_LOG_DOIPE 2
+
+#define DOIP_PLT_UDP 0x00010000UL
+#define DOIP_PLT_TCP 0x00000000UL
+
+// Generic doip header negative acknowledge codes
+#define DOIP_E_INCORRECT_PATTERN_FORMAT	0x00
+#define DOIP_E_UNKNOWN_PAYLOAD_TYPE		0x01
+#define DOIP_E_MESSAGE_TO_LARGE			0x02
+#define DOIP_E_OUT_OF_MEMORY			0x03
+#define DOIP_E_INVALID_PAYLOAD_LENGTH	0x04
+
+// Diagnostic message negative acknowledge codes
+// 0x00-0x01  Reserved by document
+#define DOIP_E_DIAG_INVALID_SA			0x02	// Invalid Source Address
+#define DOIP_E_DIAG_UNKNOWN_TA			0x03	// Unknown Target Address
+#define DOIP_E_DIAG_MESSAGE_TO_LARGE	0x04	// Diagnostic Message too large
+#define DOIP_E_DIAG_OUT_OF_MEMORY		0x05	// Out of memory
+#define DOIP_E_DIAG_TARGET_UNREACHABLE	0x06	// Target unreachable
+#define DOIP_E_DIAG_UNKNOWN_NETWORK		0x07	// Unknown network
+#define DOIP_E_DIAG_TP_ERROR			0x08	// Transport protocol error
 ```
+
+Và nhánh phân giải các mã Payload Type thực tế trong hàm `DoIp_HandleRxInternal()` ([`DoIP.c: L1147-L1195`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L1147-L1195)):
+
+```c
+						switch (payloadType) {
+#if 1 /* Vehicle identification requests are not to be supported over TCP */
+						case DOIP_PLT_UDP|0x0001:	// Vehicle Identification Request
+							handleVehicleIdentificationReq(sockNr, payloadLength, rxBuffer, SOAD_ARC_DOIP_IDENTIFICATIONREQUEST_ALL);
+							break;
+
+						case DOIP_PLT_UDP|0x0002:	// Vehicle Identification Request with EID
+							handleVehicleIdentificationReq(sockNr, payloadLength, rxBuffer, SOAD_ARC_DOIP_IDENTIFICATIONREQUEST_BY_EID);
+							break;
+
+						case DOIP_PLT_UDP|0x0003:	// Vehicle Identification Request with VIN
+							handleVehicleIdentificationReq(sockNr, payloadLength, rxBuffer, SOAD_ARC_DOIP_IDENTIFICATIONREQUEST_BY_VIN);
+							break;
+#endif /* Vehicle identification requests are not to be supported over TCP */
+
+						case DOIP_PLT_UDP|0x0004://Quick Fix to Vehicle announcement.
+							break;
+
+						case DOIP_PLT_UDP|0x005:
+						case DOIP_PLT_TCP|0x005:		// Routing Activation request
+							handleRoutingActivationReq(sockNr, payloadLength, rxBuffer);
+							break;
+
+						case DOIP_PLT_TCP|0x008:     // Alive check response
+							handleAliveCheckResp(sockNr, payloadLength, rxBuffer);
+							break;
+
+						case DOIP_PLT_UDP|0x4001:    /* DoIP entity status request */
+							handleEntityStatusReq(sockNr, payloadLength, rxBuffer);
+							break;
+
+						case DOIP_PLT_UDP|0x4003:    /* DoIP power mode check request */
+							handlePowerModeCheckReq(sockNr, payloadLength, rxBuffer);
+							break;
+
+						case DOIP_PLT_TCP|0x4003:
+							// @req SWS_DoIP_00090
+							createAndSendNack(sockNr, DOIP_E_INVALID_PAYLOAD_LENGTH);
+							break;
+
+						case DOIP_PLT_UDP|0x8001:	/* Diagnostic messages is not to be supported over UDP */
+						case DOIP_PLT_TCP|0x8001:	// Diagnostic message
+							handleDiagnosticMessage(sockNr, payloadLength, rxBuffer);
+							break;
+
+						default:
+							createAndSendNack(sockNr, DOIP_E_UNKNOWN_PAYLOAD_TYPE);
+							break;
+						}
+```
+
+> [!NOTE]
+> **`[CODEBASE REALITY trong repo as]`:** Trong cấu hình demo [`SoAd_Cfg.c: L28-L85`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SoAd_Cfg.c#L28-L85), `SocketId = 0` dành cho DoIP được gắn `SocketLocalPort = 8989`, `SOAD_SOCKET_PROT_UDP` (kết nối với Tester SA `0xbeef`, Target TA `0xfeed`, Activation Number `0xda`) thay vì TCP/UDP Port chuẩn `13400` của ISO 13400-2, nhằm thuận tiện kiểm thử nhanh trên host bằng script `pyas/doip.py`. Tuy nhiên, hàm `DoIp_HandleRxInternal()` vẫn cho phép đi qua cả `DOIP_PLT_UDP|0x8001` và `DOIP_PLT_TCP|0x8001` (`DoIP.c: L1187-L1190`).
 
 ### 3.2 Chu Trình Bắt Tay Routing Activation & Chẩn Đoán UDS
 
@@ -225,21 +290,187 @@ sequenceDiagram
 
     Note over Tester,DCM: Giai đoạn 4: Truyền thông UDS qua IP (Diagnostic Message)
     Tester->>DoIP: DoIP 0x8001: Diagnostic Message<br>[SA: 0x0E00, TA: 0x1000, UDS Payload: 0x22 F1 90 (Read VIN)]
+    DoIP->>DCM: PduR_SoAdTpProvideRxBuffer -> memcpy -> PduR_SoAdTpRxIndication(OK)
     DoIP-->>Tester: DoIP 0x8002: Diagnostic Message Positive ACK
-    DoIP->>DCM: PduR_DcmTransmit -> Dcm_Processing
-    DCM-->>DoIP: Dcm trả lời: 0x62 F1 90 [17 bytes VIN]
+    DCM-->>DoIP: PduR_DcmTransmit -> SoAdTp_Transmit -> DoIp_HandleTpTransmit
     DoIP-->>Tester: DoIP 0x8001: Diagnostic Response<br>[SA: 0x1000, TA: 0x0E00, Payload: 0x62 F1 90 VIN_Bytes]
 ```
 
 ### 3.3 Chi Tiết Xử Lý Mã NACK Trong `DoIP.c`
 
-Trích dẫn từ [`as/com/as.infrastructure/communication/DoIP/DoIP.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L49-L62):
+Trích dẫn từ [`DoIP.c: L49-L63`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L49-L63) và logic kiểm tra tại [`DoIP.c: L1134-L1207`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L1134-L1207):
 Nếu Tester gửi sai format hoặc địa chỉ logic không tồn tại, Gateway lập tức phản hồi NACK:
-* `DOIP_E_INCORRECT_PATTERN_FORMAT (0x00)`: Byte đảo `~ProtocolVersion` không khớp (`pdu[1] != ~pdu[0]`).
-* `DOIP_E_UNKNOWN_PAYLOAD_TYPE (0x01)`: Payload Type không nằm trong bảng chuẩn ISO 13400.
-* `DOIP_E_MESSAGE_TO_LARGE (0x02)`: Dung lượng gói tin vượt quá cấu hình `DOIP_MAX_SDU_LENGTH`.
-* `DOIP_E_DIAG_INVALID_SA (0x02)`: Địa chỉ Source Address của Tester chưa được đăng ký trong cấu hình.
-* `DOIP_E_DIAG_UNKNOWN_TA (0x03)`: Target Address không tìm thấy trong bảng định tuyến xe.
+* `DOIP_E_INCORRECT_PATTERN_FORMAT (0x00)`: Byte đảo `~rxBuffer[1]` không khớp với `rxBuffer[0]` (`L1134`, `L1205`).
+* `DOIP_E_UNKNOWN_PAYLOAD_TYPE (0x01)`: Payload Type không nằm trong các nhánh `case` (`L1193`).
+* `DOIP_E_MESSAGE_TO_LARGE (0x02)`: `(payloadLength + 8) > SOAD_RX_BUFFER_SIZE` (`L1143`, `L1202`).
+* `DOIP_E_DIAG_INVALID_SA (0x02)`: Địa chỉ Source Address của Tester không khớp `connectionStatus[i].sa` (`L1111`).
+* `DOIP_E_DIAG_UNKNOWN_TA (0x03)`: Target Address không tìm thấy trong `SoAd_DoIpTargetAddresses[]` (`L1108`).
+
+### 3.4 Chuỗi Gọi Hàm Function-Call-Function Hai Chiều Toàn Trình: DoIP Rx/Tx + UDS (`SoAd` $\leftrightarrow$ `DoIP` $\leftrightarrow$ `PduR` $\leftrightarrow$ `Dcm`)
+
+1. **Cấu hình Socket & Routing DoIP trong [`SoAd_Cfg.c: L26-L91`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SoAd_Cfg.c#L26-L91):**
+
+```c
+static const SoAd_SocketConnectionType SoAd_SocketConnection [SOAD_SOCKET_COUNT] =
+{
+	{	/* for DCM */
+		.SocketId = 0,
+		.SocketLocalIpAddress = NULL,
+		.SocketLocalPort = 8989,
+		.SocketProtocol = SOAD_SOCKET_PROT_UDP,
+		.AutosarConnectorType = SOAD_AUTOSAR_CONNECTOR_DOIP,
+	},
+```
+
+```c
+static const DoIp_TargetAddressConfigType SoAd_DoIpTargetAddresses[DOIP_TARGET_COUNT]=
+{
+	{
+		.addressValue=0xfeed,  /* this 16 bit ta */
+		.txPdu=SOADTP_ID_SOAD_TX,
+		.rxPdu=PDUR_ID_SOAD_RX
+	},
+};
+```
+
+2. **Chiều Nhận UDS Request trong `handleDiagnosticMessage()` ([`DoIP.c: L1082-L1099`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/DoIP/DoIP.c#L1082-L1099)):**
+
+```c
+		lookupResult = lookupSaTa(connectionIndex, sa, ta, &targetIndex);
+		if (lookupResult == LOOKUP_SA_TA_OK) {
+			// Send diagnostic message to PduR
+			result = PduR_SoAdTpProvideRxBuffer(SoAd_Config.DoIpTargetAddresses[targetIndex].rxPdu,diagnosticMessageLength,&pduInfo);
+			if (result == BUFREQ_OK) {
+
+				pduInfo->SduLength = diagnosticMessageLength;
+				associateTargetWithConnectionIndex(targetIndex, connectionIndex);
+
+				/* Let pdur copy received data */
+				memcpy(pduInfo->SduDataPtr, &rxBuffer[12], diagnosticMessageLength);
+
+				/* Finished reception */
+				(void)PduR_SoAdTpRxIndication(SoAd_Config.DoIpTargetAddresses[targetIndex].rxPdu, NTFRSLT_OK);
+
+				// Send diagnostic message positive ack
+				createAndSendDiagnosticAck(sockNr, sa, ta);
+			}
+```
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 2 GIAI ĐOẠN CHẨN ĐOÁN UDS OVER DOIP (Socket <-> SoAd <-> DoIP <-> PduR <-> Dcm) │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [Giai đoạn 1: Nhận Khung DoIP 0x8001 Từ Socket & Bàn Giao UDS Payload Lên PduR/Dcm]            │
+│    • SoAd_MainFunction() -> scanSockets() -> DoIp_HandleUdpRx() / DoIp_HandleTcpRx()             │
+│    • DoIp_HandleRxInternal() -> handleDiagnosticMessage() -> PduR_SoAdTpProvideRxBuffer()        │
+│    • memcpy() vào Dcm Rx Buffer -> PduR_SoAdTpRxIndication() -> createAndSendDiagnosticAck()     │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Giai đoạn 2: Phản Hồi UDS Response Từ Dcm -> PduR -> SoAd -> DoIP Tx]                         │
+│    • PduR_DcmTransmit() -> SoAdTp_Transmit() -> DoIp_HandleTpTransmit()                          │
+│    • PduR_SoAdTpProvideTxBuffer() lấy UDS Response -> ghép 12B DoIP Header -> SoAd_SendIpMessage │
+│    • SoAd_BufferFree() -> PduR_SoAdTpTxConfirmation() giải phóng Tx Buffer của Dcm               │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Dưới đây là chuỗi gọi hàm Function-Call-Function hoàn chỉnh khi một gói tin chẩn đoán UDS over DoIP được tiếp nhận từ Socket IP, xử lý qua PduR/Dcm và phát phản hồi ngược ra mạng, được đối chiếu chi tiết theo từng Target Build:
+
+```
+====================================================================================================
+AUTOSAR ETHSTACK / DOIP DIAGNOSTIC TWO-WAY EXECUTION CHAIN
+Phạm vi: Socket (LwIP / BSD) <-> SoAd_MainFunction <-> DoIP <-> PduR <-> Dcm
+Target A: BOARD="posix" / Windows vECU (BSD Socket Bsd.h) | Target B: Embedded LwIP (SoAd_LWIP.c)
+====================================================================================================
+```
+
+**Giai đoạn 1: Nhận khung DoIP `0x8001` từ Socket & Bàn giao UDS Payload lên PduR/Dcm**
+
+```
+[SchM / BswTask] -> SoAd_MainFunction() -> scanSockets() [SoAd.c: L577-L598]
+│ ▼ (Socket đang ở SOCKET_UDP_READY hoặc SOCKET_TCP_READY -> socketUdpRead / socketTcpRead)
+├──► Gọi: DoIp_HandleUdpRx(sockNr) / DoIp_HandleTcpRx(sockNr) [DoIP.c: L1217-L1225]
+│    │ ▼
+│    ├──► Gọi: DoIp_HandleRxInternal(sockNr, isUDP) [DoIP.c: L1122-L1215]
+│    │    - Nhiệm vụ: Xin buffer tạm SoAd_BufferGet(SOAD_RX_BUFFER_SIZE, &rxBuffer), peek 8 byte DoIP Header, kiểm tra Version (1 hoặc 2) & Inverse Version, giải mã PayloadType (0x8001).
+│    │    │ ▼
+│    │    ├──► Gọi: handleDiagnosticMessage(sockNr, payloadLength, rxBuffer) [DoIP.c: L1057-L1119]
+│    │    │    - Biến đổi RAM: Tách SA (rxBuffer[8..9]), TA (rxBuffer[10..11]), độ dài UDS = payloadLength - 4; tra cứu lookupSaTa().
+│    │    │    │ ▼
+│    │    │    ├──► Gọi: PduR_SoAdTpProvideRxBuffer(rxPdu, diagnosticMessageLength, &pduInfo) [DoIP.c: L1085]
+│    │    │    │    - Nhiệm vụ: PduR chuyển tiếp xuống Dcm_StartOfReception / cấp con trỏ Dcm Rx Buffer.
+│    │    │    │ ◄── Trả về (Return): BUFREQ_OK kèm *pduInfo trỏ tới vùng RAM nhận của Dcm.
+│    │    │    │
+│    │    │    │    [Caller xử lý — DoIP.c: L1088-L1093]: Ghi pduInfo->SduLength, lưu targetConnectionMap[targetIndex] = connectionIndex,
+│    │    │    │    và memcpy(pduInfo->SduDataPtr, &rxBuffer[12], diagnosticMessageLength) để nạp UDS Request vào buffer Dcm.
+│    │    │    │ ▼
+│    │    │    ├──► Gọi: PduR_SoAdTpRxIndication(rxPdu, NTFRSLT_OK) [DoIP.c: L1095]
+│    │    │    │    - Nhiệm vụ: Kích hoạt Dcm_TpRxIndication() xử lý dịch vụ UDS bên trong Dcm_MainFunction().
+│    │    │    │ ◄── Trả về (Return): void.
+│    │    │    │ ▼
+│    │    │    ├──► Gọi: createAndSendDiagnosticAck(sockNr, sa, ta) [DoIP.c: L1098]
+│    │    │    │    - Nhiệm vụ: Đóng gói DoIP Header PayloadType 0x8002 (Positive ACK) gửi qua SoAd_SendIpMessage() trả Tester.
+│    │    │    │ ◄── Trả về (Return): void.
+│    │    │    │
+│    │    │ ◄── Trả về (Return): void (từ handleDiagnosticMessage).
+│    │    │
+│    │    ├──► Gọi: SoAd_BufferFree(rxBuffer) [DoIP.c: L1210]
+│    │    │
+│    │ ◄── Trả về (Return): void (từ DoIp_HandleRxInternal).
+│    │
+[Unwind Call Stack] -> Thu hồi rxBuffer tạm và quay lại vòng quét socket kế tiếp.
+```
+
+**Giai đoạn 2: Phản hồi UDS Response từ Dcm $\rightarrow$ PduR $\rightarrow$ SoAd $\rightarrow$ DoIP Tx**
+
+```
+[Dcm_MainFunction] -> PduR_DcmTransmit(TxPduId, &DcmTxPduInfo)
+│ ▼ (PduR định tuyến TxPduId = SOADTP_ID_SOAD_TX)
+├──► Gọi: SoAdTp_Transmit(SoAdSrcPduId, SoAdSrcPduInfoPtr) [SoAd.c: L788-L855]
+│    - Nhiệm vụ: Kiểm tra DestinationSocketRef->AutosarConnectorType == SOAD_AUTOSAR_CONNECTOR_DOIP [L839].
+│    │ ▼
+│    ├──► Gọi: DoIp_HandleTpTransmit(SoAdSrcPduId, SoAdSrcPduInfoPtr) [DoIP.c: L1228-L1315]
+│    │    - Nhiệm vụ: Tìm targetIndex khớp txPdu [L1240], cấp phát buffer SoAd_BufferGet(SduLength + 12, &txPduInfo.SduDataPtr) [L1262].
+│    │    - Biến đổi RAM: Ghi 12 byte DoIP Header vào txPduInfo.SduDataPtr[0..11] (`[0x02, 0xFD, 0x80, 0x01, len(4B), sa(2B), ta(2B)]`).
+│    │    │ ▼
+│    │    ├──► Gọi: PduR_SoAdTpProvideTxBuffer(SourcePduId, &txPayloadPduInfo, 0) [DoIP.c: L1288-L1289]
+│    │    │    - Nhiệm vụ: Lấy con trỏ buffer chứa UDS Positive/Negative Response từ Dcm.
+│    │    │ ◄── Trả về (Return): BUFREQ_OK kèm *txPayloadPduInfo.
+│    │    │
+│    │    │    [Caller xử lý — DoIP.c: L1293]: `memcpy(&txPduInfo.SduDataPtr[12], txPayloadPduInfo->SduDataPtr, SoAdSrcPduInfoPtr->SduLength)`.
+│    │    │ ▼
+│    │    ├──► Gọi: SoAd_SendIpMessage(socketNr, txPduInfo.SduDataPtr, txPduInfo.SduLength) [DoIP.c: L1296]
+│    │    │    - Nhiệm vụ: Đẩy gói DoIP+UDS hoàn chỉnh xuống socket TCP/UDP.
+│    │    │ ◄── Trả về (Return): bytesSent (số byte truyền thành công).
+│    │    │ ▼
+│    │    ├──► Gọi: SoAd_BufferFree() [DoIP.c: L1299]
+│    │    │    - Nhiệm vụ: Giải phóng txPduInfo.SduDataPtr sau khi đẩy xong xuống socket.
+│    │    │ ◄── Trả về (Return): void.
+│    │    │ ▼
+│    │    ├──► Gọi: PduR_SoAdTpTxConfirmation(SourcePduId, NTFRSLT_OK) [DoIP.c: L1300]
+│    │    │    - Vòng lặp xác nhận (Confirmation Loop): Báo Dcm giải phóng Tx buffer khi `bytesSent == txPduInfo.SduLength`.
+│    │    │ ◄── Trả về (Return): void.
+│    │    │
+│    │ ◄── Trả về (Return): E_OK (hoặc E_NOT_OK nếu thiếu buffer / sai Target).
+│    │
+◄── Trả về (Return): Std_ReturnType (về PduR / Dcm).
+```
+
+| Tầng | Target A (`BOARD="posix"` / Win32 vECU) | Target B (MCU Embedded dùng LwIP / AUTOSAR Standard) |
+| :--- | :--- | :--- |
+| **Socket I/O (`SoAd_SendIpMessage` / `RecvIpMessage`)** | Gọi BSD Socket API của hệ điều hành host (`sendto`, `recvfrom`, `send`, `recv` qua `Bsd.h`) | Gọi API ngăn xếp nhẹ LwIP (`lwip_send`, `lwip_recv` trong `SoAd_LWIP.c`) hoặc AUTOSAR chuẩn `TcpIp` $\rightarrow$ `EthIf` $\rightarrow$ `Eth` |
+| **Transport & Port cấu hình** | Mặc định trong [`SoAd_Cfg.c: L31-L32`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SoAd_Cfg.c#L31-L32) dùng UDP port `8989` cho Demo/CI | Trên ECU xe thật (ISO 13400-2): UDP Port `13400` cho Discovery & TCP Port `13400` cho Chẩn đoán + Flash |
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Chẩn Đoán UDS Over DoIP (`Socket` $\leftrightarrow$ `SoAd` $\leftrightarrow$ `DoIP` $\leftrightarrow$ `Dcm`)
+
+> **🎯 Một câu chốt bản chất:** Để giữ nguyên toàn bộ lõi xử lý chẩn đoán `Dcm` khi chuyển từ CAN sang Ethernet, bộ đôi **`SoAd` trừu tượng hóa socket TCP/UDP và `DoIP` bóc/ghép 12-byte DoIP Header** để chỉ bàn giao phần UDS Payload thuần qua `PduR` vào `Dcm`, kèm xác nhận 2 tầng (`0x8002` trên IP và `TxConfirmation` về `Dcm`).
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Tái sử dụng lõi `Dcm` đa phương tiện truyền (chủ đạo):** `Dcm` chỉ hiểu PduR/UDS thuần, không thể tự mở socket TCP/UDP hay phân tích gói IP.<br>• **Độc lập ngăn xếp mạng:** Cần che giấu sự khác biệt giữa BSD Socket (PC/QEMU) và LwIP/`TcpIp` (MCU thật). |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Nhận socket & bóc Header (`SoAd` $\rightarrow$ `DoIP`):** `SoAd` lấy `rxBuffer` qua `SoAd_BufferGet()`, nhận gói IP rồi đưa cho `DoIP` kiểm tra 12-byte Header (`0x02 0xFD 0x8001 ... SA/TA`) và bảng `targetConnectionMap[]`.<br>• **Chặng 2 — Bàn giao cho `Dcm` (`PduR_SoAdTpRxIndication`):** `DoIP` chép UDS Payload sạch vào `Buffer1` của `Dcm`, gửi ngay gói `0x8002` (DoIP Diagnostic ACK) báo Tester đã nhận gói IP hợp lệ, rồi gọi `SoAd_BufferFree()`.<br>• **Chặng 3 — Phát phản hồi & giải phóng (`Dcm` $\rightarrow$ `SoAd_SendIpMessage`):** `Dcm` trả lời UDS qua `Buffer2`, `DoIP` bọc lại 12-byte Header; chỉ sau khi `SoAd_SendIpMessage()` đẩy đủ `bytesSent` xuống socket, `DoIP` mới gọi `PduR_SoAdTpTxConfirmation()` để `Dcm` giải phóng Tx Buffer. |
+| **3. Lợi ích đạt được** | • **Dùng chung 100% logic `Dcm`:** Các dịch vụ `0x10`, `0x22`, `0x19`, `0x14` chạy giống hệt nhau dù Tester cắm qua CAN (`CanTp`) hay Ethernet (`DoIP`).<br>• **Phân tách rõ lớp vận chuyển vs nghiệp vụ:** Tách bạch ACK tầng Transport (`0x8002`) khỏi Positive Response nghiệp vụ UDS (`0x50`/`0x59` trong gói `0x8001`). |
 
 ---
 
@@ -280,22 +511,51 @@ Module **`SD`** ([`as/com/as.infrastructure/communication/SD/SD.c`](file:///C:/U
 ```mermaid
 graph LR
     subgraph "Chu Trình Phát Hiện Dịch Vụ Động (Dynamic Discovery)"
-        A["1. Client Khởi Động"] -->|Bắn UDP Multicast: FindService| B["Mạng Multicast 224.0.0.1:30490"]
+        A["1. Client Khởi Động"] -->|Bắn UDP Multicast: FindService| B["Multicast 224.244.224.245:30490<br>(SoAd_Cfg.c: L46-L47)"]
         B --> C["2. Server Nhận Được Yêu Cầu"]
-        C -->|Bắn UDP: OfferService<br>IP=192.168.1.50, Port=30500| D["3. Client Lưu Vào Bảng Endpoint"]
-        D -->|Bắn TCP/UDP: SubscribeEventgroup| E["4. Bắt Đầu Truyền Nhận Dữ Liệu"]
+        C -->|Bắn UDP: OfferService<br>Option IPv4 Endpoint Port 30509| D["3. Client Lưu Vào Bảng Endpoint"]
+        D -->|Bắn UDP Unicast/Multicast: SubscribeEventgroup| E["4. Nhận SubscribeEventgroupAck"]
     end
 ```
 
-Trích dẫn từ [`as/com/as.infrastructure/communication/SD/SD_Entries.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD_Entries.c):
+Trích dẫn nguyên văn logic tạo SD Entry trong [`SD_Entries.c: L34-L77`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD_Entries.c#L34-L77) (theo chuẩn `@req SWS_SD_0296`, `@req SWS_SD_0297`) và cấu hình Multicast thực tế trong [`SoAd_Cfg.c: L36-L54`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SoAd_Cfg.c#L36-L54):
+
+```c
+	{	/* for SD UNICAST */
+		.SocketId = 1,
+		.SocketLocalIpAddress = NULL,
+		.SocketLocalPort = 30509,
+		.SocketProtocol = SOAD_SOCKET_PROT_UDP,
+		.AutosarConnectorType = SOAD_AUTOSAR_CONNECTOR_PDUR,
+		.PduProvideBufferEnable = FALSE,
+	},
+	{	/* for SD MULTICAST */
+		.SocketId = 2,
+		.SocketLocalIpAddress = "224.244.224.245",
+		.SocketLocalPort = 30490,
+		.SocketProtocol = SOAD_SOCKET_PROT_UDP,
+		.AutosarConnectorType = SOAD_AUTOSAR_CONNECTOR_PDUR,
+		.PduProvideBufferEnable = FALSE,
+
+		.SocketRemoteIpAddress = "224.244.224.245",
+		.SocketRemotePort = 30490,
+	},
+```
+
+```c
+    case SD_FIND_SERVICE:
+        /** @req SWS_SD_0296 */
+        /** @req SWS_SD_0240 */
+        entry.Type = 0x00;
+        /** @req SWS_SD_0504 */
+        /** @req SWS_SD_0298 */
+        /** @req SWS_SD_0506. Validation check guarantees not 0 value. */
+        entry.TTL = client->ClientServiceCfg->TimerRef->TTL;
+```
+
 Một thông điệp SD Message bao gồm 2 mảng chính:
-1. **Entries Array:** Chứa các yêu cầu/lời mời dịch vụ:
-   * `Type 0x00`: `FindService`
-   * `Type 0x01`: `OfferService` / `StopOfferService`
-   * `Type 0x06`: `SubscribeEventgroup`
-   * `Type 0x07`: `SubscribeEventgroupAck`
-2. **Options Array:** Chứa các thuộc tính kết nối mạng đính kèm:
-   * `Type 0x04 (IPv4-Endpoint Option)`: Chứa địa chỉ IPv4 (4 bytes) + Giao thức L4 (TCP/UDP) + Port number (2 bytes).
+1. **Entries Array:** Chứa các yêu cầu/lời mời dịch vụ (`0x00` `FindService`, `0x01` `OfferService` / `StopOfferService` khi `TTL = 0`, `0x06` `SubscribeEventgroup`, `0x07` `SubscribeEventgroupAck`).
+2. **Options Array:** Chứa thuộc tính kết nối mạng đính kèm (`Type 0x04` IPv4-Endpoint Option mang IPv4 4 byte + Protocol TCP/UDP + Port 2 byte).
 
 ---
 
@@ -311,14 +571,12 @@ Trong thư mục [`as/com/as.virtual/source/`](file:///C:/Users/liem.vu/Liem.vuO
    * Khởi tạo luồng OS mô phỏng (POSIX threads / Windows threads), nạp file nhị phân AUTOSAR hoặc biên dịch BSW thành thư viện `.dll` / `.so`.
 2. **`xlLoadlib.cpp` ([`as/com/as.virtual/source/xlLoadlib.cpp`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.virtual/source/xlLoadlib.cpp)):**  
    * **Cực kỳ đắt giá cho phỏng vấn:** Tệp này liên kết động trực tiếp với **Vector XL Driver Library (`vxlapi.dll`)** của hãng Vector Informatik!
-   * Trích dẫn trực tiếp:
+   * Trích dẫn nguyên văn từ [`xlLoadlib.cpp: L30, L35, L42, L68`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.virtual/source/xlLoadlib.cpp#L30-L68):
      ```cpp
-     /* File: as/com/as.virtual/source/xlLoadlib.cpp */
-     #include "vxlapi.h"
-     XLGETAPPLCONFIG xlGetApplConfig = NULL;
-     XLOPENPORT      xlOpenPort      = NULL;
-     XLRECEIVE       xlReceive       = NULL;
-     XLTANSMIT       xlCanTransmit   = NULL;
+  XLGETAPPLCONFIG                xlGetApplConfig = NULL;
+  XLOPENPORT                     xlOpenPort = NULL;
+  XLRECEIVE                      xlReceive = NULL;                        
+  XLCANTRANSMIT                  xlCanTransmit = NULL;
      ```
    * **Ý nghĩa thực chiến:** Cho phép mã nguồn BSW của `as` giao tiếp trực tiếp với card mạng thật của Vector (như Vector VN1610, VN1630, CANcaseXL, hoặc bus ảo **Vector CANoe Virtual CAN Bus**) mà không cần bất kỳ phần cứng trung gian nào!
 

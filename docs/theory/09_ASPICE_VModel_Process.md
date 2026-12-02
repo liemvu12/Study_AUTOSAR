@@ -4,6 +4,7 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Developer đến Quality / Technical Project Lead)  
 > **Tiêu chuẩn tham chiếu:** Automotive SPICE (ASPICE) PAM v3.1 / v4.0, VDA Scope, HIS Scope, ISO/IEC 330xx  
+> **Bằng chứng quy trình & kỹ nghệ trong kho `as`:** [`rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md), [`task_fix/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md), [`CanTp.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41), [`building.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), [`as.one.py/pyas/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas)  
 > **Vị trí tài liệu:** [`docs/theory/09_ASPICE_VModel_Process.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/09_ASPICE_VModel_Process.md)  
 
 ---
@@ -82,12 +83,24 @@ Traceability phải là **Bidirectional** (Hai chiều: Forward và Backward).
 - **Backward:** Test -> Code -> Kiến trúc -> Yêu cầu phần mềm -> Yêu cầu khách hàng. Để đảm bảo không có chức năng ngoài lề (No unintended functions) và đánh giá tác động khi thay đổi (Impact Analysis).
 
 ### Ví dụ thực tế:
+**Ví dụ 1 — Chuẩn công nghiệp (SWE.1 $\leftrightarrow$ SWE.6 cho BMS):**
 1. **System Requirement (SYS-REQ-001):** "BMS shall report SoC (State of Charge) every 100ms via CAN."
-2. **Software Requirement (SWE-REQ-005):** "BMS_Runnable shall execute every 100ms and call SoC calculation module." (Link tới SYS-REQ-001)
-3. **Software Architecture (SWAD-010):** Interface `CalcSoC()` được định nghĩa giữa module RTE và `SoC_App`. (Link tới SWE-REQ-005)
-4. **Code:** Hàm `BMS_MainRunnable()` tại `app.c:line 45` gọi `CalcSoC()`.
-5. **Unit Test (SWE.4):** `TC_SoC_001` test hàm `CalcSoC()` đúng công thức. (Link tới SWAD/SWDD).
-6. **Software Qualification Test (SWE.6):** `TC_BMS_001` giả lập chạy trên target, verify timer 100ms gọi function. (Link tới SWE-REQ-005).
+2. **Software Requirement (SWE-REQ-005):** "BMS_Runnable shall execute every 100ms and call SoC calculation module." *(Link tới SYS-REQ-001)*
+3. **Software Architecture (SWAD-010):** Interface tính SoC qua RTE và COM được định nghĩa *(Link tới SWE-REQ-005)*
+4. **Code:** Runnable ứng dụng đọc/tính SoC và gọi `Com_SendSignal(...)` *(tham khảo demo chu kỳ 20ms tại [`app.c: L573-L603`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L573-L603))*.
+5. **Unit Test (SWE.4):** `TC_SoC_001` test hàm tính SoC đúng công thức *(Link tới SWAD/SWDD)*.
+6. **Software Qualification Test (SWE.6):** `TC_BMS_001` chạy trên target/HIL, đo chu kỳ khung CAN trên bus *(Link tới SWE-REQ-005)*.
+
+**Ví dụ 2 — Truy xuất nguồn gốc ngay trong kho mã nguồn `as` (`@req` tags & `task_fix/`):**
+* **Truy vết ngược tới đặc tả AUTOSAR (`@req` trong BSW C):** Các module ArcCore trong `as` gắn thẻ `@req` ngay đầu file và cạnh từng dòng logic để công cụ trích xuất ma trận SWE.3 $\leftrightarrow$ SWS, ví dụ tại [`CanTp.c: L29-L41`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41):
+  ```c
+  /** @req CANTP001 */
+  /** @req CANTP019 */
+  /** @req CANTP020 */
+  /** @req CANTP156.Partially */
+  ```
+  và trong [`SD.c: L17-L28`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c#L17-L28): `/** @req 4.2.2/SWS_SD_00001 Sd_Lcfg.c and Sd_PBcfg.c is generated */`, hay [`EcuM.c: L248`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L248): `StartOS(appMode); /** @req EcuM2141 */`.
+* **Truy vết thay đổi kiến trúc trong dự án (`SUP.8` / `SUP.9` / `SWE.3`):** Gói vá [`09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md) lưu đầy đủ chuỗi bằng chứng: Yêu cầu chuẩn mực [`rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md) $\rightarrow$ Snapshot `src_before/` vs `src_after/` + `fix.diff` $\rightarrow$ bằng chứng liên kết nhị phân trong [`stm32f107vc.map: L4725-L4730`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730).
 
 ### Tools sử dụng:
 - **Polarion ALM, IBM DOORS, codeBeamer:** Phổ biến nhất trong Automotive, tự động link và tạo Traceability Matrix, cảnh báo khi có Broken Link.
@@ -168,7 +181,7 @@ Quy trình phát triển tuân thủ V-Model và ASPICE diễn ra tuần tự v�
 
 ## 7. BSW Engineer trong ASPICE Context
 
-Một Kỹ sư Basic Software (BSW Engineer) trong quy trình ASPICE không chỉ "cắm đầu viết code".
+Một Kỹ sư Basic Software (BSW Engineer) trong quy trình ASPICE không chỉ viết mã trực tiếp mà phải tuân thủ truy xuất nguồn gốc hai chiều theo từng pha:
 ### Responsibilities tại từng phase:
 1. **SWE.1/SWE.2:** Đọc và hiểu Software Requirements và Architecture. Tham gia Review với System/Architect.
 2. **SWE.3:** Cấu hình các module BSW trong AUTOSAR Tool (DaVinci). Viết tài liệu **Software Unit Detailed Design (SWDD)** mô tả behavior của module mình phụ trách (ví dụ cấu hình CAN, OS).
@@ -193,6 +206,13 @@ Khi đối diện với chuyên gia đánh giá độc lập (ASPICE Lead Assess
 | **SWE.2 — Software Architectural Design** | Thiết kế phân bổ tài nguyên tĩnh và luồng thực thi động của BSW. | • **Static Architecture:** Sơ đồ khối các module BSW, phân vùng bộ nhớ Flash/RAM (`MemMap.h`, Linker Script).<br>• **Dynamic Architecture:** Bảng phân bổ OS Task, chu kỳ Alarm, cơ chế IPCP Resource, sơ đồ gọi hàm ComStack/DiagStack.<br>• **Resource Consumption Report:** Báo cáo đo lường tải CPU (CPU Load $< 70\%$) và giới hạn RAM/ROM Stack. |
 | **SWE.3 — Software Detailed Design & Unit Construction** | Hiện thực hóa mã nguồn tuân thủ tiêu chuẩn code an toàn ô tô. | • **MISRA-C:2012 Compliance Report:** 0 lỗi vi phạm quy tắc bắt buộc (Mandatory Rules); lập biên bản giải trình (*Deviation Record*) có chữ ký Safety Manager cho các rule ngoại lệ.<br>• **Code Complexity Metric:** Độ phức tạp Cyclomatic Complexity ($CCN \le 10$) cho toàn bộ các hàm viết tay (Hand-coded CDD / Callouts).<br>• **Data Dictionary:** Bảng tra cứu toàn bộ kiểu dữ liệu và biến toàn cục/IRV. |
 | **SWE.5 — Software Integration & Integration Test** | Tích hợp các module BSW thành firmware hoàn chỉnh và kiểm thử liên tầng. | • **Integration Test Specification:** Kịch bản kiểm thử tương tác giữa các tầng (RTE $\leftrightarrow$ Com $\leftrightarrow$ CanIf $\leftrightarrow$ Can).<br>• **Bidirectional Traceability Matrix:** Bảng ma trận ánh xạ 2 chiều từ Software Architecture Interfaces (SWE.2) sang Test Cases (SWE.5).<br>• **HIL / vHIL Test Execution Log:** Nhật ký chạy kiểm thử tự động trên card mạng CANoe/vTESTstudio xác nhận không có tin nhắn lỗi hoặc timeout. |
+
+### 7.2 Đối Chiếu Công Cụ & Bằng Chứng Quy Trình Thực Tế Trong Kho `as` (`SUP.8`, `SWE.3`, `SWE.5`)
+
+Dù `as` là dự án mã nguồn mở nghiên cứu (chưa có Polarion/DOORS hay báo cáo VectorCAST/QAC thương mại), hệ thống vẫn hiện thực hóa các cơ chế cốt lõi tương đương trong quy trình kỹ nghệ:
+1. **Kiểm soát cấu hình sinh mã xác định (`SUP.8` — Configuration Management):** Tại [`building.py: L1326-L1344`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), công cụ tính mã băm `SHA256(glob.glob('%s/*xml'%(cfgdir)))` lưu vào `config.done` để bảo đảm sinh mã C từ ARXML luôn có tính tái lập (*Reproducible Build*).
+2. **Kiểm thử tích hợp/hệ thống bằng Python Test Harness (`SWE.5` / `SWE.6`):** Thư mục [`as/com/as.tool/as.one.py/pyas/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas) cung cấp bộ thư viện Python (`can.py`, `cantp.py`, `dcm.py`, `doip.py`, `flashloader.py`, `xcp.py`, `lin.py`) đóng vai trò tương đương Restbus/Diagnostic Tester để kiểm thử luồng `CanTp` $\rightarrow$ `Dcm` $\rightarrow$ `Fbl` trên QEMU hoặc phần cứng thật.
+3. **Quy chuẩn Review kiến trúc & phân vùng sửa mã (`SUP.1` / `SWE.3`):** Tài liệu [`docs/hands_on_tasks/task_fix/rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md) quy định rõ ranh giới vùng được phép sửa đổi, cấm sửa tay vào Generated Code, và lưu vết từng bản vá trong `task_fix/` (`src_before`, `src_after`, `fix.diff`).
 
 ---
 

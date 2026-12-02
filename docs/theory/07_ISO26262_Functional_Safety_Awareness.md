@@ -4,6 +4,7 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Newbie đến Senior Safety Engineer)  
 > **Tiêu chuẩn tham chiếu:** ISO 26262:2018 Parts 1–12 (Edition 2), AUTOSAR Classic Safety SWS (WdgM, E2E, OS Scalability Class SC3/SC4)  
+> **Mã nguồn đối chiếu thực tế:** [`Fls.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c), [`linker-app.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds), [`Crc_16.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/Crc/Crc_16.c), [`NvM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c), [`CanSM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanSM/CanSM.c), [`EcuM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c)  
 > **Vị trí tài liệu:** [`docs/theory/07_ISO26262_Functional_Safety_Awareness.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/07_ISO26262_Functional_Safety_Awareness.md)  
 
 ---
@@ -245,6 +246,71 @@ Sử dụng dư thừa phần cứng (Redundancy) để detect sensor bị hỏn
 Khi lưu data xuống EEPROM/Flash, dữ liệu có thể bị corrupt.
 - **Tại sao cần CRC:** Để đảm bảo data đọc lên là nguyên vẹn (Integrity). Ví dụ: Odometer (số km), Calibration data.
 - **AUTOSAR NvM CRC types:** NvM module hỗ trợ tự động tính CRC8, CRC16, CRC32 cho từng block dữ liệu (cấu hình qua tool). Nếu sai CRC khi boot, NvM sẽ load giá trị Default (ROM).
+
+---
+
+### 6.7 Thực Tế Các Cơ Chế An Toàn Chức Năng Trong Kho Mã Nguồn `as` (Codebase Forensics)
+
+> [!NOTE]
+> **Phân Định Chuẩn Mực ISO 26262 / AUTOSAR vs Codebase Dự Án `as`:**  
+> Các cơ chế phần cứng cấp cao như **Lockstep CPU**, **ECC RAM**, **MPU Partitioning (`SC3/SC4`)**, **E2E Transformer** và module **`WdgM`** ở Mục 6.1–6.4 là **chuẩn công nghiệp trên MCU đạt ASIL-D** (như Infineon AURIX TC3xx, NXP S32K3), **chưa được hiện thực hóa** trên phần cứng STM32F107VC / codebase `as`. Tuy nhiên, ngay trong dự án `as` đã hiện thực hóa **4 nhóm cơ chế phòng vệ thực tế** có thể kiểm chứng trực tiếp từng dòng code:
+
+#### 1. Chống Lỗi Nhảy Sai Vùng Nhớ (Runaway Code) & Khóa Phần Cứng Flash (`Fls.c` & `linker-app.lds`)
+Tại [`as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c: L16-L77`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L16-L77) và [`linker-app.lds: L45-L53`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds#L45-L53), driver MCAL Flash áp dụng 4 lớp bảo vệ chống xóa nhầm ROM hệ điều hành:
+* **Tuyến 1 — Cô lập khỏi ROM vào SRAM (`.ramtext`):**
+  ```c
+  #if defined(__GNUC__)
+  #define FLS_RAM_FUNCTION __attribute__((section(".ramtext"), noinline))
+  #else
+  #define FLS_RAM_FUNCTION
+  #endif
+  ```
+  (`Fls_LL_ErasePage_RAM` nằm tại `0x20000264`, `Fls_LL_ProgramHalfWord_RAM` nằm tại `0x200002b4` trên SRAM, tránh treo bus RWW khi xóa/ghi Flash).
+* **Tuyến 2 — Hardware Lock Window:** Thanh ghi FPEC mặc định khóa cứng bằng `FLASH_Lock()` (`Fls.c: L250`), chỉ mở khóa bằng `FLASH_Unlock()` trong cửa sổ cực ngắn ngay trước khi nạp chunk và gọi `FLASH_Lock()` đóng ngay sau đó ([`Fls.c: L508-L533`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L508-L533)).
+* **Tuyến 3 — Address Range Gatekeeper:** Hàm `Fls_IsAddressValid(physAddr, length)` ([`Fls.c: L220-L227`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L220-L227)) chặn mọi địa chỉ vượt dải hợp lệ.
+
+#### 2. Bảo Toàn Dữ Liệu Thực Tế Bằng CRC16 / CRC32 (`Crc_16.c` & `NvM.c`)
+* Hàm tính toán CRC16-CCITT thực tế tại [`as/com/as.infrastructure/system/Crc/Crc_16.c: L68-L78`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/Crc/Crc_16.c#L68-L78):
+  ```c
+  uint16 Crc_CalculateCRC16(	const uint8* dataPtr,
+  							uint32 len,
+  							uint16 startVal ) {
+  	int counter;
+  	uint16 crc = startVal;
+
+  	for( counter = 0; counter < len; counter++) {
+  		crc = (crc<<8) ^ crc16tab[((crc>>8) ^ *(char *)dataPtr++)&0x00FF];
+  	}
+  	return crc;
+  }
+  ```
+* Điểm gọi kiểm chứng tính toàn vẹn bên trong [`NvM.c: L1022-L1065`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1022-L1065):
+  Khi đọc block từ Flash lên RAM (`BLOCK_STATE_CALC_CRC_READ`), `NvM` tính lại `Crc_CalculateCRC16(...)` hoặc `Crc_CalculateCRC32(...)` và so sánh `checksumOk = ( bPtr->BlockCRCType == NVM_CRC16 ) ? ( crc16 == admPtr->RamCrc.crc16 ) : ( crc32 == admPtr->RamCrc.crc32 );` (`L1065`). Nếu sai lệch, `NvM` từ chối dùng dữ liệu hỏng và khôi phục bằng giá trị ROM mặc định.
+
+#### 3. Cơ Chế Fail-Safe Phục Hồi Bus-Off Mạng CAN (`CanSM.c`)
+Tại [`CanSM.c: L346-L415`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanSM/CanSM.c#L346-L415), khi ngắt CAN báo lỗi `CanSM_ControllerBusOff()` (`L83-L97`), máy trạng thái thực hiện phục hồi 2 cấp độ (L1 thử nhanh $\rightarrow$ vượt `CanSMBorCounterL1ToL2` chuyển sang L2 giãn thời gian $\rightarrow$ nếu vẫn lỗi quá ngưỡng `CanSMBorCounterL2Err` tại `L391-L396`, báo lỗi chẩn đoán lên DEM: `Dem_ReportErrorStatus(CanSM_Config->Networks[NetworkHandle].CanSMBusOffDemEvent, DEM_EVENT_STATUS_FAILED);`).
+
+#### 4. Bounded Loops & Chống Khóa Chết Khi Boot (`EcuM.c`)
+Thay vì vòng lặp vô hạn `while(readAllResult == NVM_REQ_PENDING)` dễ làm ECU treo vĩnh viễn nếu chip Flash chết, [`EcuM.c: L307-L323`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323) bắt buộc gắn giới hạn timeout phần cứng `EcuMNvramReadAllTimeout`:
+```c
+	do {
+		Schedule();
+		SchM_RunMemory();
+		/* Read the multiblock status */
+		NvM_GetErrorStatus(0, &readAllResult);
+		tickTimerElapsed = GetTimer(&nvmTimer);
+#ifdef USE_DET
+		if((0u == (tickTimerElapsed%OS_TICKS_PER_SECOND)) && (tickTimerElapsed2 != tickTimerElapsed))
+		{
+			tickTimerElapsed2=tickTimerElapsed;
+			printf("loading NVM... %d s elapsed, will timeout when %d s elapsed!\n",
+						tickTimerElapsed/OS_TICKS_PER_SECOND,
+						EcuM_World.config->EcuMNvramReadAllTimeout/1000);
+		}
+#endif
+		/* The timeout EcuMNvramReadAllTimeout is in ms */
+	} while( (readAllResult == NVM_REQ_PENDING) && (tickTimerElapsed < MS2TICKS(EcuM_World.config->EcuMNvramReadAllTimeout)) );
+```
 
 ---
 

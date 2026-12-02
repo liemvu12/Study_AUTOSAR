@@ -4,7 +4,12 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Classic BSW Engineer đến Adaptive HPC Architect)  
 > **Tiêu chuẩn tham chiếu:** AUTOSAR Adaptive Platform Release R22-11 / R20-11 (`AUTOSAR_EXP_AdaptivePlatformOverview`)  
+> **Mã nguồn đối chiếu trong kho `as`:** [`vsomeip.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py), [`SD.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c), [`RPmsg/readme.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/RPmsg/readme.md), [`aslinux/makefile`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile), [`cppapp.cpp`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp)  
 > **Vị trí tài liệu:** [`docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md)  
+
+> [!NOTE]
+> **Phân Định Chuẩn Mực AUTOSAR Adaptive vs Codebase Dự Án `as`:**  
+> Middleware C++ `ara::*` (`ara::com`, `ara::exec`, `ara::per`, `ara::diag`, `ara::ucm`, `ara::phm`) thuộc nền tảng AUTOSAR Adaptive **không được cài đặt hoàn chỉnh** trong kho `as` (vốn là AUTOSAR Classic). Tuy nhiên, `as` có sẵn **3 mảnh ghép thực tế** nối trực tiếp với các khái niệm của chuyên đề này: (1) Bộ mã hóa/giải mã SOME/IP & SD tại [`pyas/vsomeip.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py) + module C [`SD.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c); (2) Kiến trúc hỗn hợp Classic $\leftrightarrow$ Embedded Linux qua [`RPmsg` / `VirtQ` / `aslinux`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile); và (3) Thử nghiệm C++ heap (`new`/`delete`) tại [`cppapp.cpp`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp).
 
 ---
 
@@ -300,7 +305,7 @@ kv->SyncToStorage();
 API cho phép đọc/ghi file như file POSIX thông thường, nhưng được bọc thêm các cơ chế bảo mật và an toàn dữ liệu (Atomic write, CRC check) để tránh hỏng dữ liệu khi sập nguồn đột ngột.
 
 ### Redundancy Options
-`ara::per` hỗ trợ cấu hình lưu trữ dự phòng (M-out-of-N redundancy, CRC) để đảm bảo an toàn cho dữ liệu Safety-critical [NEEDS VERIFICATION on exact M-out-of-N specification details in latest release, though general redundancy is supported].
+Trong đặc tả chuẩn `AUTOSAR_SWS_Persistency`, `ara::per` hỗ trợ cơ chế lưu trữ dự phòng **M-out-of-N** kết hợp kiểm tra tính toàn vẹn CRC trên từng Key-Value / File Proxy để bảo đảm dữ liệu an toàn chức năng vẫn phục hồi được khi một bản sao trên vùng nhớ phi bốc hơi bị hỏng.
 
 ---
 
@@ -339,6 +344,39 @@ Adaptive **KHÔNG** sinh ra để thay thế hoàn toàn Classic. Chúng tồn t
 ### Integration Point (Điểm hội tụ)
 - **SOME/IP Gateway:** Một ECU trung tâm sẽ đóng vai trò Gateway. Nó chạy song song cả Classic stack (để đọc CAN) và Adaptive stack (hoặc ít nhất SOME/IP Classic stack).
 - Khi có tín hiệu CAN (VD: tốc độ bánh xe), Gateway nhận tín hiệu định tuyến sang nhánh Ethernet, chuyển đổi thành SOME/IP Event (Publish) để ADAS ECU (chạy Adaptive) Subscribe nhận lấy.
+
+### 11.1 Đối Chiếu Mã Nguồn Thực Tế Trong Kho `as`: Cầu Nối Hỗn Hợp Linux–Classic (`RPmsg`/`VirtQ`) & SOME/IP-SD
+
+Dù `as` không phải là Adaptive Platform, kho mã nguồn có sẵn **3 bằng chứng triển khai thực tế** cho mô hình kiến trúc hỗn hợp và SOA:
+
+1. **Bộ đóng gói SOME/IP Header 16-byte & SD Parser (`pyas/vsomeip.py`):**  
+   Tại [`as/com/as.tool/as.one.py/pyas/vsomeip.py: L43-L98`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py#L43-L98), cấu trúc 16-byte SOME/IP header chuẩn công nghiệp được hiện thực hóa bằng dịch bit Big-Endian trực tiếp:
+   ```python
+       def set_service(self, service):
+           self.header[0] = (service>>8)&0xFF
+           self.header[1] = (service>>0)&0xFF
+
+       def get_service(self):
+           return (self.header[0]<<8)+self.header[1]
+
+       def set_method(self, method):
+           self.header[2] = (method>>8)&0xFF
+           self.header[3] = (method>>0)&0xFF
+
+       def set_event(self, event):
+           self.header[2] = ((event>>8)|0x80)&0xFF
+           self.header[3] = (event>>0)&0xFF
+   ```
+   *(Chú ý dòng `L64`: `((event>>8)|0x80)&0xFF` bật bit MSB của Method ID lên `1` để phân biệt Notification/Event với Method RPC theo đúng đặc tả SOME/IP! Lớp `SDMessage` từ `L152-L209` dùng `VSOMEIP_SD_SERVICE=0xFFFF`, `VSOMEIP_SD_METHOD=0x8100` để giải mã các SD Entry Type `[0, 1, 6, 7]`: FindService, OfferService, SubscribeEventgroup, SubscribeEventgroupAck).*
+
+2. **Tích hợp `vsomeip` SD & Module Classic `SD` (`SD.c`, `SD_Cfg.c`):**  
+   * Tệp [`vsomeip/SConscript: L10-L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/vsomeip/SConscript#L10-L23) kéo mã nguồn C++ `service_discovery/src/*.cpp`, còn [`SD.c: L81-L112`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c#L81-L112) cung cấp lệnh shell `sd find <id>` / `sd offer <id>` gọi `Sd_ClientServiceSetState` và `Sd_ServerServiceSetState` dùng cấu hình timer (`InitialFindDelayMax_ms`, `InitialOfferRepetitionBaseDelay_ms`, `OfferCyclicDelay_ms = 2000`) trong [`SD_Cfg.c: L25-L49`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SD_Cfg.c#L25-L49).
+
+3. **Cầu nối Kiến trúc Hỗn hợp Classic AUTOSAR $\leftrightarrow$ Embedded Linux (`aslinux` & `RPmsg`/`VirtQ`):**  
+   Trong thực tế dự án `as`, nhánh [`as/release/aslinux/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile) minh họa mô hình Asymmetric Multiprocessing (AMP): lõi vi điều khiển thời gian thực (M3) chạy AUTOSAR Classic kết nối với lõi vi xử lý chạy Linux (A9) qua bộ nhớ dùng chung `VirtQ` / `RPmsg` (`r_ring` và `w_ring` tại [`RPmsg/readme.md: L36-L46`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/RPmsg/readme.md#L36-L46), được khởi tạo trong `EcuM_AL_DriverInitOne()` tại [`EcuM_Callout_Stubs.c: L285-L296`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L285-L296)). Bên phía Linux, kernel driver ảo RPmsg/CAN và plugin [`automotive-message-broker`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/automotive-message-broker/plugins/autosar/autosarplugin.cpp) nhận tín hiệu từ AUTOSAR Classic đưa lên tầng ứng dụng Linux/IVI.
+
+4. **Chạy C++ (`new`/`delete`) trên `ascore` (`cppapp.cpp`):**  
+   Khác với chuẩn Classic thuần C, dự án `as` thử nghiệm khả năng liên kết C++ ở [`as/release/ascore/app/cppapp.cpp: L50-L58`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp#L50-L58) với `new` / `delete` qua heap `CLIB_ASHEAP` (chỉ phục vụ nghiên cứu, không dùng cho code đạt chuẩn an toàn ASIL).
 
 ---
 

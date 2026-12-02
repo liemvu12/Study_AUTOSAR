@@ -1,0 +1,174 @@
+﻿diff --git a/com/as.application/common/autosar.arxml b/com/as.application/common/autosar.arxml
+index ec6c6e7..845df84 100644
+--- a/com/as.application/common/autosar.arxml
++++ b/com/as.application/common/autosar.arxml
+@@ -601,6 +614,7 @@ CPU_CORE_NUMBER="1"
+ <Block ArraySize="2" BlockSize="264" Comment="*" ImmediateData="False" IsArray="False" Name="Config" NumberOfWriteCycles="0xFFFFFFFF" />
+ <Block ArraySize="2" BlockSize="36" Comment="*" ImmediateData="False" IsArray="False" Name="Finger_Print" NumberOfWriteCycles="0xFFFFFFFF" />
+ <Block ArraySize="2" BlockSize="68" Comment="*" ImmediateData="False" IsArray="False" Name="DemHealing" NumberOfWriteCycles="0xFFFFFFFF" />
++<Block ArraySize="2" BlockSize="104" Comment="*" ImmediateData="False" IsArray="False" Name="DemEvent" NumberOfWriteCycles="0xFFFFFFFF" />
+ <Block ArraySize="5" BlockSize="28" Comment="ArraySize must be the size value of DemFreezeFrame" ImmediateData="False" IsArray="True" Name="Dem_DemFreezeFrame" NumberOfWriteCycles="0xFFFFFFFF" />
+ </BlockList>
+ </Fee>
+@@ -661,6 +675,19 @@ CPU_CORE_NUMBER="1"
+ </Struct>
+ </DataList>
+ </Block>
++<Block ArraySize="2" BlockCRCType="Crc16" BlockManagementType="NATIVE" BlockNumRef0="DemEvent" BlockNumRef1="TBD" BlockUseCrc="True" Comment="*" InitBlockCallback="NULL" IsArray="False" Name="DemEvent" NvramDeviceId="Fee" SelectBlockForReadall="True">
++<DataList Max="TBD">
++<Struct ArraySize="12" Comment="*" IsArray="True" Name="EventRec">
++<DataList Max="TBD">
++<Data ArraySize="2" Comment="*" DefaultValue="0" IsArray="False" Name="eventId" Type="uint16" />
++<Data ArraySize="2" Comment="*" DefaultValue="0" IsArray="False" Name="occurrence" Type="uint16" />
++<Data ArraySize="2" Comment="*" DefaultValue="0" IsArray="False" Name="eventStatusExtended" Type="uint8" />
++<Data ArraySize="2" Comment="*" DefaultValue="0" IsArray="False" Name="confirmationCounter" Type="uint8" />
++<Data ArraySize="2" Comment="*" DefaultValue="0" IsArray="False" Name="checksum" Type="uint16" />
++</DataList>
++</Struct>
++</DataList>
++</Block>
+ <Block ArraySize="5" BlockCRCType="Crc16" BlockManagementType="NATIVE" BlockNumRef0="Dem_DemFreezeFrame" BlockNumRef1="TBD" BlockUseCrc="True" Comment="*" InitBlockCallback="NULL" IsArray="True" Name="DemFreezeFrame" NvramDeviceId="Fee" SelectBlockForReadall="True">
+ <DataList Max="TBD">
+ <Struct ArraySize="2" Comment="*" IsArray="False" Name="FreezeFrameRec">
+@@ -728,7 +755,7 @@ CPU_CORE_NUMBER="1"
+ </SwcList>
+ </Rte>
+ <Dem>
+-<General Comment="DEM_MAX_NUMBER_FF_DATA_PRI_MEM must be the size value of DemFreezeFrame" DEM_CLEAR_ALL_EVENTS="OFF" DEM_DTC_STATUS_AVAILABILITY_MASK="0xFF" DEM_MAX_NUMBER_FF_DATA_PRI_MEM="5" DEM_OBD_SUPPORT="OFF" DEM_PTO_SUPPORT="OFF" DEM_TYPE_OF_DTC_SUPPORTED="0x01" DEM_USE_NVM="ON" DevelopmentErrorDetection="ON" NvMFreezeFrameBlock="DemFreezeFrame" NvMHealingBlock="DemHealing" VersionInfoApi="ON" />
++<General Comment="DEM_MAX_NUMBER_FF_DATA_PRI_MEM must be the size value of DemFreezeFrame" DEM_CLEAR_ALL_EVENTS="OFF" DEM_DTC_STATUS_AVAILABILITY_MASK="0xFF" DEM_MAX_NUMBER_FF_DATA_PRI_MEM="5" DEM_OBD_SUPPORT="OFF" DEM_PTO_SUPPORT="OFF" DEM_TYPE_OF_DTC_SUPPORTED="0x01" DEM_USE_NVM="ON" DevelopmentErrorDetection="ON" NvMEventBlock="DemEvent" NvMFreezeFrameBlock="DemFreezeFrame" NvMHealingBlock="DemHealing" VersionInfoApi="ON" />
+ <ExtendedDataRecordClassList Max="TBD">
+ <ExtendedDataRecordClass CallbackGetExtDataRecord="USED" Comment="*" DataSize="4" InternalDataElement="NO_ELEMENT" Name="ExtendedDataRecordClass_Odometer" RecordNumber="1" UpdateRule="VOLATILE" />
+ </ExtendedDataRecordClassList>
+diff --git a/com/as.infrastructure/diagnostic/Dem/Dem.c b/com/as.infrastructure/diagnostic/Dem/Dem.c
+index ddf0802..ac84065 100644
+--- a/com/as.infrastructure/diagnostic/Dem/Dem.c
++++ b/com/as.infrastructure/diagnostic/Dem/Dem.c
+@@ -219,6 +219,10 @@ HealingRecType         		priMemAgingBuffer[DEM_MAX_NUMBER_AGING_PRI_MEM];
+ extern const NvM_BlockIdType FreezeFrameBlockId[DEM_MAX_NUMBER_FF_DATA_PRI_MEM];
+ /* block in NVRam, use for aging */
+ extern const NvM_BlockIdType HealingBlockId;
++#ifdef USE_NVM
++/* block in NVRam, use for primary event memory */
++extern const NvM_BlockIdType EventBlockId;
++#endif
+ 
+ 
+ /*
+@@ -239,6 +243,14 @@ static boolean FFIsModified = FALSE;
+  */
+ static boolean AgingIsModified = FALSE;
+ 
++#ifdef USE_NVM
++/*
++ * TRUE:	priMemEventBuffer changed,
++ * FALSE:	priMemEventBuffer not changed
++ */
++static boolean EventIsModified = FALSE;
++#endif
++
+ /* Index for keeping track of ffRecordFilter */
+ static uint16 FFRecordFilterIndex;
+ 
+@@ -1337,6 +1349,9 @@ static void deleteEventPriMem(const Dem_EventParameterType *eventParam)
+ 
+ 	if (eventIdFound) {
+ 		memset(&priMemEventBuffer[i-1], 0, sizeof(EventRecType));
++#ifdef USE_NVM
++		EventIsModified = TRUE;
++#endif
+ 	}
+ 
+     Irq_Restore(state);
+@@ -1357,6 +1372,9 @@ static void storeEventEvtMem(const Dem_EventParameterType *eventParam, const Eve
+ 		{
+ 		case DEM_DTC_ORIGIN_PRIMARY_MEMORY:
+ 			storeEventPriMem(eventParam, eventStatus);	/** @req DEM010 */
++#ifdef USE_NVM
++			EventIsModified = TRUE;
++#endif
+ 			break;
+ 
+ 		case DEM_DTC_ORIGIN_SECONDARY_MEMORY:
+@@ -1620,6 +1638,30 @@ static void storeAgingRecPerMem(const NvM_BlockIdType AgingBlockId)
+ 
+ 	Irq_Restore(state);
+ }
++#ifdef USE_NVM
++/*
++ * Procedure:	storeEventRecPerMem
++ * Description: store primary event records in NVRam
++ */
++static void storeEventRecPerMem(const NvM_BlockIdType EvtBlockId)
++{
++	imask_t state;
++
++	Irq_Save(state);
++
++	if (memcmp(priMemEventBuffer, EventMirrorBuffer, sizeof(priMemEventBuffer)) != 0) {
++		if( E_OK == writeNvmMirror(EvtBlockId, (uint8 *)EventMirrorBuffer, (const uint8 *)priMemEventBuffer, sizeof(priMemEventBuffer)) ){
++			EventIsModified = FALSE;
++		} else {
++			EventIsModified = TRUE;
++		}
++	} else {
++		EventIsModified = FALSE;
++	}
++
++	Irq_Restore(state);
++}
++#endif
+ /*
+  * Procedure:	deleteAgingRecPriMem
+  * Description: delete aging record in primary memory
+@@ -2441,6 +2483,12 @@ void Dem_Init(void)
+ 		if(E_OK == copyNvmMirror(HealingBlockId, (uint8*)priMemAgingBuffer, (const uint8*)HealingMirrorBuffer, sizeof(priMemAgingBuffer)) ){
+ 
+ 		}
++#ifdef USE_NVM
++		//recover Event memory from NVRam to RAM
++		if(E_OK == copyNvmMirror(EventBlockId, (uint8*)priMemEventBuffer, (const uint8*)EventMirrorBuffer, sizeof(priMemEventBuffer)) ){
++
++		}
++#endif
+ 
+ 		// Validate aging records stored in primary memory
+ 		for (i = 0; i < DEM_MAX_NUMBER_AGING_PRI_MEM; i++){
+@@ -2573,6 +2621,11 @@ void Dem_MainFunction(void)/** @req DEM125 */
+ 	if (AgingIsModified) {
+ 		storeAgingRecPerMem(HealingBlockId);
+ 	}
++#ifdef USE_NVM
++	if (EventIsModified) {
++		storeEventRecPerMem(EventBlockId);
++	}
++#endif
+ }
+ 
+ 
+diff --git a/com/as.tool/config.infrastructure.system/argen/GenDem.py b/com/as.tool/config.infrastructure.system/argen/GenDem.py
+index 89dca99..932ab21 100644
+--- a/com/as.tool/config.infrastructure.system/argen/GenDem.py
++++ b/com/as.tool/config.infrastructure.system/argen/GenDem.py
+@@ -76,7 +76,11 @@ def GenH():
+ #define DEM_MAX_NUMBER_AGING_PRI_MEM 1
+ #define DEM_DID_IDENTIFIER_SIZE_OF_BYTES 1
+ #define DEM_FREEZEFRAME_DEFAULT_VALUE 1\n''')
+-    fp.write('\n#define HealingMirrorBuffer ((void*)&NvM_Block_%s_DataGroup_RAM)\n\n'%(GAGet(General,'NvMHealingBlock')))
++    fp.write('\n#define HealingMirrorBuffer ((void*)&NvM_Block_%s_DataGroup_RAM)\n'%(GAGet(General,'NvMHealingBlock')))
++    if(General.attrib.get('NvMEventBlock','TBD') != 'TBD'):
++        fp.write('#define EventMirrorBuffer ((void*)&NvM_Block_%s_DataGroup_RAM)\n\n'%(General.attrib['NvMEventBlock']))
++    else:
++        fp.write('\n')
+     fp.write('/* ============================ [ TYPES     ] ====================================================== */\n')
+     fp.write('/* ============================ [ DECLARES  ] ====================================================== */\n')
+     fp.write('/* ============================ [ DATAS     ] ====================================================== */\n')
+@@ -311,6 +315,8 @@ def GenC():
+         fp.write('\tNVM_BLOCK_ID_%s_%s,\n'%(GAGet(General,'NvMFreezeFrameBlock'),i))
+     fp.write('};\n\n')
+     fp.write('const NvM_BlockIdType HealingBlockId = NVM_BLOCK_ID_%s;\n'%(GAGet(General,'NvMHealingBlock')))
++    if(General.attrib.get('NvMEventBlock','TBD') != 'TBD'):
++        fp.write('const NvM_BlockIdType EventBlockId = NVM_BLOCK_ID_%s;\n'%(General.attrib['NvMEventBlock']))
+     fp.write('#endif /* USE_DCM */\n\n')
+     fp.write('/* ============================ [ LOCALS    ] ====================================================== */\n')
+     fp.write('/* ============================ [ FUNCTIONS ] ====================================================== */\n')
+

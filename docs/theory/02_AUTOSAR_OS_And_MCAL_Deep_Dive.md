@@ -922,6 +922,29 @@ Trong file cấu hình sinh ra [`as/build/nt/lm3s6965evb/ascore/config/Os_Cfg.c`
 
 ### 2.2 🌳 Chuỗi Gọi Hàm Function-Call-Function Khởi Tạo Và Thực Thi Task Khi Boot ECU:
 
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 6 BƯỚC KHỞI TẠO & CHẠY TASK ĐẦU TIÊN KHI BOOT ECU (StartOS -> SchM_Startup)     │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [Bước 1-2: StartOS() -> Os_TaskInit(OSDEFAULTAPPMODE)]                                         │
+│    • Tắt ngắt, khởi tạo phần cứng OS; quét TaskConstArray[] lọc Task Autostart                   │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Bước 3: ActivateTask(TASK_ID_SchM_Startup)]                                                   │
+│    • InitContext() gán READY, Priority = 7, nạp TaskMainSchM_Startup vào Stack -> Sched_AddReady │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Bước 4-5: Sched_GetReady() -> Os_PortStartFirstDispatch()]                                    │
+│    • Chọn SchM_Startup (Priority cao nhất) làm RunningVar -> nạp thanh ghi CPU nhảy vào Task!    │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [Bước 6: TASK(SchM_Startup)]                                                                   │
+│    • Gọi EcuM_StartupTwo() khởi tạo BSW Phase 2 & SetRelAlarm() bật chu kỳ Task 10ms             │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C từ khi gọi `StartOS()` đến khi CPU nhảy vào thực thi `TASK(SchM_Startup)`:
 
 ```
@@ -966,6 +989,16 @@ Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C từ k
    │  ├── Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP, TRUE) ──► Cho phép truyền phát CAN định kỳ
    │  └── OsTerminateTask(SchM_Startup)  ──► Hoàn tất nhiệm vụ, chuyển về SUSPENDED nhường CPU cho Task khác!
 ```
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Khởi Tạo & Chạy Task Đầu Tiên (`StartOS` $\rightarrow$ `SchM_Startup`)
+
+> **🎯 Một câu chốt bản chất:** Vì AUTOSAR cấm tạo Task động và CPU lúc mới bật nguồn chưa có khung thanh ghi của Task, OS phải **khóa ngắt để dựng sẵn toàn bộ Stack + `ReadyQueue` trên RAM** rồi mới bẻ con trỏ `SP` nhảy vào `SchM_Startup` chạy một chiều.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Kiến trúc Static (chủ đạo):** Cấu hình Task nằm cố định trên Flash (`.rodata`), cấm cấp phát động khi chạy.<br>• **Phần cứng CPU:** Lúc mới reset, CPU dùng Boot Stack và chưa có khung thanh ghi của Task để nhảy vào. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 (`StartOS` $\rightarrow$ `Os_TaskInit`):** Khóa ngắt (`Irq_Disable`), quét Flash lọc các Task `Autostart` (`TaskNmInd`, `TaskIdle`, `SchM_Startup`).<br>• **Chặng 2 (`ActivateTask` $\rightarrow$ `InitContext`):** Dựng khung thanh ghi giả trên Stack RAM của từng Task và xếp vào `ReadyQueue`.<br>• **Chặng 3 (`Sched_GetReady` $\rightarrow$ `SchM_Startup`):** Bẻ `SP` sang Task ưu tiên cao nhất (`Priority 7`) chạy một chiều để dựng BSW, bật Alarm 10ms rồi tự rút lui (`OsTerminateTask`). |
+| **3. Lợi ích đạt được** | • **Khởi động tiền định 100%:** Không bị ngắt ngoài hay Task ưu tiên thấp chen ngang khi `ReadyQueue` chưa xong.<br>• **Tách sạch Boot vs Runtime:** Chuyển sang Stack riêng từng Task ngay từ đầu để chạy đa nhiệm ổn định. |
 
 ---
 
@@ -1018,6 +1051,23 @@ Bộ sinh mã `GenOS.py` tự động xuất thông số cấu hình tĩnh của
 
 #### 3. Chuỗi Gọi Hàm Function-Call-Function Của `TaskIdle` Từ Boot Đến Thực Thi:
 
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 2 GIAI ĐOẠN VÒNG ĐỜI TASKIDLE (TỪ BOOT ĐẾN KHI ĐƯỢC NHƯỜNG CPU)                 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [GIAI ĐOẠN 1: KHỞI TẠO TẠI BOOT ECU]                                                           │
+│    • StartOS() -> Os_TaskInit() -> ActivateTask(TASK_ID_TaskIdle) (Priority = 0, trạng thái READY)│
+│    • Sched_AddReady() đẩy vào ReadyQueue nhưng tạm nằm chờ vì SchM_Startup/TaskNmInd ưu tiên hơn │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [GIAI ĐOẠN 2: CHUYỂN GIAO QUYỀN VÀ THỰC THI TASKIDLE]                                          │
+│    • TASK(SchM_Startup) gọi OsTerminateTask() (SUSPENDED); TaskNmInd gọi WaitEvent() (WAITING)   │
+│    • Sched_GetReady() -> Os_PortDispatch() nạp Stack của TaskIdle -> chạy TASK(TaskIdle) nền     │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 ```
 [GIAI ĐOẠN 1: KHỞI TẠO TẠI BOOT ECU]
 1. StartOS(OSDEFAULTAPPMODE)  (kernel.c: L183)
@@ -1065,6 +1115,16 @@ Bộ sinh mã `GenOS.py` tự động xuất thông số cấu hình tĩnh của
          ├── (void)Schedule();    ──► Điểm nhường CPU tự nguyện nếu có Task khác vừa được kích hoạt
          └── TaskIdleHook();      ──► Điểm móc nối hook MCU (ngủ tiết kiệm điện WFI / xóa Watchdog)
 ```
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Vòng Đời `TaskIdle`
+
+> **🎯 Một câu chốt bản chất:** Vì CPU không thể dừng trỏ lệnh vào khoảng trống khi mọi Task nghiệp vụ đều đang nghỉ, OS dùng **`TaskIdle` (`Priority = 0`) làm "tấm lưới đáy" chạy vòng `for(;;)`** và sẵn sàng nhường CPU ngay lập tức khi có Task mới thức dậy.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Phần cứng CPU (chủ đạo):** Thanh ghi `PC` luôn phải trỏ vào lệnh hợp lệ kể cả khi mọi Task khác đã `SUSPENDED` hoặc `WAITING`.<br>• **Phong cách thiết kế:** Tách trạng thái rỗi thành một Basic Task chuẩn (`TaskIdle_Stack[512]` trên RAM) thay vì giấu `while(1)` trong kernel. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 (Boot `Os_TaskInit` $\rightarrow$ `ActivateTask`):** Kích hoạt `TaskIdle` ngay từ đầu nhưng xếp ở `Priority = 0` thấp nhất để nhường mọi Task khác.<br>• **Chặng 2 (Runtime `Sched_GetReady` $\rightarrow$ `TASK(TaskIdle)`):** Khi không còn Task nào cao hơn, `TaskIdle` chạy vòng `for(;;)` luôn mở ngắt (`Irq_Enable()`), gọi `Schedule()` để nhường CPU và gọi `TaskIdleHook()` (ngủ `WFI` / đá Watchdog). |
+| **3. Lợi ích đạt được** | • **Scheduler không bao giờ rỗng hàng đợi:** Tránh treo CPU hoặc khóa nhầm ngắt CAN/SysTick.<br>• **Tiết kiệm điện & Phản hồi tức thì:** Đưa MCU vào chế độ ngủ nhẹ lúc rỗi nhưng vẫn bị preempt ngay khi có ngắt/Alarm mới. |
 
 ---
 
@@ -2160,6 +2220,30 @@ Bảng tổng hợp dưới đây mô tả chính xác bằng lời thời đi�
 
 #### 3. Chuỗi Gọi Hàm Function-Call-Function: Vòng Đời Kích Hoạt Của 5 Hook Tiêu Chuẩn
 
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        TỔNG QUAN 4 GIAI ĐOẠN VÒNG ĐỜI 5 OS HOOK TIÊU CHUẨN (Startup / Task / Error / Shutdown)   │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   [GIAI ĐOẠN 1: BOOT ECU & KHỞI TẠO OS -> StartupHook()]                                         │
+│    • StartOS() -> OSStartupHook() -> StartupHook() gieo Stack Watermark & init phần cứng sớm     │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [GIAI ĐOẠN 2: CHUYỂN NGỮ CẢNH QUA PENDSV -> PostTaskHook() & PreTaskHook()]                    │
+│    • TerminateTask() / WaitEvent() -> PendSV_Handler -> OSPostTaskHook() (Task cũ)               │
+│      -> đổi RunningVar -> OSPreTaskHook() (Task mới)                                             │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [GIAI ĐOẠN 3: PHÁT HIỆN SAI PHẠM OS API -> ErrorHook(Error)]                                   │
+│    • Lỗi API/Resource/Stack -> OSErrorHook() -> ErrorHook() ghi hộp đen, DET / DEM DTC           │
+│            │                                                                                     │
+│            ▼                                                                                     │
+│   [GIAI ĐOẠN 4: LỖI CHÍ MẠNG HOẶC TẮT MÁY -> ShutdownHook(Error)]                                │
+│    • ShutdownOS() -> OSShutdownHook() -> ShutdownHook() đưa hệ thống về Safe State & vòng lặp tắt│
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C và Hợp ngữ Assembly của nhân hệ điều hành `askar`, thể hiện chính xác cách 5 hàm Hook được triệu hồi qua 4 giai đoạn vòng đời của ECU:
 
 ```
@@ -2324,6 +2408,16 @@ ShutdownOS(E_OS_SYS_STACK)  (as/com/as.infrastructure/system/kernel/askar/kernel
    ├── Irq_Disable()                (Khóa toàn bộ ngắt phần cứng vĩnh viễn)
    └── while(1);                    ──► CPU rơi vào vòng lặp bẫy dừng an toàn (Trap)
 ```
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình 5 OS Hook Tiêu Chuẩn
+
+> **🎯 Một câu chốt bản chất:** 5 OS Hook là **5 điểm cắm callback** mà nhân OS chừa sẵn tại các mốc sống còn (khởi động, trước/sau khi đổi Task, lỗi API, tắt khẩn cấp) để code từng dự án ECU (`app.c`) tự gắn logic giám sát và an toàn (soi tràn Stack, ghi lỗi `Det`/`Dem`, ngắt tải về Safe State) mà **không cần sửa code nhân OS dùng chung**; khi chạy hook, kernel khóa ngắt và nâng `CallLevel` để ngăn hook gọi API gây ngủ hoặc đệ quy làm sập nhân.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Tách Kernel vs App (chủ đạo):** Nhân `askar` dùng chung cho mọi ECU, không thể viết cứng code ngắt rơ-le hay soi Stack vào `kernel.c`.<br>• **Ràng buộc RAM & Tốc độ:** Hook chạy ngay trong lúc chuyển ngữ cảnh/lỗi nên không cấp Stack riêng mà dùng chung Kernel Stack. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Điểm neo trong Kernel (`OS*Hook`):** Khóa ngắt (`Irq_Save`), gán `CallLevel` trên RAM để cấm gọi đệ quy hoặc gọi API gây ngủ (`WaitEvent()`).<br>• **Chặng 2 — Nghiệp vụ an toàn ở `app.c`:** `StartupHook` gieo Stack Watermark `0xDEADBEEFU`; `Pre/PostTaskHook` kiểm tra tràn Stack; `ErrorHook` ghi `Det`/`Dem`; `ShutdownHook` đưa về Safe State + `NvM_WriteAll()` trước khi `while(1);`. |
+| **3. Lợi ích đạt được** | • **Kernel sạch, tái sử dụng 100%:** Đổi dự án xe không cần sửa mã nguồn nhân RTOS.<br>• **Đạt chuẩn an toàn ASIL-D:** Giám sát được mọi chuyển đổi Task, lỗi API và tràn Stack mà không tốn thêm RAM cấp Stack riêng. |
 
 ---
 

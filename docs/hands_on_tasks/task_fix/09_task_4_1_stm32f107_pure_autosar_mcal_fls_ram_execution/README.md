@@ -76,12 +76,12 @@ docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_exe
 
 ## 4. 🛠️ BẰNG CHỨNG XÁC THỰC TRÊN ĐĨA (EVIDENCE SUMMARY)
 
-Sau khi biên dịch thành công (`scons`), kiểm tra bản đồ bộ nhớ nhị phân trong [`as/build/nt/stm32f107vc/ascore/stm32f107vc.map`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4729-L4735):
+Sau khi biên dịch thành công (`scons`), kiểm tra bản đồ bộ nhớ nhị phân trong [`as/build/nt/stm32f107vc/ascore/stm32f107vc.map: L4725-L4730`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730):
 
 ```
-.ramtext       0x20000248       0x98 build\nt\stm32f107vc\ascore\com\as.infrastructure\arch\stm32f1\mcal\Fls.o
-               0x20000248                Fls_LL_ErasePage_RAM
-               0x20000298                Fls_LL_ProgramHalfWord_RAM
+.ramtext       0x20000264       0x98 build\nt\stm32f107vc\ascore\com\as.infrastructure\arch\stm32f1\mcal\Fls.o
+               0x20000264                Fls_LL_ErasePage_RAM
+               0x200002b4                Fls_LL_ProgramHalfWord_RAM
 ```
 
 Và kiểm tra bảng ký hiệu thực tế bằng lệnh `arm-none-eabi-nm`:
@@ -90,7 +90,7 @@ Và kiểm tra bảng ký hiệu thực tế bằng lệnh `arm-none-eabi-nm`:
 0000108c T Fls_GetStatus              (Nằm tại Flash ROM: 0x0000108c)
 00001098 T Fls_MainFunction           (Nằm tại Flash ROM: 0x00001098)
 2000005c t Fls_Global                 (Nằm tại SRAM:      0x2000005c)
-20000248 T Fls_LL_ErasePage_RAM       (NẰM 100% TRONG SRAM: 0x20000248)
+20000264 T Fls_LL_ErasePage_RAM       (NẰM 100% TRONG SRAM: 0x20000264)
 200002b4 T Fls_LL_ProgramHalfWord_RAM (NẰM 100% TRONG SRAM: 0x200002b4)
 ```
 
