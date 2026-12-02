@@ -46,31 +46,33 @@
 /* ============================ [ LOCALS    ] ====================================================== */
 static void Usart_Init(void)
 {
-    /* Enable the peripherals used by this example. */
+    /* Enable UART0 (Console stdout log) */
     SysCtlPeripheralEnable(SYSCTL_PERIPH_UART0);
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
-
-    /* Enable processor interrupts. */
-    /* IntMasterEnable(); */
-
-    /* Set GPIO A0 and A1 as UART pins. */
     GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_0 | GPIO_PIN_1);
-
-    /* Configure the UART for 115,200, 8-N-1 operation. */
     UARTConfigSetExpClk(UART0_BASE, SysCtlClockGet(), 115200,
                         (UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE |
                          UART_CONFIG_PAR_NONE));
 
-    /* Enable the UART interrupt.
-     *
-     * IntEnable(INT_UART0);
-     * UARTIntEnable(UART0_BASE, UART_INT_RX | UART_INT_RT);
-     */
+    /* Enable UART1 (Dedicated CAN SLCAN streaming channel) */
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_UART1);
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOD);
+    GPIOPinTypeUART(GPIO_PORTD_BASE, GPIO_PIN_2 | GPIO_PIN_3);
+    UARTConfigSetExpClk(UART1_BASE, SysCtlClockGet(), 115200,
+                        (UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE |
+                         UART_CONFIG_PAR_NONE));
 }
 /* ============================ [ FUNCTIONS ] ====================================================== */
 void __putchar(char ch)
 {
   UARTCharPut(UART0_BASE, ch);
+}
+
+void Can_SendSLCAN(const char* str)
+{
+    while (*str) {
+        UARTCharPut(UART1_BASE, (unsigned char)*str++);
+    }
 }
 
 #ifndef __GNUC__

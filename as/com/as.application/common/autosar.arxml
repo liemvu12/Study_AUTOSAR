@@ -142,6 +142,7 @@ CPU_CORE_NUMBER="1"
 #endif
 #ifdef USE_COM
 <Pdu Comment="*" DataLengthCode="8" EcuCPduRef="TxMsgTime" HthRef="LS_Hth" Identifier="0x101" Name="Time" TransmitNotifier="PduR" UserNotification="CanIf_User" />
+<Pdu Comment="*" DataLengthCode="8" EcuCPduRef="TxMsgBmsStatus" HthRef="LS_Hth" Identifier="0x200" Name="BmsStatus" TransmitNotifier="PduR" UserNotification="CanIf_User" />
 #endif
 #ifdef USE_OSEKNM
 <Pdu Comment="*" DataLengthCode="8" EcuCPduRef="OSEK_NM_TX" HthRef="LS_Hth" Identifier="0x401" Name="OSEK_NM_TX" TransmitNotifier="User" UserNotification="CanIf_OsekNmUser" />
@@ -285,6 +286,11 @@ CPU_CORE_NUMBER="1"
 <Destination Comment="*" Module="CanIf" Name="CanIfMsgTime" PduRef="TxMsgTime" />
 </DestinationList>
 </Source>
+<Source Comment="*" Module="Com" Name="ComMsgBmsStatus" PduRef="TxMsgBmsStatus">
+<DestinationList Max="TBD">
+<Destination Comment="*" Module="CanIf" Name="CanIfMsgBmsStatus" PduRef="TxMsgBmsStatus" />
+</DestinationList>
+</Source>
 <Source Comment="*" Module="CanIf" Name="CanIfMsgAbs" PduRef="RxMsgAbsInfo">
 <DestinationList Max="TBD">
 <Destination Comment="*" Module="Com" Name="ComMsgAbs" PduRef="RxMsgAbsInfo" />
@@ -362,6 +368,13 @@ CPU_CORE_NUMBER="1"
 </SignalList>
 </GroupSignal>
 </GroupSignalList>
+</IPdu>
+<IPdu Callout="NULL" Comment="*" DefaultValueForUnusedArea="0x5A" Direction="SEND" Name="BmsStatus" NumberOfRepetions="0" PduGroupRef="PduGroup1" PduRef="TxMsgBmsStatus" PduSize="8" RepetionsPeriodFactor="10" RxSignalProcessing="DEFERRED" TimeOffsetFactor="0" TimePeriodFactor="20" TxMinimumDelayFactor="1" TxMode="PERIODIC">
+<SignalList Max="TBD">
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="85" Name="BatterySoc" ReceivedNotification="NULL" Size="8" StartBit="0" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint8" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="3985" Name="BatteryVoltage" ReceivedNotification="NULL" Size="16" StartBit="8" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint16" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+<Signal Comment="*" Endianess="LITTLE_ENDIAN" FirstTimeoutFactor="100" InitialValue="1500" Name="BatteryCurrent" ReceivedNotification="NULL" Size="16" StartBit="24" TimeoutAction="NONE" TimeoutFactor="100" TimeoutNotification="NULL" TransferProperty="PENDING" Type="uint16" UpdateBitPosition="TBD" UpdateBitUsed="False" />
+</SignalList>
 </IPdu>
 <IPdu Callout="NULL" Comment="*" DefaultValueForUnusedArea="0x5A" Direction="RECEIVE" Name="AbsInfo" NumberOfRepetions="0" PduGroupRef="PduGroup1" PduRef="RxMsgAbsInfo" PduSize="8" RepetionsPeriodFactor="10" RxSignalProcessing="DEFERRED" TimeOffsetFactor="0" TimePeriodFactor="10" TxMinimumDelayFactor="1" TxMode="PERIODIC">
 <SignalList Max="TBD">

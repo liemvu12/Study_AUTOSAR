@@ -35,7 +35,7 @@ def OsAppend(oslist, obj):
 
     for old in oslist:
         if(old.tag == obj.tag):
-            if((old.tag == 'General') or (old.attrib['Name'] == obj.attrib['Name'])):
+            if((old.tag == 'General') or (old.tag == 'OsRef') or (old.attrib.get('Name') == obj.attrib.get('Name'))):
                 if(compare(old, obj)):
                     print('WARNING: replace %s from \n\t%s\n\tto\n\t%s!'%(obj.tag, old.items(),obj.items()))
                     oslist.remove(old)

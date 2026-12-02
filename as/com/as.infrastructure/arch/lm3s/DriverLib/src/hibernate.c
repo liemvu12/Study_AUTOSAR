@@ -89,7 +89,7 @@ HibernateWriteDelay(unsigned long ulCount)
           "    bx      lr");
 }
 #endif
-#if defined(gcc) || defined(sourcerygxx)
+#if defined(gcc) || defined(sourcerygxx) || defined(__GNUC__)
 static void __attribute__((naked))
 HibernateWriteDelay(unsigned long ulCount)
 {

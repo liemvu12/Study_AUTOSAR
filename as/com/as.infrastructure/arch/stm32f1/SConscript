@@ -25,6 +25,10 @@ if('MCU' in MODULES):
 if('PORT' in MODULES):
     objs += Glob('mcal/Port.c')
 
+if('FLS' in MODULES):
+    objs += Glob('mcal/Fls.c')
+    asenv.Append(CPPDEFINES=['USE_FLS'])
+
 if('LWIP' in MODULES):
     objs += Glob('lwip/*.c')
     objs += Glob('Libraries/STM32_ETH_Driver/src/*.c')

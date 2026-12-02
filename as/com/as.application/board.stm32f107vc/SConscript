@@ -12,6 +12,7 @@ MODULES = ['ECUM','SCHM','MCU',
            'CAN','CANIF','PDUR','COM','COMM','CANTP','J1939TP',
            'CANNM','CANSM','NM','OSEKNM','XCP',
            'DCM',
+           'FLS',
            'PORT','DIO','DEMO_LED_APP',
            'ASKAR',
            'COMMONXML'

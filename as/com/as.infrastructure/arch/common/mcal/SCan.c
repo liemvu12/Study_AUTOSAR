@@ -35,14 +35,14 @@ RB_DECLARE(canin,  Can_SerialInPduType, CAN_SERIAL_Q_SIZE);
 RB_DECLARE(canout, Can_SerialOutPduType, CAN_SERIAL_Q_SIZE);
 
 /* stub data */
-const Can_ControllerConfigType Can_ControllerCfgData[1] ;
-const Can_ConfigSetType Can_ConfigSetData =
+const Can_ControllerConfigType __attribute__((weak)) Can_ControllerCfgData[1] ;
+const Can_ConfigSetType __attribute__((weak)) Can_ConfigSetData =
 {
   .CanController =	NULL,
   .CanCallbacks =	NULL,
 };
 
-const Can_ConfigType Can_ConfigData = {
+const Can_ConfigType __attribute__((weak)) Can_ConfigData = {
   .CanConfigSet =	&Can_ConfigSetData,
 };
 /* ============================ [ LOCALS    ] ====================================================== */
@@ -78,18 +78,41 @@ Can_ReturnType Can_SetControllerMode( uint8 Controller, Can_StateTransitionType 
 	return CanHW_SetControllerMode(Controller,transition);
 }
 
+extern void Can_SendSLCAN(const char* str);
+
 Can_ReturnType Can_Write( Can_Arc_HTHType hth, Can_PduType *pduInfo )
 {
 	imask_t imask;
 	Can_ReturnType rv = CAN_OK;
 	Can_SerialOutPduType pdu;
 	rb_size_t r;
+	char slcan_buf[64];
+	int offset = 0;
 
 	SETSCANID(pdu.canid, pduInfo->id);
 	pdu.busid = hth;
 	pdu.dlc=pduInfo->length;
 	memcpy(pdu.data, pduInfo->sdu, pdu.dlc);
 	pdu.swPduHandle = pduInfo->swPduHandle;
+
+	/* 1. Send SLCAN string to UART1 (Dedicated CAN Channel for SavvyCAN via COM1) */
+	if (pduInfo->id <= 0x7FF) {
+		offset = sprintf(slcan_buf, "t%03X%d", (unsigned int)pduInfo->id, (int)pduInfo->length);
+	} else {
+		offset = sprintf(slcan_buf, "T%08X%d", (unsigned int)pduInfo->id, (int)pduInfo->length);
+	}
+	for (int i = 0; i < pduInfo->length; i++) {
+		offset += sprintf(&slcan_buf[offset], "%02X", pduInfo->sdu[i]);
+	}
+	sprintf(&slcan_buf[offset], "\r");
+	Can_SendSLCAN(slcan_buf);
+
+	/* 2. Print human-readable log to UART0 (Console Terminal stdout) */
+	printf(">>> [CAN Tx Event] ID=0x%03X DLC=%d Data=[", (unsigned int)pduInfo->id, (int)pduInfo->length);
+	for (int i = 0; i < pduInfo->length; i++) {
+		printf("%02X%s", pduInfo->sdu[i], (i == pduInfo->length - 1) ? "" : " ");
+	}
+	printf("]\n");
 
 	Irq_Save(imask);
 	r = RB_PUSH(canout, &pdu, sizeof(pdu));
