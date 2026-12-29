@@ -4,12 +4,12 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Classic BSW Engineer đến Adaptive HPC Architect)  
 > **Tiêu chuẩn tham chiếu:** AUTOSAR Adaptive Platform Release R22-11 / R20-11 (`AUTOSAR_EXP_AdaptivePlatformOverview`)  
-> **Mã nguồn đối chiếu trong kho `as`:** [`vsomeip.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py), [`SD.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c), [`RPmsg/readme.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/RPmsg/readme.md), [`aslinux/makefile`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile), [`cppapp.cpp`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp)  
-> **Vị trí tài liệu:** [`docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md)  
+> **Mã nguồn đối chiếu trong kho `as`:** [`vsomeip.py`](../../as/com/as.tool/as.one.py/pyas/vsomeip.py), [`SD.c`](../../as/com/as.infrastructure/communication/SD/SD.c), [`RPmsg/readme.md`](../../as/com/as.infrastructure/communication/RPmsg/readme.md), [`aslinux/makefile`](../../as/release/aslinux/makefile), [`cppapp.cpp`](../../as/release/ascore/app/cppapp.cpp)  
+> **Vị trí tài liệu:** [`docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md`](../../docs/theory/08_AUTOSAR_Adaptive_Platform_Overview.md)  
 
 > [!NOTE]
 > **Phân Định Chuẩn Mực AUTOSAR Adaptive vs Codebase Dự Án `as`:**  
-> Middleware C++ `ara::*` (`ara::com`, `ara::exec`, `ara::per`, `ara::diag`, `ara::ucm`, `ara::phm`) thuộc nền tảng AUTOSAR Adaptive **không được cài đặt hoàn chỉnh** trong kho `as` (vốn là AUTOSAR Classic). Tuy nhiên, `as` có sẵn **3 mảnh ghép thực tế** nối trực tiếp với các khái niệm của chuyên đề này: (1) Bộ mã hóa/giải mã SOME/IP & SD tại [`pyas/vsomeip.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py) + module C [`SD.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c); (2) Kiến trúc hỗn hợp Classic $\leftrightarrow$ Embedded Linux qua [`RPmsg` / `VirtQ` / `aslinux`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile); và (3) Thử nghiệm C++ heap (`new`/`delete`) tại [`cppapp.cpp`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp).
+> Middleware C++ `ara::*` (`ara::com`, `ara::exec`, `ara::per`, `ara::diag`, `ara::ucm`, `ara::phm`) thuộc nền tảng AUTOSAR Adaptive **không được cài đặt hoàn chỉnh** trong kho `as` (vốn là AUTOSAR Classic). Tuy nhiên, `as` có sẵn **3 mảnh ghép thực tế** nối trực tiếp với các khái niệm của chuyên đề này: (1) Bộ mã hóa/giải mã SOME/IP & SD tại [`pyas/vsomeip.py`](../../as/com/as.tool/as.one.py/pyas/vsomeip.py) + module C [`SD.c`](../../as/com/as.infrastructure/communication/SD/SD.c); (2) Kiến trúc hỗn hợp Classic $\leftrightarrow$ Embedded Linux qua [`RPmsg` / `VirtQ` / `aslinux`](../../as/release/aslinux/makefile); và (3) Thử nghiệm C++ heap (`new`/`delete`) tại [`cppapp.cpp`](../../as/release/ascore/app/cppapp.cpp).
 
 ---
 
@@ -26,7 +26,7 @@
 9. [Chẩn Đoán Trong Adaptive Platform: Diagnostics (ara::diag & DoIP)](#9-diagnostics-trong-adaptive-aradiag)
 10. [Ví Dụ Ứng Dụng Thực Tế Trên Xe (Real Vehicle Use Cases)](#10-real-vehicle-examples)
 11. [Lộ Trình Chuyển Đổi: Migration Path Classic ──► Adaptive](#11-migration-path-classic--adaptive)
-12. [Bộ 30 Câu Hỏi Phỏng Vấn Kỹ Sư AUTOSAR Adaptive Platform](#12-interview-qa--30-câu-hỏi-phỏng-vấn-kỹ-sư-autosar-adaptive)
+12. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến AUTOSAR Adaptive (Góc Nhìn Senior VN Hỏi Dân Embedded Linux / C++ Chuyển Sang)](#12-bộ-câu-hỏi-phỏng-vấn-thực-chiến-autosar-adaptive-góc-nhìn-senior-vn-hỏi-dân-embedded-linux--c-chuyển-sang)
 13. [Bài Tập Thực Hành Hands-on: Mô Phỏng SOA Bằng C++ và Eclipse iceoryx](#13-hands-on-exercise-mô-phỏng-soa-với-iceoryx)
 
 ---
@@ -350,7 +350,7 @@ Adaptive **KHÔNG** sinh ra để thay thế hoàn toàn Classic. Chúng tồn t
 Dù `as` không phải là Adaptive Platform, kho mã nguồn có sẵn **3 bằng chứng triển khai thực tế** cho mô hình kiến trúc hỗn hợp và SOA:
 
 1. **Bộ đóng gói SOME/IP Header 16-byte & SD Parser (`pyas/vsomeip.py`):**  
-   Tại [`as/com/as.tool/as.one.py/pyas/vsomeip.py: L43-L98`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas/vsomeip.py#L43-L98), cấu trúc 16-byte SOME/IP header chuẩn công nghiệp được hiện thực hóa bằng dịch bit Big-Endian trực tiếp:
+   Tại [`as/com/as.tool/as.one.py/pyas/vsomeip.py: L43-L98`](../../as/com/as.tool/as.one.py/pyas/vsomeip.py#L43-L98), cấu trúc 16-byte SOME/IP header chuẩn công nghiệp được hiện thực hóa bằng dịch bit Big-Endian trực tiếp:
    ```python
        def set_service(self, service):
            self.header[0] = (service>>8)&0xFF
@@ -367,85 +367,108 @@ Dù `as` không phải là Adaptive Platform, kho mã nguồn có sẵn **3 bằ
            self.header[2] = ((event>>8)|0x80)&0xFF
            self.header[3] = (event>>0)&0xFF
    ```
-   *(Chú ý dòng `L64`: `((event>>8)|0x80)&0xFF` bật bit MSB của Method ID lên `1` để phân biệt Notification/Event với Method RPC theo đúng đặc tả SOME/IP! Lớp `SDMessage` từ `L152-L209` dùng `VSOMEIP_SD_SERVICE=0xFFFF`, `VSOMEIP_SD_METHOD=0x8100` để giải mã các SD Entry Type `[0, 1, 6, 7]`: FindService, OfferService, SubscribeEventgroup, SubscribeEventgroupAck).*
+   *(Chú ý dòng `L64`: `((event>>8)|0x80)&0xFF` bật bit MSB của Method ID lên `1` để phân biệt Notification/Event với Method RPC theo đúng đặc tả SOME/IP! Lớp `SDMessage` từ `L152-L209` dùng `VSOMEIP_SD_SERVICE` bằng `0xFFFF`, `VSOMEIP_SD_METHOD` bằng `0x8100` để giải mã các SD Entry Type `[0, 1, 6, 7]`: FindService, OfferService, SubscribeEventgroup, SubscribeEventgroupAck).*
 
 2. **Tích hợp `vsomeip` SD & Module Classic `SD` (`SD.c`, `SD_Cfg.c`):**  
-   * Tệp [`vsomeip/SConscript: L10-L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/vsomeip/SConscript#L10-L23) kéo mã nguồn C++ `service_discovery/src/*.cpp`, còn [`SD.c: L81-L112`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c#L81-L112) cung cấp lệnh shell `sd find <id>` / `sd offer <id>` gọi `Sd_ClientServiceSetState` và `Sd_ServerServiceSetState` dùng cấu hình timer (`InitialFindDelayMax_ms`, `InitialOfferRepetitionBaseDelay_ms`, `OfferCyclicDelay_ms = 2000`) trong [`SD_Cfg.c: L25-L49`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SD_Cfg.c#L25-L49).
+   * Tệp [`vsomeip/SConscript: L10-L23`](../../as/com/as.infrastructure/communication/vsomeip/SConscript#L10-L23) kéo mã nguồn C++ `service_discovery/src/*.cpp`, còn [`SD.c: L81-L112`](../../as/com/as.infrastructure/communication/SD/SD.c#L81-L112) cung cấp lệnh shell `sd find <id>` / `sd offer <id>` gọi `Sd_ClientServiceSetState` và `Sd_ServerServiceSetState` dùng cấu hình timer (`InitialFindDelayMax_ms`, `InitialOfferRepetitionBaseDelay_ms`, `OfferCyclicDelay_ms = 2000`) trong [`SD_Cfg.c: L25-L49`](../../as/com/as.application/common/config/SD_Cfg.c#L25-L49).
 
 3. **Cầu nối Kiến trúc Hỗn hợp Classic AUTOSAR $\leftrightarrow$ Embedded Linux (`aslinux` & `RPmsg`/`VirtQ`):**  
-   Trong thực tế dự án `as`, nhánh [`as/release/aslinux/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/makefile) minh họa mô hình Asymmetric Multiprocessing (AMP): lõi vi điều khiển thời gian thực (M3) chạy AUTOSAR Classic kết nối với lõi vi xử lý chạy Linux (A9) qua bộ nhớ dùng chung `VirtQ` / `RPmsg` (`r_ring` và `w_ring` tại [`RPmsg/readme.md: L36-L46`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/RPmsg/readme.md#L36-L46), được khởi tạo trong `EcuM_AL_DriverInitOne()` tại [`EcuM_Callout_Stubs.c: L285-L296`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L285-L296)). Bên phía Linux, kernel driver ảo RPmsg/CAN và plugin [`automotive-message-broker`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/aslinux/automotive-message-broker/plugins/autosar/autosarplugin.cpp) nhận tín hiệu từ AUTOSAR Classic đưa lên tầng ứng dụng Linux/IVI.
+   Trong thực tế dự án `as`, nhánh [`as/release/aslinux/`](../../as/release/aslinux/makefile) minh họa mô hình Asymmetric Multiprocessing (AMP): lõi vi điều khiển thời gian thực (M3) chạy AUTOSAR Classic kết nối với lõi vi xử lý chạy Linux (A9) qua bộ nhớ dùng chung `VirtQ` / `RPmsg` (`r_ring` và `w_ring` tại [`RPmsg/readme.md: L36-L46`](../../as/com/as.infrastructure/communication/RPmsg/readme.md#L36-L46), được khởi tạo trong `EcuM_AL_DriverInitOne()` tại [`EcuM_Callout_Stubs.c: L285-L296`](../../as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L285-L296)). Bên phía Linux, kernel driver ảo RPmsg/CAN và plugin [`automotive-message-broker`](../../as/release/aslinux/automotive-message-broker/plugins/autosar/autosarplugin.cpp) nhận tín hiệu từ AUTOSAR Classic đưa lên tầng ứng dụng Linux/IVI.
 
 4. **Chạy C++ (`new`/`delete`) trên `ascore` (`cppapp.cpp`):**  
-   Khác với chuẩn Classic thuần C, dự án `as` thử nghiệm khả năng liên kết C++ ở [`as/release/ascore/app/cppapp.cpp: L50-L58`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/cppapp.cpp#L50-L58) với `new` / `delete` qua heap `CLIB_ASHEAP` (chỉ phục vụ nghiên cứu, không dùng cho code đạt chuẩn an toàn ASIL).
+   Khác với chuẩn Classic thuần C, dự án `as` thử nghiệm khả năng liên kết C++ ở [`as/release/ascore/app/cppapp.cpp: L50-L58`](../../as/release/ascore/app/cppapp.cpp#L50-L58) với `new` / `delete` qua heap `CLIB_ASHEAP` (chỉ phục vụ nghiên cứu, không dùng cho code đạt chuẩn an toàn ASIL).
 
 ---
 
-## 12. Interview Q&A — 30 Câu Hỏi Phỏng Vấn Kỹ Sư AUTOSAR Adaptive
+## 12. Bộ Câu Hỏi Phỏng Vấn Thực Chiến AUTOSAR Adaptive (Góc Nhìn Senior VN Hỏi Dân Embedded Linux / C++ Chuyển Sang)
 
-*Phần này tập trung vào các câu hỏi thường gặp trong phỏng vấn vị trí Senior/Architect.*
-
-1. **Câu hỏi:** Khác biệt cốt lõi nhất giữa AUTOSAR Classic và Adaptive là gì?
-   **Trả lời:** Classic dựa trên kiến trúc hướng tín hiệu (Signal-based), cấu hình tĩnh (static build) và hệ điều hành thời gian thực OSEK. Adaptive dựa trên kiến trúc hướng dịch vụ (SOA), cấu hình động (dynamic deployment, manifest) và chạy trên hệ điều hành POSIX.
-2. **Câu hỏi:** Giải thích mô hình Proxy-Skeleton trong ara::com?
-   **Trả lời:** Skeleton là khung sườn do Service Provider implement để cung cấp dịch vụ. Proxy là đại diện (client-side stub) mà Consumer khởi tạo để gọi dịch vụ từ xa như thể nó là object cục bộ. `ara::com` ẩn đi quá trình IPC/Network.
-3. **Câu hỏi:** SOME/IP là gì? Tại sao không dùng HTTP/REST cho ô tô?
-   **Trả lời:** SOME/IP tối ưu hóa cho Automotive với header nhỏ, hỗ trợ Multicast (Publish/Subscribe), serialization nhị phân, tiết kiệm băng thông và tài nguyên hơn hẳn chuỗi JSON/HTTP.
-4. **Câu hỏi:** Làm sao một Consumer biết Provider đang ở IP nào?
-   **Trả lời:** Thông qua SOME/IP-SD (Service Discovery). Provider gửi bản tin `OfferService` (Multicast). Consumer lắng nghe hoặc gửi chủ động `FindService`.
-5. **Câu hỏi:** C++14/17 mang lại lợi ích gì cho Adaptive so với C trong Classic?
-   **Trả lời:** Hỗ trợ OOP mạnh mẽ, RAII để quản lý tài nguyên an toàn, STL, smart pointers (tránh rò rỉ bộ nhớ), template meta-programming, và threading tiêu chuẩn phù hợp với hệ thống lớn như AI, ADAS.
-6. **Câu hỏi:** Execution Manifest chứa những gì?
-   **Trả lời:** Cấu hình runtime của Application: tên process, quyền (capabilities), CPU core affinity, scheduling policy, dependency (app nào khởi động trước), và định nghĩa các service port.
-7. **Câu hỏi:** `ara::exec` khác gì AUTOSAR OS Task?
-   **Trả lời:** OS Task quản lý bởi OSEK Scheduler, cấu hình tĩnh chung file. `ara::exec` quản lý các tiến trình POSIX độc lập (Process), không gian địa chỉ riêng biệt (MMU).
-8. **Câu hỏi:** Làm thế nào để thực hiện OTA trong Adaptive?
-   **Trả lời:** Sử dụng module `ara::ucm` (Update and Configuration Management). Nó nhận package phần mềm, kiểm tra chữ ký (Signature), cài đặt an toàn, và cập nhật manifest.
-9. **Câu hỏi:** DoIP khác gì CAN-TP trong Diagnostics?
-   **Trả lời:** CAN-TP chia nhỏ UDS payload thành các frame CAN 8 byte. DoIP bọc toàn bộ UDS payload (có thể đến MB) vào TCP/IP stream, truyền tốc độ cao qua Ethernet, phục vụ flash ROM kích thước lớn.
-10. **Câu hỏi:** Giải thích các hình thức giao tiếp trong SOA?
-    **Trả lời:** (1) Fire & Forget (Method không return); (2) Request-Response (Method có return); (3) Publish-Subscribe (Events); (4) Fields (Có Getter/Setter/Notifier).
-11. **Câu hỏi:** Trong ara::com, Event khác Field ở điểm nào?
-    **Trả lời:** Event chỉ gửi data khi xảy ra sự kiện. Field có trạng thái lưu lại (stateful), Consumer có thể gọi Getter để đọc trạng thái hiện tại, Setter để đổi, hoặc nhận Notify khi trạng thái thay đổi.
-12. **Câu hỏi:** Platform Health Management (PHM) làm gì?
-    **Trả lời:** Giám sát tiến trình (Alive Supervision - ping định kỳ, Deadline Supervision - giới hạn thời gian thực thi, Logical Supervision - đúng luồng logic). Nó tương tự Watchdog.
-13. **Câu hỏi:** Định dạng cấu hình chính trong Adaptive là gì?
-    **Trả lời:** ARXML (cấu hình Service Interface, Machine, System) và JSON (thường dùng lúc runtime cho Manifest sau khi compile).
-14. **Câu hỏi:** Tại sao cần Identity and Access Management (IAM) trong Adaptive?
-    **Trả lời:** POSIX OS cho phép cài thêm app. IAM giới hạn ứng dụng A chỉ được gọi Service B nếu có quyền, ngăn chặn app bị hack can thiệp phanh xe.
-15. **Câu hỏi:** Persistency file proxy giải quyết vấn đề gì?
-    **Trả lời:** Đảm bảo tính nguyên vẹn dữ liệu (Atomic updates). Nếu hệ thống mất nguồn lúc đang ghi file, dữ liệu cũ không bị hỏng (thường dùng cơ chế write-to-new, swap pointer).
-16. **Câu hỏi:** Skeleton tạo bao nhiêu instance?
-    **Trả lời:** Tùy ý. Mỗi Service instance có một Instance ID duy nhất trên mạng SOME/IP (ví dụ Camera Trước ID 1, Sau ID 2).
-17. **Câu hỏi:** Future/Promise trong C++14 dùng ở đâu trong ara::com?
-    **Trả lời:** Dùng cho Request-Response (Method). Skeleton trả về `Future`, Consumer gọi `.get()` để lấy kết quả đồng bộ, hoặc `.then()` để lấy bất đồng bộ.
-18. **Câu hỏi:** Làm sao thiết kế hệ thống đảm bảo ASIL-D trên POSIX OS?
-    **Trả lời:** Thường không thể. Linux/POSIX khó đạt ASIL-D. Các hệ thống ASIL-D dùng vi điều khiển phụ trợ (Safety MCU) bên cạnh SoC, hoặc dùng OS QNX chuẩn an toàn.
-19. **Câu hỏi:** Machine Manifest là gì?
-    **Trả lời:** Cấu hình dành riêng cho cái ECU (Machine) đó: Địa chỉ IP, Mac Address, cấu hình VLAN, các cấu hình mạng Ethernet.
-20. **Câu hỏi:** Lợi thế của việc chia nhỏ Service Interface?
-    **Trả lời:** Tái sử dụng cao. Nhiều Consumer có thể dùng một Service nhỏ thay vì bị kẹp vào khối monolithic khổng lồ, giảm thiểu re-test khi OTA.
-21. **Câu hỏi:** Gói tin SOME/IP Payload serialize dạng nào?
-    **Trả lời:** Nhị phân (Binary stream), Big-endian hoặc Little-endian (do config). Không có tag tên trường như JSON để tiết kiệm dung lượng.
-22. **Câu hỏi:** Khi một app (Consumer) sập, làm sao Provider biết?
-    **Trả lời:** Tùy vào TCP/UDP. Nếu TCP, socket bị đóng. Nếu UDP, Provider có thể không biết trừ khi có cơ chế Heartbeat, nhưng SOME/IP-SD daemon ở client sẽ ngừng phản hồi.
-23. **Câu hỏi:** Binding trong ara::com nghĩa là gì?
-    **Trả lời:** Là cách ara::com ánh xạ xuống giao thức thật. Mặc định là SOME/IP binding, nhưng có thể là DDS binding hoặc IPC binding (nếu app cùng 1 OS).
-24. **Câu hỏi:** Sự khác biệt giữa ara::com IPC và Network?
-    **Trả lời:** Trong code C++ hoàn toàn giống nhau (ẩn đi). Tuy nhiên cấu hình binding khác nhau: IPC dùng Shared Memory / POSIX message queue nhanh hơn; Network dùng Socket/SOME/IP.
-25. **Câu hỏi:** Vòng đời (Lifecycle) của Service Discovery?
-    **Trả lời:** Down → Initial Wait Phase → Repetition Phase (gửi Offer liên tục để bù mất mát mạng) → Main Phase (gửi định kỳ chậm lại).
-26. **Câu hỏi:** DLT (Diagnostic Log and Trace) trong log có ưu điểm gì?
-    **Trả lời:** DLT không lưu chuỗi dài vào bộ nhớ. Nó lưu ID và metadata nhị phân. Công cụ Viewer trên PC sẽ nối ID với chuỗi Text thực tế (qua ARXML/FIBEX) tiết kiệm băng thông mạng.
-27. **Câu hỏi:** Nêu khó khăn khi chuyển từ tín hiệu CAN sang SOA?
-    **Trả lời:** Mindset thay đổi. Phải phân chia hệ thống theo hành vi (hướng đối tượng) thay vì luồng dữ liệu thô. Cần Gateway dịch từ CAN signal sang SOME/IP event.
-28. **Câu hỏi:** Lỗi `ara::core::Result` là gì?
-    **Trả lời:** Adaptive dùng `Result<T, ErrorCode>` thay cho C++ Exception (try/catch) vì Exception gây tốn tài nguyên và khó tính toán Worst Case Execution Time (WCET).
-29. **Câu hỏi:** Ứng dụng Adaptive được cấp phát tĩnh hay động bộ nhớ?
-    **Trả lời:** Cấp phát động (`new`, `malloc`) nhưng khuyến cáo giới hạn ở phase Initializing. Giai đoạn Running hạn chế cấp phát để tránh Memory Fragmentation.
-30. **Câu hỏi:** UDS RoutineControl (31) map vào Adaptive thế nào?
-    **Trả lời:** Map vào các Method của Diagnostic Service Interface mà Application implement. DM (Diagnostic Manager) gọi Method đó khi có DoIP request.
+> **Bối cảnh buổi phỏng vấn:** Bạn xuất thân làm Embedded Linux / C++ (hoặc ROS2, gRPC, POSIX socket) và đang ứng tuyển vào mảng xe tự hành / buồng lái thông minh dùng **AUTOSAR Adaptive**. Anh Senior không bắt học vẹt tên class C++, mà hỏi xem bạn chuyển tư duy từ Linux thuần sang Adaptive như thế nào.
 
 ---
+
+### Vòng 1: Chuyển Đổi Tư Duy Từ Linux / Classic Sang Adaptive
+
+**Câu 1 (Senior hỏi):** *"Em làm Embedded Linux quen cài app, mở socket, dùng `systemd` quản lý process rồi. Sao trên xe tự hành hay buồng lái không dùng thẳng Linux + gRPC/ROS2 mà phải sinh ra thêm bộ chuẩn AUTOSAR Adaptive làm gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Linux + gRPC rất mạnh về tính năng, nhưng ngành ô tô bắt buộc phải chuẩn hóa giao tiếp giữa hàng chục nhà cung cấp (Tier-1) khác nhau, kiểm soát chặt quyền truy cập (IAM), cấu hình khởi động xác định (Execution Management) và đồng bộ quy trình an toàn/chẩn đoán chung với hệ thống xe.
+  * AUTOSAR Adaptive chính là lớp chuẩn hóa xây **trên nền hệ điều hành chuẩn POSIX** (như Linux hoặc QNX), giữ lại sự linh hoạt của C++ và tiến trình động nhưng đóng khung lại theo quy tắc an toàn, bảo mật và cấu hình khai báo bằng ARXML/Manifest.
+
+**Câu 2 (Senior hỏi):** *"Nếu em từng làm AUTOSAR Classic hoặc nhúng MCU quen chia Task cố định và giao tiếp qua tín hiệu CAN (Signal-based), thì sang Adaptive mọi thứ đổi khác chỗ nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Classic hướng tín hiệu (*Signal-based*): biên dịch tĩnh toàn bộ, gửi nhận từng bit/byte cố định theo chu kỳ trên bus CAN.
+  * Adaptive hướng dịch vụ (*Service-Oriented Architecture — SOA*): các ứng dụng chạy thành tiến trình độc lập có vùng nhớ riêng nhờ MMU, trao đổi dữ liệu lớn (ảnh camera, điểm lidar) theo kiểu Ai cung cấp dịch vụ (*Provider*) và Ai đăng ký dùng (*Consumer*), chỉ gửi khi có sự kiện hoặc khi có bên đăng ký.
+
+**Câu 3 (Senior hỏi):** *"Trên Linux em hay viết service bằng `systemd` với file `.service` để chỉnh thứ tự chạy và giới hạn tài nguyên. Sang Adaptive thì cái gì thay thế `systemd`?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Tương ứng với `systemd` là **Execution Management (`ara::exec`)** kết hợp với các file **Execution Manifest** (thường chuyển từ ARXML sang JSON lúc đóng gói).
+  * Execution Management đọc Manifest để biết tiến trình nào thuộc trạng thái máy nào (*Function Group State* — ví dụ trạng thái đỗ xe hay chạy cao tốc), chạy trên nhân CPU nào (*core affinity*), quyền hạn ra sao và app nào phải khởi động xong trước app nào.
+
+---
+
+### Vòng 2: Giao Tiếp SOA (`ara::com`), SOME/IP & Vòng Đời Tiến Trình
+
+**Câu 4 (Senior hỏi):** *"Làm mạng Linux hay dùng HTTP/REST hoặc gRPC + JSON. Tại sao lên xe ô tô giao tiếp qua Ethernet lại ưu tiên dùng giao thức **SOME/IP** hơn?"*
+* **Gợi ý trả lời ghi điểm:**
+  * HTTP/JSON tốn nhiều băng thông cho chữ text, phân tích cú pháp chậm và nặng CPU nhúng.
+  * SOME/IP được thiết kế gọn nhẹ cho ô tô: đóng gói nhị phân (*binary serialization*) trực tiếp sát chuẩn, header rất nhỏ, hỗ trợ sẵn Multicast (*Publish/Subscribe* một nguồn phát nhiều ECU nhận) và tích hợp cơ chế tự tìm nhau (*SOME/IP-SD*) mà không cần server trung tâm nặng nề như mô hình cloud.
+
+**Câu 5 (Senior hỏi):** *"Khi app Camera khởi động chậm hơn app Xử lý ảnh 2 giây, làm sao app Xử lý ảnh biết được Camera nằm ở địa chỉ IP/Port nào để kết nối mà không cần fix cứng IP trong code?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Nhờ cơ chế **Service Discovery (SOME/IP-SD)**: khi app Camera sẵn sàng, nó phát bản tin Multicast `OfferService` thông báo Service ID, Instance ID và địa chỉ IP/Port. Phía app Xử lý ảnh lắng nghe hoặc chủ động phát `FindService` rồi gửi gói đăng ký `SubscribeEventgroup` để bắt đầu nhận dữ liệu.
+  * Điểm hay của `ara::com` là sinh ra cặp **Skeleton** (phía cung cấp) và **Proxy** (phía gọi): dev C++ chỉ làm việc với object Proxy như gọi hàm cục bộ, còn chuyện tìm dịch vụ hay đóng gói mạng nằm hết bên dưới.
+
+**Câu 6 (Senior hỏi):** *"Trong `ara::com`, nếu hai app nằm trên cùng một con chip Linux/QNX, rồi sau này tách sang hai con chip khác nhau qua dây Ethernet, em có phải viết lại code C++ ứng dụng không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không cần sửa code logic C++ dùng Proxy/Skeleton, vì `ara::com` tách biệt giao diện lập trình khỏi **Binding** (lớp truyền tải bên dưới).
+  * Khi nằm cùng một chip, cấu hình binding chọn IPC/Shared Memory để copy bộ nhớ cực nhanh; khi tách ra hai chip khác nhau, chỉ cần đổi cấu hình binding sang SOME/IP qua Socket mạng và sinh lại mã cấu hình.
+
+---
+
+### Vòng 3: C++ Thực Chiến, An Toàn Bộ Nhớ & Bảo Mật Trên Adaptive
+
+**Câu 7 (Senior hỏi):** *"Dân C++ hiện đại hay dùng `try / catch` để bắt lỗi và cấp phát `new` / `std::vector` liên tục lúc runtime. Sao sang AUTOSAR Adaptive lại hạn chế `try / catch` và khuyên không cấp phát động giữa chừng?"*
+* **Gợi ý trả lời ghi điểm:**
+  * `try / catch` trong C++ làm phình kích thước code và khó tính toán trước thời gian thực thi xấu nhất (*WCET*). Thay vào đó Adaptive dùng kiểu trả về **`ara::core::Result`** (mang giá trị thành công hoặc mã lỗi tường minh) để ép dev phải xử lý lỗi ngay tại chỗ gọi.
+  * Về bộ nhớ, dù chạy trên POSIX có heap, nhưng nếu cấp phát/giải phóng liên tục trong vòng lặp chạy xe sẽ gây *phân mảnh bộ nhớ* (memory fragmentation) hoặc giật khựng lúc hệ thống cần phản hồi nhanh. Vì vậy chuẩn mực là cấp phát xong hết ở giai đoạn khởi tạo (*Initializing*), lúc xe chạy (*Running*) chỉ tái sử dụng vùng nhớ sẵn có.
+
+**Câu 8 (Senior hỏi):** *"Linux có thể cài thêm app hoặc chạy nhiều tiến trình phức tạp, vậy làm sao đảm bảo một app giải trí bị hack không thể gọi chui dịch vụ phanh hoặc làm sập cả cụm SoC?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Adaptive bảo vệ theo 3 lớp:
+    1. **IAM (Identity and Access Management):** Kiểm soát quyền gọi dịch vụ — app nào không được cấp quyền trong Manifest thì không thể kết nối vào Proxy dịch vụ quan trọng.
+    2. **PHM (Platform Health Management):** Giám sát nhịp sống (*Alive*), hạn xử lý (*Deadline*) và thứ tự logic của từng tiến trình tương tự như Watchdog ở Classic.
+    3. **Giới hạn thực tế với ASIL D:** Vì nhân Linux/POSIX rất lớn và khó chứng minh đạt ASIL D, các hệ thống an toàn sinh tử thường chạy phần tính toán nặng trên SoC Adaptive (như nhận diện vật cản), rồi gửi lệnh qua một vi điều khiển an toàn (*Safety MCU* chạy AUTOSAR Classic) kiểm tra lại lần cuối trước khi điều khiển phanh/lái thật.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Mô Hình Dữ Liệu SOA, Lưu Trữ, OTA & Debug
+
+**Câu 9 (Senior hỏi):** *"Trong `ara::com` có 3 khái niệm là **Method**, **Event** và **Field**. Nếu so với MQTT/gRPC hay lập trình hướng đối tượng bình thường, em phân biệt **Event** và **Field** sao cho đúng?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Method** giống RPC (gọi hàm từ xa, có thể trả về kết quả *Request/Response* hoặc bắn đi không chờ *Fire & Forget*).
+  * **Event** chỉ là sự kiện phát đi tại thời điểm xảy ra (ví dụ vừa phát hiện vật cản) — app nào lúc đó chưa đăng ký thì không thấy lại dữ liệu cũ.
+  * Còn **Field** là một trạng thái lưu giữ lâu dài (stateful — ví dụ chế độ lái `Eco/Sport` hay độ sáng màn hình): ngoài việc thông báo khi thay đổi (Notifier), Consumer mới khởi động lên có thể chủ động gọi **Getter** để hỏi giá trị hiện tại hoặc **Setter** để yêu cầu đổi trạng thái.
+
+**Câu 10 (Senior hỏi):** *"Khi Consumer gọi một Method bất đồng bộ trên `ara::com` trả về `ara::core::Future`, nếu em cứ gọi `.get` đứng chờ ngay tại chỗ thì có nguy cơ gì cho ứng dụng?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Gọi `.get` làm luồng hiện tại bị chặn (*blocking*) cho tới khi mạng trả lời hoặc hết timeout; nếu Service Provider ở bên ECU khác bị treo hoặc rớt mạng, luồng giao diện/xử lý chính trên Consumer sẽ đứng khựng theo và có thể bị `PHM` đánh lỗi trễ hạn (*Deadline Violation*).
+  * Cách viết chuẩn là gắn callback xử lý kết quả bất đồng bộ (như `.then`) hoặc kiểm tra trạng thái sẵn sàng của `Future` trước khi lấy dữ liệu, giữ cho vòng lặp chính luôn phản hồi mượt.
+
+**Câu 11 (Senior hỏi):** *"Trên Linux dùng `fopen`/`fwrite` ghi file cấu hình xuống ổ eMMC/UFS, nếu xe đang ghi dở mà mất điện thì file rất dễ bị hỏng (corrupted). Tầng lưu trữ **Persistency (`ara::per`)** của Adaptive xử lý chuyện này thế nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * `ara::per` cung cấp cơ chế cập nhật nguyên tử (*Atomic Update* — kiểu *Key-Value Storage* hoặc *File Proxy*): dữ liệu mới không bao giờ ghi đè trực tiếp lên file đang sống, mà được ghi vào một bản nháp tạm kèm kiểm tra toàn vẹn rồi mới đổi trỏ sang bản mới ở bước cuối cùng. Nhờ vậy nếu cúp điện giữa chừng, hệ thống khởi động lại vẫn đọc được dữ liệu cũ nguyên vẹn.
+
+**Câu 12 (Senior hỏi):** *"Trên Linux nhúng hay dùng `RAUC` hoặc `Mender` để cập nhật OTA. Sang AUTOSAR Adaptive, module **`ara::ucm`** đóng vai trò gì trong chuỗi cập nhật phần mềm trên xe?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **`ara::ucm` (Update and Configuration Management)** là trình quản lý cập nhật chuẩn hóa cho toàn cụm SoC Adaptive: tiếp nhận gói phần mềm (Software Package), kiểm tra chữ ký số xác thực, kiểm tra sự tương thích giữa các phiên bản app phụ thuộc lẫn nhau trong Manifest, cài đặt chuyển vùng A/B an toàn và hỗ trợ **Rollback** quay về bản cũ nếu bản mới khởi động thất bại.
+
+**Câu 13 (Senior hỏi):** *"Làm C++ trên Linux em hay dùng `printf` hoặc `syslog` in chuỗi log ra terminal để debug. Vì sao trên AUTOSAR Adaptive lại dùng chuẩn **DLT (Diagnostic Log and Trace)** thay cho in chuỗi text thuần?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Trên xe có hàng chục tiến trình chạy song song phát sinh rất nhiều log, nếu tiến trình nào cũng format chuỗi text dài qua `printf` rồi đẩy qua mạng Ethernet/UART sẽ tốn CPU và nghẽn băng thông.
+  * **DLT** hỗ trợ chế độ truyền nhị phân gọn nhẹ (Non-Verbose Mode): ECU chỉ gửi ID thông điệp + tham số thô (vài byte), còn công cụ DLT Viewer trên máy tính sẽ tự ghép ID với file mô tả (ARXML/FIBEX) để hiển thị thành câu tiếng Anh hoàn chỉnh cho kỹ sư đọc.
+
+**Câu 14 (Senior hỏi):** *"Nếu máy chẩn đoán bên ngoài muốn kích hoạt một bài kiểm tra tự động (UDS `RoutineControl 0x31`) trên một app chạy AUTOSAR Adaptive, luồng đi từ cổng Ethernet vào app như thế nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Gói UDS đi qua Ethernet dưới dạng **DoIP** vào tiến trình **Diagnostic Manager (`ara::diag`)**. `ara::diag` giải mã dịch vụ `0x31` cùng Routine ID tương ứng, rồi gọi tới đúng hàm **Method** mà ứng dụng Adaptive đã đăng ký cung cấp cho Diagnostic Service Interface đó để thực thi và trả kết quả phản hồi ngược lại cho máy chẩn đoán.
 
 ## 13. Hands-on Exercise: Mô phỏng SOA với iceoryx
 

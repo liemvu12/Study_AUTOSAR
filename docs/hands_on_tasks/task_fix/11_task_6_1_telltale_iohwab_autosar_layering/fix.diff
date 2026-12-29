@@ -1,0 +1,197 @@
+--- a/as/com/as.application/swc/telltale/Rte_SwcTelltale.c
++++ b/as/com/as.application/swc/telltale/Rte_SwcTelltale.c
+@@ -20,7 +20,7 @@
+ /* ============================ [ INCLUDES  ] ====================================================== */
+ #include "Os.h"
+ #include "Rte_Telltale.h"
+-#include "Dio.h"
++#include "IoHwAb_Telltale.h"
+ /* ============================ [ MACROS    ] ====================================================== */
+ #define RTE_WRITE_PORT_FOR_TELLTALE(name)					\
+ 		Std_ReturnType Rte_Write_Telltale_Telltale_##name##State(OnOff_T data)				\
+@@ -37,20 +37,6 @@
+ #define TELLTALE_MGR_PERIOD 5
+ #define mMS2Ticks(t) (((t)+TELLTALE_MGR_PERIOD-1)/TELLTALE_MGR_PERIOD)
+ /* ============================ [ TYPES     ] ====================================================== */
+-enum {
+-	eTelltaleTPMS = 0,
+-	eTelltaleLowOil,
+-	eTelltalePosLamp,
+-	eTelltaleTurnLeft,
+-	eTelltaleTurnRight,
+-	eTelltaleAutoCruise,
+-	eTelltaleHighBeam,
+-	eTelltaleSeatbeltDriver,
+-	eTelltaleSeatbeltPassenger,
+-	eTelltaleAirbag,
+-	eTelltaleMax
+-};
+-
+ enum
+ {
+ 	eTelltaleStatusOff = 0,
+@@ -62,21 +48,8 @@
+ };
+ /* ============================ [ DECLARES  ] ====================================================== */
+ /* ============================ [ DATAS     ] ====================================================== */
+-static TimerType     TellatleTimer[eTelltaleStatusMax];
+-static Dio_LevelType TellatleLevel[eTelltaleStatusMax];
+-static const Dio_ChannelType TellatleChannel[eTelltaleMax] =
+-{
+-	DIO_CHL_TelltaleTPMS,
+-	DIO_CHL_TelltaleLowOil,
+-	DIO_CHL_TelltalePosLamp,
+-	DIO_CHL_TelltaleTurnLeft,
+-	DIO_CHL_TelltaleTurnRight,
+-	DIO_CHL_TelltaleAutoCruise,
+-	DIO_CHL_TelltaleHighBeam,
+-	DIO_CHL_TelltaleSeatbeltDriver,
+-	DIO_CHL_TelltaleSeatbeltPassenger,
+-	DIO_CHL_TelltaleAirbag
+-};
++static TimerType        TellatleTimer[eTelltaleStatusMax];
++static IoHwAb_LevelType TellatleLevel[eTelltaleStatusMax];
+ 
+ static const TimerType    TellatleHzCfg[eTelltaleStatusMax][2] =
+ { /* { duty, period } */
+@@ -109,22 +82,22 @@
+ 		TellatleTimer[i]++;
+ 		if(TellatleTimer[i] < TellatleHzCfg[i][0])
+ 		{ /* in the low duty */
+-			TellatleLevel[i] = STD_LOW; /* off the Telltale */
++			TellatleLevel[i] = IOHWAB_LOW; /* off the Telltale */
+ 		}
+ 		else
+ 		{
+-			TellatleLevel[i] = STD_HIGH; /* on the Telltale */
++			TellatleLevel[i] = IOHWAB_HIGH; /* on the Telltale */
+ 			if(TellatleTimer[i] > TellatleHzCfg[i][1])
+ 			{ /* reach the period */
+ 				TellatleTimer[i] = 0;
+-				TellatleLevel[i] = STD_LOW; /* off the Telltale */
++				TellatleLevel[i] = IOHWAB_LOW; /* off the Telltale */
+ 			}
+ 		}
+ 	}
+-	/* refresh Telltale */
++	/* refresh Telltale via AUTOSAR IoHwAb ECU Abstraction layer */
+ 	for(i=0; i<eTelltaleMax; i++)
+ 	{
+-		Dio_WriteChannel(TellatleChannel[i],TellatleLevel[TelltaleStatus[i]]);
++		(void)IoHwAb_SetTelltale((IoHwAb_TelltaleIdType)i, TellatleLevel[TelltaleStatus[i]]);
+ 	}
+ }
+ 
+--- a/as/com/as.application/common/SConscript
++++ b/as/com/as.application/common/SConscript
+@@ -74,6 +74,9 @@
+     objs += Glob('rte/*.c')
+     objs += Glob('rte/*.xml')
+ 
++if('RTE_SWC_TELLTALE' in MODULES):
++    objs += Glob('iohwab/*.c')
++
+ if('TEST' in MODULES):
+     objs += Glob('test/*.c')
+     objs += Glob('test/*.xml')
+--- /dev/null
++++ b/as/com/as.infrastructure/include/IoHwAb_Telltale.h
+@@ -0,0 +1,44 @@
++/**
++ * AS - the open source Automotive Software on https://github.com/parai
++ *
++ * Copyright (C) 2017 AS <parai@foxmail.com>
++ *
++ * This source code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 as published by the
++ * Free Software Foundation; See <http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt>.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
++ * or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * for more details.
++ *
++ * AUTOSAR Classic ECU Abstraction Layer (IoHwAb) interface for Telltale indicators.
++ * Decouples Application SWC / RTE from MCAL Dio headers and DIO_CHL_* symbolic IDs.
++ */
++#ifndef IOHWAB_TELLTALE_H_
++#define IOHWAB_TELLTALE_H_
++/* ============================ [ INCLUDES  ] ====================================================== */
++#include "IoHwAb_Types.h"
++/* ============================ [ MACROS    ] ====================================================== */
++/* ============================ [ TYPES     ] ====================================================== */
++typedef enum
++{
++	eTelltaleTPMS = 0,
++	eTelltaleLowOil,
++	eTelltalePosLamp,
++	eTelltaleTurnLeft,
++	eTelltaleTurnRight,
++	eTelltaleAutoCruise,
++	eTelltaleHighBeam,
++	eTelltaleSeatbeltDriver,
++	eTelltaleSeatbeltPassenger,
++	eTelltaleAirbag,
++	eTelltaleMax
++} IoHwAb_TelltaleIdType;
++/* ============================ [ DECLARES  ] ====================================================== */
++/* ============================ [ DATAS     ] ====================================================== */
++/* ============================ [ LOCALS    ] ====================================================== */
++/* ============================ [ FUNCTIONS ] ====================================================== */
++Std_ReturnType IoHwAb_SetTelltale(IoHwAb_TelltaleIdType telltaleId, IoHwAb_LevelType level);
++
++#endif /* IOHWAB_TELLTALE_H_ */
+--- /dev/null
++++ b/as/com/as.application/common/iohwab/IoHwAb_Telltale.c
+@@ -0,0 +1,51 @@
++/**
++ * AS - the open source Automotive Software on https://github.com/parai
++ *
++ * Copyright (C) 2017 AS <parai@foxmail.com>
++ *
++ * This source code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 as published by the
++ * Free Software Foundation; See <http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt>.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
++ * or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * for more details.
++ *
++ * AUTOSAR Classic ECU Abstraction Layer (IoHwAb) implementation for Telltale indicators.
++ * Owns the hardware channel mapping (DIO_CHL_Telltale*) and is the sole caller of MCAL Dio.
++ */
++/* ============================ [ INCLUDES  ] ====================================================== */
++#include "IoHwAb_Telltale.h"
++#include "Dio.h"
++/* ============================ [ MACROS    ] ====================================================== */
++/* ============================ [ TYPES     ] ====================================================== */
++/* ============================ [ DECLARES  ] ====================================================== */
++/* ============================ [ DATAS     ] ====================================================== */
++static const Dio_ChannelType TelltaleChannel[eTelltaleMax] =
++{
++	DIO_CHL_TelltaleTPMS,
++	DIO_CHL_TelltaleLowOil,
++	DIO_CHL_TelltalePosLamp,
++	DIO_CHL_TelltaleTurnLeft,
++	DIO_CHL_TelltaleTurnRight,
++	DIO_CHL_TelltaleAutoCruise,
++	DIO_CHL_TelltaleHighBeam,
++	DIO_CHL_TelltaleSeatbeltDriver,
++	DIO_CHL_TelltaleSeatbeltPassenger,
++	DIO_CHL_TelltaleAirbag
++};
++/* ============================ [ LOCALS    ] ====================================================== */
++/* ============================ [ FUNCTIONS ] ====================================================== */
++Std_ReturnType IoHwAb_SetTelltale(IoHwAb_TelltaleIdType telltaleId, IoHwAb_LevelType level)
++{
++	Std_ReturnType ercd = E_NOT_OK;
++
++	if((telltaleId < eTelltaleMax) && ((IOHWAB_LOW == level) || (IOHWAB_HIGH == level)))
++	{
++		Dio_WriteChannel(TelltaleChannel[telltaleId], (Dio_LevelType)level);
++		ercd = E_OK;
++	}
++
++	return ercd;
++}

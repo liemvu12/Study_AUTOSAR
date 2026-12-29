@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Newbie to Expert)  
 > **Tiêu chuẩn tham chiếu:** AUTOSAR OS SWS (Specification of Operating System Release 4.x), OSEK/VDX OS 2.2.3, AUTOSAR MCAL Drivers Specification  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/system/kernel/trampoline/`, `com/as.infrastructure/include/`)  
-> **Vị trí tài liệu:** [Study_AUTOSAR-main/docs/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md)
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](../../as) (`com/as.infrastructure/system/kernel/trampoline/`, `com/as.infrastructure/include/`)  
+> **Vị trí tài liệu:** [Study_AUTOSAR-main/docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md](../../docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md)
 
 ---
 
@@ -174,7 +174,7 @@ stateDiagram-v2
 | **Số lượng trạng thái** | **3 trạng thái:** `SUSPENDED`, `READY`, `RUNNING`. | **4 trạng thái:** `SUSPENDED`, `READY`, `RUNNING`, `WAITING`. |
 | **Cơ chế chờ đợi (Blocking)**| ❌ **Không thể ngủ chờ (Non-blocking)**. Chạy 1 mạch từ đầu hàm đến lệnh `TerminateTask()`. | ✅ **Có thể chủ động dừng ngủ chờ sự kiện** bằng lệnh `WaitEvent(EventMask)`. |
 | **Quản trị Stack (RAM)** | **Dùng chung 1 Stack (Single Shared Stack):** Nhiều Basic Task có thể dùng chung 1 vùng RAM Stack $= \max(	ext{Stack}_{T1..Tn})$. $\rightarrow$ **Cực kỳ tiết kiệm RAM**. | **Bắt buộc có Stack riêng (Dedicated Stack):** Khi bị block ở `WaitEvent()`, Context phải lưu trên Stack riêng của Task đó. 10 Tasks $= \sum 	ext{Stack}$ $\rightarrow$ **Tốn RAM**. |
-| **Mã nguồn Kernel (`kernel_internal.h`)** | `pEventVar = NULL` trong `TaskConstType`. Không tốn bộ nhớ lưu Event. | `pEventVar = &Task_EventVar` chứa 2 trường `set` và `wait`. |
+| **Mã nguồn Kernel (`kernel_internal.h`)** | `pEventVar` bằng `NULL` trong `TaskConstType`. Không tốn bộ nhớ lưu Event. | `pEventVar` trỏ tới `&Task_EventVar` chứa 2 trường `set` và `wait`. |
 | **Ứng dụng thực tế trên xe** | Xử lý chu kỳ định kỳ: `Com_MainFunctionTx`, `Can_Write`, `Adc_Read`, `WdgM_MainFunction`. | Xử lý sự kiện ngắt bất đồng bộ: `TaskNmInd` (chờ gói tin NM), `TaskDiag` (chờ gói tin UDS). |
 
 ---
@@ -337,7 +337,7 @@ Kỹ sư thường thắc mắc: *"Tại sao ngắt SysTick lại không đi qua
 | **Vị Trí Vector Table** | Nằm cố định tại **Entry [15]** (`startup.S: L64`). | Nằm từ **Entry [16] trở đi** (`startup.S: L67-L110`). |
 | **Hàm Đăng Ký Assembly** | Gắn thẳng con trỏ `.word knl_system_tick`. | Toàn bộ các vector 16+ đều trỏ chung vào `.word knl_isr_process`. |
 | **Đường Đi Xử Lý** | `knl_system_tick` ──► Gọi trực tiếp `knl_system_tick_handler()` ──► `SignalCounter(0)`. **Cực nhanh, tối ưu chu kỳ CPU!** | `knl_isr_process` ──► Đọc thanh ghi `IPSR` lấy `intno` ──► Gọi `knl_isr_handler(intno)`. |
-| **Cơ Chế Tra Bảng `tisr_pc`** | **KHÔNG DÙNG** (Vì `intno = 15 <= 15`). | **CÓ DÙNG**: Hàm `knl_isr_handler` kiểm tra `if (intno > 15)` rồi gọi hàm đăng ký `tisr_pc[intno - 16]()`. |
+| **Cơ Chế Tra Bảng `tisr_pc`** | **KHÔNG DÙNG** (Vì `intno` bằng `15` $\le 15$). | **CÓ DÙNG**: Hàm `knl_isr_handler` kiểm tra `if (intno > 15)` rồi gọi hàm đăng ký `tisr_pc[intno - 16]()`. |
 | **Khi Nào Timer Dùng `tisr_pc`?** | Không bao giờ. | **Khi ECU không dùng SysTick mà dùng Hardware General Purpose Timer (GPT)** như Timer0 hoặc PIT trên chip MPC56xx! Lúc này GPT Timer được cấu hình là ISR Category 2 trong ARXML, hàm ISR của nó nằm trong `tisr_pc` và chính hàm đó sẽ gọi `SignalCounter(0)`. |
 
 ###### 📁 3. Bằng Chứng Thực Tế 100% Trong File Map (`lm3s6965evb.map`):
@@ -450,9 +450,9 @@ TASK(Task_Extended)
 #### 2. Minh Chứng Thực Tế 100% Từ Mã Nguồn Dự Án `as`: Case Study `TaskShell` & `EventShellInput`:
 
 Để đối chiếu với mã nguồn chuẩn mực đang vận hành thực tế trong kho code `Study_AUTOSAR-main`, hãy khảo sát module Shell điều khiển dòng lệnh qua cổng nối tiếp UART:
-* **File cấu hình XML:** [`as/com/as.infrastructure/system/shell/shell.xml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/shell/shell.xml)
-* **File mã nguồn C:** [`as/com/as.infrastructure/system/shell/shell.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/shell/shell.c)
-* **File ánh xạ macro:** [`as/com/as.infrastructure/system/kernel/Os.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/Os.h)
+* **File cấu hình XML:** [`as/com/as.infrastructure/system/shell/shell.xml`](../../as/com/as.infrastructure/system/shell/shell.xml)
+* **File mã nguồn C:** [`as/com/as.infrastructure/system/shell/shell.c`](../../as/com/as.infrastructure/system/shell/shell.c)
+* **File ánh xạ macro:** [`as/com/as.infrastructure/system/kernel/Os.h`](../../as/com/as.infrastructure/system/kernel/Os.h)
 
 ##### 🅰️ Triển khai C Thực Tế Của `TaskShell` ([`shell.c: L543-L560`](../../as/com/as.infrastructure/system/shell/shell.c#L543-L560)):
 ```c
@@ -924,30 +924,27 @@ Trong file cấu hình sinh ra [`as/build/nt/lm3s6965evb/ascore/config/Os_Cfg.c`
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 6 BƯỚC KHỞI TẠO & CHẠY TASK ĐẦU TIÊN KHI BOOT ECU (StartOS -> SchM_Startup)     │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Bước 1-2: StartOS() -> Os_TaskInit(OSDEFAULTAPPMODE)]                                         │
-│    • Tắt ngắt, khởi tạo phần cứng OS; quét TaskConstArray[] lọc Task Autostart                   │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Bước 3: ActivateTask(TASK_ID_SchM_Startup)]                                                   │
-│    • InitContext() gán READY, Priority = 7, nạp TaskMainSchM_Startup vào Stack -> Sched_AddReady │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Bước 4-5: Sched_GetReady() -> Os_PortStartFirstDispatch()]                                    │
-│    • Chọn SchM_Startup (Priority cao nhất) làm RunningVar -> nạp thanh ghi CPU nhảy vào Task!    │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Bước 6: TASK(SchM_Startup)]                                                                   │
-│    • Gọi EcuM_StartupTwo() khởi tạo BSW Phase 2 & SetRelAlarm() bật chu kỳ Task 10ms             │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: KHỞI TẠO & CHẠY TASK ĐẦU TIÊN KHI BOOT ECU (StartOS -> SchM_Startup)       │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / CONTEXT               │ FLOW TỔNG QUAN & CHUYỂN ĐỔI NGỮ CẢNH CPU                          │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ Pre-OS (Boot / main Stack)   │ StartOS(OSDEFAULTAPPMODE) (kernel.c:L183)                         │
+│   [Bước 1-2 — Kernel Init]   │   ├─► Irq_Disable() -> Os_PortInit()                              │
+│                              │   └─► Os_TaskInit() quét TaskConstArray[] lọc Task Autostart      │
+│                              │                                                                   │
+│ Pre-OS (Dựng Stack & Queue)  │ ActivateTask(TASK_ID_SchM_Startup) -> InitContext()               │
+│   [Bước 3-5 — First Dispatch]│   ├─► Gán state = READY; priority = 7; nạp Stack + Sched_AddReady │
+│                              │   └─► Sched_GetReady() -> Os_PortStartFirstDispatch() chuyển SP   │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TASK(SchM_Startup) [Prio 7]  │ EcuM_StartupTwo() -> SetRelAlarm(Alarm_BswService, 10, 10)        │
+│   [Bước 6 — Post-OS Init]    │   └─► Com_IpduGroupStart() -> OsTerminateTask() (về SUSPENDED) ✔  │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
 
 Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C từ khi gọi `StartOS()` đến khi CPU nhảy vào thực thi `TASK(SchM_Startup)`:
 
 ```
+─── [CONTEXT: Pre-OS (main -> EcuM_Init -> StartOS) | Khóa ngắt & dựng ReadyQueue trên RAM] ────
 [Điểm Vào Bootloader / main.c]
    │
    ▼
@@ -957,37 +954,38 @@ Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C từ k
    │  │
    │  ▼
 2. Os_TaskInit(OSDEFAULTAPPMODE)  (as/com/as.infrastructure/system/kernel/askar/kernel/task.c: L606-L628)
-   │  │  [Vòng lặp quét mảng TaskConstArray từ id = 0 đến TASK_NUM - 1]
-   │  │  ├── id = 0 (TaskApp):          appModeMask = 0              ──► Bỏ qua (Trạng thái SUSPENDED)
-   │  │  ├── id = 1 (TaskCanIf):        appModeMask = 0              ──► Bỏ qua (Trạng thái SUSPENDED)
-   │  │  ├── id = 2 (TaskNmInd):        appModeMask = DEFAULTMODE    ──► Gọi ActivateTask(TaskNmInd)
-   │  │  ├── id = 3 (TaskIdle):         appModeMask = DEFAULTMODE    ──► Gọi ActivateTask(TaskIdle)
-   │  │  ├── id = 4 (SchM_Startup):     appModeMask = DEFAULTMODE    ──► Gọi ActivateTask(SchM_Startup)
-   │  │  └── id = 5 (SchM_BswService):  appModeMask = 0              ──► Bỏ qua (Trạng thái SUSPENDED)
+   │  │  [Vòng lặp quét mảng TaskConstArray từ id = 0 đến TASK_NUM - 1 (stm32f107vc/ascore: TASK_NUM = 18)]
+   │  │  ├── id = 0  (TaskApp):         appModeMask = 0                     ──► Bỏ qua (SUSPENDED)
+   │  │  ├── id = 12 (TaskCanIf):       appModeMask = 0                     ──► Bỏ qua (SUSPENDED)
+   │  │  ├── id = 13 (TaskNmInd):       appModeMask = (0 | (OSDEFAULTAPPMODE)) ──► ActivateTask(TASK_ID_TaskNmInd)
+   │  │  ├── id = 14 (TaskIdle):        appModeMask = (0 | (OSDEFAULTAPPMODE)) ──► ActivateTask(TASK_ID_TaskIdle)
+   │  │  ├── id = 16 (SchM_Startup):    appModeMask = (0 | (OSDEFAULTAPPMODE)) ──► ActivateTask(TASK_ID_SchM_Startup)
+   │  │  ├── id = 17 (SchM_BswService): appModeMask = 0                     ──► Bỏ qua (SUSPENDED)
+   │  │  └── (Ngoài ra còn các Task autostart khác trong Os_Cfg.c: Task_QueueTester id=2, Task_CanRxHandler id=3, Task_Low id=4, TaskShell id=15)
    │  │
    │  ▼
 3. ActivateTask(TASK_ID_SchM_Startup)  (task.c: L143-L167)
-   │  ├── InitContext(&TaskVarArray[SchM_Startup]) (task.c: L33)
+   │  ├── InitContext(&TaskVarArray[TASK_ID_SchM_Startup]) (task.c: L33)
    │  │     ├── pTaskVar->state = READY;
-   │  │     ├── pTaskVar->priority = 7;
+   │  │     ├── pTaskVar->priority = pTaskVar->pConst->initPriority; (= 7 cho SchM_Startup)
    │  │     └── Os_PortInitContext(pTaskVar)  (Nạp con trỏ hàm TaskMainSchM_Startup vào Stack)
-   │  └── Sched_AddReady(TASK_ID_SchM_Startup) (sched-bubble.c: L85) (Đưa vào hàng đợi Ready)
+   │  └── Sched_AddReady(TASK_ID_SchM_Startup) (sched-bubble.c: L138-L149) (Đưa vào hàng đợi Ready)
    │
    ▼
-4. Sched_GetReady()  (kernel.c: L206)
-   │  └── Quét hàng đợi Ready: Thấy SchM_Startup có Priority = 7 (Cao nhất trong số các Task Ready)
-   │      ──► Gán RunningVar = &TaskVarArray[SchM_Startup]
+4. Sched_GetReady()  (kernel.c: L206 -> sched-bubble.c: L176-L192)
+   │  └── Lấy phần tử đỉnh heap ReadyQueue.heap[0] gán cho ReadyVar (chưa gán RunningVar; trên stm32f107vc/ascore, Task_CanRxHandler prio=10 chạy trước khi nhường cho SchM_Startup prio=7)
    │
    ▼
-5. Os_PortStartFirstDispatch()  (kernel.c: L207 & portable/cortex-m/arch.c)
-   │  └── Nạp thanh ghi CPU từ Stack của SchM_Startup ──► CPU nhảy vào hàm thực thi!
+5. Os_PortStartFirstDispatch()  (kernel.c: L182, L207 -> portable/cortex-m/portable.c: L110-L116 & portableS.S: L73-L95)
+   │  └── Os_PortStartDispatch() đặt `RunningVar` bằng `NULL` -> kích PendSV (`SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;` tại L104) -> `knl_dispatch_entry` (`portableS.S: L99-L104`) thấy `RunningVar` bằng `0` -> nhảy `knl_start_dispatch` (`L80-L81` gán `RunningVar` bằng `ReadyVar`) -> `knl_activate` (`L56-L61`) nạp thanh ghi nhảy vào Task!
    │
    ▼
+─── [CONTEXT: TASK(SchM_Startup) (Priority 7 — Task đầu tiên) | Dựng BSW & bật Alarm 10ms] ───
 6. TASK(SchM_Startup)  (as/com/as.infrastructure/system/SchM/SchM.c: L410-L485)
    │  ├── EcuM_StartupTwo()  ──► Khởi tạo BSW Phase 2: PduR_Init(), Can_Init(), Com_Init(), Rte_Start()
-   │  ├── SetRelAlarm(ALARM_ID_Alarm_BswService, 10, 10)  ──► Kích hoạt Timer 10ms cho SchM_BswService
-   │  ├── Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP, TRUE) ──► Cho phép truyền phát CAN định kỳ
-   │  └── OsTerminateTask(SchM_Startup)  ──► Hoàn tất nhiệm vụ, chuyển về SUSPENDED nhường CPU cho Task khác!
+   │  ├── SetRelAlarm(ALARM_ID_Alarm_BswService, 10, SCHM_MAIN_ALARM_CYCLE);  (SchM.c: L433)
+   │  ├── Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP,True);  (SchM.c: L441)
+   │  └── OsTerminateTask(SchM_Startup);  (SchM.c: L485) ──► Hoàn tất nhiệm vụ, chuyển về SUSPENDED nhường CPU cho Task khác!
 ```
 
 #### 💡 Tổng Hợp Bản Chất Chu Trình Khởi Tạo & Chạy Task Đầu Tiên (`StartOS` $\rightarrow$ `SchM_Startup`)
@@ -996,7 +994,7 @@ Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C từ k
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Kiến trúc Static (chủ đạo):** Cấu hình Task nằm cố định trên Flash (`.rodata`), cấm cấp phát động khi chạy.<br>• **Phần cứng CPU:** Lúc mới reset, CPU dùng Boot Stack và chưa có khung thanh ghi của Task để nhảy vào. |
+| **1. Nguyên nhân chủ đạo** | • **Kiến trúc Static (chủ đạo):** Cấu hình Task nằm cố định trên Flash (`.rodata`), cấm cấp phát động khi chạy $\Rightarrow$ phải quét sẵn bảng tĩnh lúc `StartOS()` để kích hoạt các Task `Autostart`.<br>• **Phần cứng CPU:** Lúc mới reset, CPU dùng Boot Stack và chưa có khung thanh ghi của Task $\Rightarrow$ phải khóa ngắt, dựng sẵn khung thanh ghi giả + `ReadyQueue` trên RAM rồi mới chuyển `SP` chạy `SchM_Startup`. |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 (`StartOS` $\rightarrow$ `Os_TaskInit`):** Khóa ngắt (`Irq_Disable`), quét Flash lọc các Task `Autostart` (`TaskNmInd`, `TaskIdle`, `SchM_Startup`).<br>• **Chặng 2 (`ActivateTask` $\rightarrow$ `InitContext`):** Dựng khung thanh ghi giả trên Stack RAM của từng Task và xếp vào `ReadyQueue`.<br>• **Chặng 3 (`Sched_GetReady` $\rightarrow$ `SchM_Startup`):** Bẻ `SP` sang Task ưu tiên cao nhất (`Priority 7`) chạy một chiều để dựng BSW, bật Alarm 10ms rồi tự rút lui (`OsTerminateTask`). |
 | **3. Lợi ích đạt được** | • **Khởi động tiền định 100%:** Không bị ngắt ngoài hay Task ưu tiên thấp chen ngang khi `ReadyQueue` chưa xong.<br>• **Tách sạch Boot vs Runtime:** Chuyển sang Stack riêng từng Task ngay từ đầu để chạy đa nhiệm ổn định. |
 
@@ -1053,28 +1051,31 @@ Bộ sinh mã `GenOS.py` tự động xuất thông số cấu hình tĩnh của
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 2 GIAI ĐOẠN VÒNG ĐỜI TASKIDLE (TỪ BOOT ĐẾN KHI ĐƯỢC NHƯỜNG CPU)                 │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [GIAI ĐOẠN 1: KHỞI TẠO TẠI BOOT ECU]                                                           │
-│    • StartOS() -> Os_TaskInit() -> ActivateTask(TASK_ID_TaskIdle) (Priority = 0, trạng thái READY)│
-│    • Sched_AddReady() đẩy vào ReadyQueue nhưng tạm nằm chờ vì SchM_Startup/TaskNmInd ưu tiên hơn │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [GIAI ĐOẠN 2: CHUYỂN GIAO QUYỀN VÀ THỰC THI TASKIDLE]                                          │
-│    • TASK(SchM_Startup) gọi OsTerminateTask() (SUSPENDED); TaskNmInd gọi WaitEvent() (WAITING)   │
-│    • Sched_GetReady() -> Os_PortDispatch() nạp Stack của TaskIdle -> chạy TASK(TaskIdle) nền     │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: VÒNG ĐỜI TASKIDLE (KHỞI TẠO TẠI BOOT -> NHƯỜNG CPU -> VÒNG LẶP NỀN)        │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / CONTEXT               │ FLOW TỔNG QUAN & CHUYỂN ĐỔI TRẠNG THÁI                            │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ Pre-OS (StartOS -> TaskInit) │ StartOS(OSDEFAULTAPPMODE) -> Os_TaskInit() (id = 14: TaskIdle)    │
+│   [Giai đoạn 1 — Boot Init]  │   ├─► ActivateTask(TASK_ID_TaskIdle) -> InitContext() (Prio = 0)  │
+│                              │   └─► Sched_AddReady() xếp chờ (SchM_Startup/TaskNmInd cao hơn)   │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TASK(SchM_Startup) / App     │ TerminateTask() (task.c:L276 -> SUSPENDED) / WaitEvent() (WAITING)│
+│   [Giai đoạn 2a — Nhường CPU]│   └─► Sched_GetReady() lấy TaskIdle -> ReadyVar -> Os_PortStart   │
+│                              │       Dispatch() kích PendSV nạp Stack của TaskIdle               │
+│                              │                                                                   │
+│ TASK(TaskIdle) [Priority 0]  │ for(;;) chạy nền: Irq_Enable() -> KSM_EXECUTE() -> Schedule()     │
+│   [Giai đoạn 2b — Vòng nền]  │   └─► TaskIdleHook() (WFI / đá Watchdog), nhường CPU khi có Task ✔│
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
 
 ```
+─── [CONTEXT: Pre-OS (StartOS -> Os_TaskInit) | Nạp TaskIdle (Priority 0) vào ReadyQueue] ────────
 [GIAI ĐOẠN 1: KHỞI TẠO TẠI BOOT ECU]
 1. StartOS(OSDEFAULTAPPMODE)  (kernel.c: L183)
    │
    ▼
 2. Os_TaskInit(OSDEFAULTAPPMODE)  (task.c: L606-L628)
-   │  └── Quét tới id = 3 (TaskIdle): Có cờ appModeMask == OSDEFAULTAPPMODE
+   │  └── Quét tới id = 14 (TaskIdle trên stm32f107vc/ascore): Có cờ appModeMask = (0 | (OSDEFAULTAPPMODE))
    │      ──► Gọi ActivateTask(TASK_ID_TaskIdle) (task.c: L143)
    │
    ▼
@@ -1083,28 +1084,27 @@ Bộ sinh mã `GenOS.py` tự động xuất thông số cấu hình tĩnh của
    │     ├── pTaskVar->state = READY;
    │     ├── pTaskVar->priority = 0;
    │     └── Os_PortInitContext(pTaskVar)  (Nạp con trỏ hàm TaskMainTaskIdle vào Stack)
-   └── Sched_AddReady(TASK_ID_TaskIdle) (sched-bubble.c: L85)
+   └── Sched_AddReady(TASK_ID_TaskIdle) (sched-bubble.c: L138-L149)
          └── Đưa TaskIdle vào hàng đợi ReadyQueue.heap[] với Priority = 0.
-             (Lúc này SchM_Startup và TaskNmInd có Priority = 7 cao hơn nên chiếm CPU chạy trước,
+             (Lúc này các Task ưu tiên cao hơn như SchM_Startup và TaskNmInd có Priority = 7 nên chiếm CPU chạy trước,
               TaskIdle tạm thời nằm chờ ở trạng thái READY).
 
-─────────────────────────────────────────────────────────────────────────────────────────────────
-
+─── [CONTEXT: TASK(SchM_Startup) TerminateTask() -> Sched_GetReady() -> TASK(TaskIdle) Priority 0] ─
 [GIAI ĐOẠN 2: CHUYỂN GIAO QUYỀN VÀ THỰC THI TASKIDLE]
-4. TASK(SchM_Startup) hoàn thành Phase 2 -> Gọi OsTerminateTask(SchM_Startup) (task.c: L261)
-   │  ├── Chuyển SchM_Startup sang trạng thái SUSPENDED.
+4. TASK(SchM_Startup) hoàn thành Phase 2 -> Gọi OsTerminateTask(SchM_Startup) -> TerminateTask() (task.c: L246-L288)
+   │  ├── Chuyển SchM_Startup sang trạng thái SUSPENDED (task.c: L276).
    │  └── TaskNmInd (Priority 7) gọi WaitEvent() -> Chuyển sang trạng thái WAITING.
-   │  └── Gọi hàm lập lịch Sched_GetReady() (kernel.c: L206).
+   │  └── Gọi hàm lập lịch Sched_GetReady() (task.c: L279).
    │
    ▼
-5. Sched_GetReady()
-   │  └── Quét hàng đợi Ready: Hàng đợi không còn Task nào ưu tiên cao hơn
+5. Sched_GetReady()  (sched-bubble.c: L176-L192)
+   │  └── Đọc đỉnh heap ReadyQueue.heap[0]: Không còn Task nào ưu tiên cao hơn
    │      ──► Task duy nhất ở trạng thái READY là TaskIdle (Priority = 0)!
-   │      ──► Gán RunningVar = &TaskVarArray[TASK_ID_TaskIdle]
+   │      ──► Gán ReadyVar = &TaskVarArray[TASK_ID_TaskIdle]
    │
    ▼
-6. Os_PortDispatch()  (portable/cortex-m/arch.c)
-   │  └── Nạp thanh ghi CPU từ TaskIdle_Stack ──► CPU nhảy vào hàm thực thi TASK(TaskIdle)!
+6. Os_PortStartDispatch()  (task.c: L281 -> portable/cortex-m/portable.c: L110-L116 & portableS.S: L73-L104)
+   │  └── Đặt RunningVar = NULL -> kích PendSV (`SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;` tại L104) -> `knl_dispatch_entry` -> `knl_start_dispatch` gán `RunningVar = ReadyVar` và nhảy vào TASK(TaskIdle)!
    │
    ▼
 7. TASK(TaskIdle)  (as/com/as.infrastructure/system/kernel/Os.c: L100-L124)
@@ -1122,7 +1122,7 @@ Bộ sinh mã `GenOS.py` tự động xuất thông số cấu hình tĩnh của
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Phần cứng CPU (chủ đạo):** Thanh ghi `PC` luôn phải trỏ vào lệnh hợp lệ kể cả khi mọi Task khác đã `SUSPENDED` hoặc `WAITING`.<br>• **Phong cách thiết kế:** Tách trạng thái rỗi thành một Basic Task chuẩn (`TaskIdle_Stack[512]` trên RAM) thay vì giấu `while(1)` trong kernel. |
+| **1. Nguyên nhân chủ đạo** | • **Phần cứng CPU (chủ đạo):** Thanh ghi `PC` luôn phải trỏ vào lệnh hợp lệ kể cả khi mọi Task khác đã `SUSPENDED` hoặc `WAITING` $\Rightarrow$ buộc phải có một Task đáy (`Priority = 0`) chạy vòng `for(;;)` để CPU không bao giờ rơi vào khoảng trống.<br>• **Tách tầng lập lịch:** Tách trạng thái rỗi thành một Basic Task chuẩn (`TaskIdle_Stack[512]`) thay vì giấu `while(1)` trong kernel $\Rightarrow$ luôn mở ngắt, gọi `Schedule()` nhường CPU tức thì và chừa chỗ cho `TaskIdleHook()`. |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 (Boot `Os_TaskInit` $\rightarrow$ `ActivateTask`):** Kích hoạt `TaskIdle` ngay từ đầu nhưng xếp ở `Priority = 0` thấp nhất để nhường mọi Task khác.<br>• **Chặng 2 (Runtime `Sched_GetReady` $\rightarrow$ `TASK(TaskIdle)`):** Khi không còn Task nào cao hơn, `TaskIdle` chạy vòng `for(;;)` luôn mở ngắt (`Irq_Enable()`), gọi `Schedule()` để nhường CPU và gọi `TaskIdleHook()` (ngủ `WFI` / đá Watchdog). |
 | **3. Lợi ích đạt được** | • **Scheduler không bao giờ rỗng hàng đợi:** Tránh treo CPU hoặc khóa nhầm ngắt CAN/SysTick.<br>• **Tiết kiệm điện & Phản hồi tức thì:** Đưa MCU vào chế độ ngủ nhẹ lúc rỗi nhưng vẫn bị preempt ngay khi có ngắt/Alarm mới. |
 
@@ -1176,7 +1176,7 @@ TASK(TaskIdle)
 * **Khi có ngắt phần cứng (Ví dụ: SysTick Timer 1ms hết hạn):**
   1. Ngắt gọi chuỗi `knl_system_tick_handler()` $\rightarrow$ `SignalCounter(SysTimer)`.
   2. `Alarm_BswService` đạt chu kỳ 10ms $\rightarrow$ Kích hoạt `ActivateTask(SchM_BswService)` (**Priority = 8**).
-  3. Nhân OS phát hiện `Priority(SchM_BswService) = 8 > Priority(TaskIdle) = 0` $\rightarrow$ Thực hiện **Ngắt quyền (Preemption)**: Đẩy toàn bộ thanh ghi CPU của `TaskIdle` vào `TaskIdle_Stack`, chuyển CPU sang chạy `TASK(SchM_BswService)`.
+  3. Nhân OS phát hiện ưu tiên của `SchM_BswService` (bằng `8`) lớn hơn ưu tiên của `TaskIdle` (bằng `0`) $\rightarrow$ Thực hiện **Ngắt quyền (Preemption)**: Đẩy toàn bộ thanh ghi CPU của `TaskIdle` vào `TaskIdle_Stack`, chuyển CPU sang chạy `TASK(SchM_BswService)`.
 * **Khi `SchM_BswService` kết thúc (`TerminateTask`):**
   * Nhân OS gọi `Sched_GetReady()`, lấy lại `TaskIdle` từ hàng đợi Ready, khôi phục thanh ghi CPU từ `TaskIdle_Stack` và tiếp tục vòng lặp `for(;;)` của `TaskIdle` ngay tại vị trí bị ngắt trước đó!
 
@@ -1377,8 +1377,8 @@ Trong mã nguồn của nhân hệ điều hành `askar`, sự khác nhau giữa
   ```
 * **Cách thức vận hành Binary Heap (`Sched_BubbleUp` & `Sched_BubbleDown`):**  
   Khi `ActivateTask(TaskNmInd)` và `ActivateTask(SchM_Startup)` cùng có Priority 7 được kích hoạt:
-  * Task kích hoạt trước nhận giá trị `NEW_PRIORITY = (7 << 3) | 7 = 63`.
-  * Task kích hoạt sau nhận giá trị `NEW_PRIORITY = (7 << 3) | 6 = 62`.
+  * Task kích hoạt trước nhận giá trị `NEW_PRIORITY` tính theo `(7 << 3) | 7` (bằng `63`).
+  * Task kích hoạt sau nhận giá trị `NEW_PRIORITY` tính theo `(7 << 3) | 6` (bằng `62`).
   * Hàm `Sched_BubbleUp()` đẩy phần tử có giá trị 63 lên đỉnh mảng `ReadyQueue.heap[0]`. Khi Scheduler gọi `Sched_GetReady()`, Task kích hoạt trước được nhả ra chạy trước, đảm bảo **100% nguyên tắc hàng đợi FIFO** của chuẩn OSEK!
 
 ---
@@ -1435,7 +1435,7 @@ Trong mã nguồn của nhân hệ điều hành `askar`, sự khác nhau giữa
 Dữ liệu cần bảo vệ là **biến toàn cục, mảng RAM hoặc thanh ghi phần cứng ngoại vi do kỹ sư tự định nghĩa bên ngoài**. Cặp hàm `GetResource()` và `ReleaseResource()` đóng vai trò là chiếc cổng an toàn bảo vệ 4 nhóm đối tượng thực tế, có minh chứng trực tiếp từ mã nguồn BSW của dự án:
 
 1. **Bộ đệm dữ liệu chia sẻ giữa nhiều Task (Shared Memory Buffer — Ví dụ từ Task 2.5):**
-   - *Vị trí mã nguồn:* Được định cấu hình tại [`as/release/ascore/app/app.xml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.xml) và triển khai tại [`as/release/ascore/app/app.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c).
+   - *Vị trí mã nguồn:* Được định cấu hình tại [`as/release/ascore/app/app.xml`](../../as/release/ascore/app/app.xml) và triển khai tại [`as/release/ascore/app/app.c`](../../as/release/ascore/app/app.c).
    - *Thực thể được bảo vệ:* Mảng dữ liệu RAM `static uint8 Shared_CAN_TxBuffer[8]` và biến biến đếm `static uint32 Shared_Data_Counter`:
      - `Task_Low` (Priority 1): Đang từ từ ghi 8 bytes dữ liệu frame CAN vào bộ đệm.
      - `Task_High` (Priority 3): Được kích hoạt để đọc dữ liệu từ bộ đệm bắn ra bus CAN.
@@ -1463,8 +1463,8 @@ Dữ liệu cần bảo vệ là **biến toàn cục, mảng RAM hoặc thanh g
      ```
    - *Nguy cơ nếu không có Resource:* `Task_High` chen ngang lúc `Task_Low` mới ghi được 3 byte $\rightarrow$ `Task_High` đọc dữ liệu chắp vá (nửa cũ nửa mới), gửi thông điệp sai lệch lên mạng xe hơi!
 
-2. **Bộ điều phối lập lịch của Kernel (`RES_SCHEDULER`) — Minh chứng từ BSW Module EcuM ([`EcuM_Main.c: L315-L318`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Main.c#L315-L318)):**
-   - *Vị trí mã nguồn thực tế:* Trong module quản lý trạng thái xe hơi chuẩn AUTOSAR BSW **EcuM (ECU State Manager)** tại [`as/com/as.infrastructure/system/EcuM/EcuM_Main.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Main.c).
+2. **Bộ điều phối lập lịch của Kernel (`RES_SCHEDULER`) — Minh chứng từ BSW Module EcuM ([`EcuM_Main.c: L315-L318`](../../as/com/as.infrastructure/system/EcuM/EcuM_Main.c#L315-L318)):**
+   - *Vị trí mã nguồn thực tế:* Trong module quản lý trạng thái xe hơi chuẩn AUTOSAR BSW **EcuM (ECU State Manager)** tại [`as/com/as.infrastructure/system/EcuM/EcuM_Main.c`](../../as/com/as.infrastructure/system/EcuM/EcuM_Main.c).
    - *Thực thể được bảo vệ:* Chuỗi chuyển đổi trạng thái ngủ/thức (Sleep/Wakeup Sequence) của toàn bộ hộp ECU.
    - *Mã nguồn BSW gốc:*
      ```c
@@ -1483,8 +1483,8 @@ Dữ liệu cần bảo vệ là **biến toàn cục, mảng RAM hoặc thanh g
      ```
    - *Ý nghĩa kiến trúc:* `RES_SCHEDULER` có mức trần tĩnh bằng `PRIORITY_NUM`. Khi EcuM gọi `GetResource(RES_SCHEDULER)`, **toàn bộ mọi Task khác trong ECU đều bị chặn lập lịch** ("Let no one else run"), giúp quá trình tính toán kiểm tra RAM Hash và đưa vi điều khiển vào Low Power Sleep Mode diễn ra bất khả xâm phạm. Tuy nhiên, ngắt phần cứng ISR vẫn có thể chạy để phát hiện sự kiện Wakeup!
 
-3. **Vùng găng bộ đệm mạng truyền thông (Protocol Stack Buffer) — Minh chứng từ LwIP DoIP ([`sys_arch.c: L118-L132`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/common/lwip/sys_arch.c#L118-L132)):**
-   - *Vị trí mã nguồn thực tế:* Trong tầng kiến trúc cổng chuyển tiếp mạng Ethernet ô tô tại [`as/com/as.infrastructure/arch/common/lwip/sys_arch.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/common/lwip/sys_arch.c).
+3. **Vùng găng bộ đệm mạng truyền thông (Protocol Stack Buffer) — Minh chứng từ LwIP DoIP ([`sys_arch.c: L118-L132`](../../as/com/as.infrastructure/arch/common/lwip/sys_arch.c#L118-L132)):**
+   - *Vị trí mã nguồn thực tế:* Trong tầng kiến trúc cổng chuyển tiếp mạng Ethernet ô tô tại [`as/com/as.infrastructure/arch/common/lwip/sys_arch.c`](../../as/com/as.infrastructure/arch/common/lwip/sys_arch.c).
    - *Thực thể được bảo vệ:* Cấu trúc Mailbox và hàng đợi gói tin socket TCP/IP.
    - *Mã nguồn gốc:*
      ```c
@@ -1508,7 +1508,7 @@ Dữ liệu cần bảo vệ là **biến toàn cục, mảng RAM hoặc thanh g
 #### 3. Giải Phẫu Cấu Trúc Bộ Nhớ Của Resource: Vì Sao Resource Chỉ Tốn 2 Bytes RAM?
 Để thấy rõ sự tinh gọn đến kinh ngạc của hệ điều hành ô tô, hãy nhìn trực tiếp vào cấu trúc mã nguồn C của `askar` Kernel:
 
-##### Trong RAM ([`kernel_internal.h: L270-L274`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L270-L274)):
+##### Trong RAM ([`kernel_internal.h: L270-L274`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L270-L274)):
 ```c
 /* as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h */
 typedef struct
@@ -1520,7 +1520,7 @@ typedef struct
 static ResourceVarType ResourceVarArray[RESOURCE_NUM];
 ```
 
-##### Trong ROM / Flash ([`Os_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Os_Cfg.c)):
+##### Trong ROM / Flash ([`Os_Cfg.c`](../../as/build/nt/lm3s6965evb/ascore/config/Os_Cfg.c)):
 ```c
 /* as/build/nt/lm3s6965evb/ascore/config/Os_Cfg.c */
 const ResourceConstType ResourceConstArray[RESOURCE_NUM] =
@@ -1593,7 +1593,7 @@ AUTOSAR OS / OSEK OS giải quyết triệt để vấn đề này bằng giao t
 ### 4.3 Mổ Xẻ Mã Nguồn Kernel `resource.c` & Bộ Sinh Mã `GenOS.py`
 
 #### 🔬 1. Vì Sao `GetResource()` Là Lệnh Hằng Số $O(1)$ & Tuyệt Đối Không Gây Context Switch?
-Hãy nhìn vào mã nguồn gốc của nhân [`resource.c: L95-L103`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L95-L103):
+Hãy nhìn vào mã nguồn gốc của nhân [`resource.c: L95-L103`](../../as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L95-L103):
 
 ```c
 /* as/com/as.infrastructure/system/kernel/askar/kernel/resource.c */
@@ -1612,7 +1612,7 @@ UNLOCK_KERNEL(imask);
 - Vì tài nguyên luôn rảnh, Task không bao giờ bị đưa vào hàng đợi chờ, không bao giờ bị block $\rightarrow$ **Zero Context Switch, thời gian thực thi $O(1)$ tuyệt đối!**
 
 #### 🔬 2. Context Switch Thực Sự Xảy Ra Ở Đâu?
-Chính là tại [`resource.c: L180-L189`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L180-L189):
+Chính là tại [`resource.c: L180-L189`](../../as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L180-L189):
 
 ```c
 /* as/com/as.infrastructure/system/kernel/askar/kernel/resource.c */
@@ -1633,9 +1633,9 @@ Tại thời điểm `ReleaseResource()`, Kernel nhận thấy `Task_High` đang
 #### 🔬 3. Vì Sao File XML Bắt Buộc Phải Khai Báo `<ResourceList>` Trong Thẻ `<Task>`?
 Trong file cấu hình của bài 2.5:
 - Nếu chỉ khai báo `<Resource Name="Res_SharedBuffer" />` ở cấp OS mà quên khai báo `<ResourceList>` bên trong `Task_Low` và `Task_High`:
-  1. [`GenOS.py: L41-L51`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenOS.py#L41-L51) dùng hàm `fixupRes()` quét `ResourceList` của Task để tính toán trần ưu tiên. Nếu không có Task nào khai báo, trần ưu tiên của `Res_SharedBuffer` bị gán về `0`!
-  2. [`GenOS.py: L300-L314`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenOS.py#L300-L314) sinh ra hàm `Task_Low_CheckAccess(ResID)`. Vì thiếu cấu hình, hàm này trả về `FALSE`.
-  3. Khi chạy, [`resource.c: L85`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L85) kiểm tra `FALSE == RunningVar->pConst->CheckAccess(ResID)` và từ chối cấp tài nguyên với mã lỗi **`E_OS_ACCESS`**!
+  1. [`GenOS.py: L41-L51`](../../as/com/as.tool/config.infrastructure.system/argen/GenOS.py#L41-L51) dùng hàm `fixupRes()` quét `ResourceList` của Task để tính toán trần ưu tiên. Nếu không có Task nào khai báo, trần ưu tiên của `Res_SharedBuffer` bị gán về `0`!
+  2. [`GenOS.py: L300-L314`](../../as/com/as.tool/config.infrastructure.system/argen/GenOS.py#L300-L314) sinh ra hàm `Task_Low_CheckAccess(ResID)`. Vì thiếu cấu hình, hàm này trả về `FALSE`.
+  3. Khi chạy, [`resource.c: L85`](../../as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L85) kiểm tra `FALSE == RunningVar->pConst->CheckAccess(ResID)` và từ chối cấp tài nguyên với mã lỗi **`E_OS_ACCESS`**!
 
 ---
 
@@ -1664,7 +1664,7 @@ Chuẩn **ISO 17356-3** và tài liệu an toàn chức năng **ISO 26262 ASIL-D
 1. **Quy Tắc Ngăn Xếp LIFO Nghiêm Ngặt (Strict Stacking Rule):**
    - Khi một Task cần sử dụng nhiều Resource lồng nhau, thứ tự trả Resource bắt buộc phải là **thứ tự đảo ngược chính xác** lúc lấy:
      $$\text{Get}(R_1) \longrightarrow \text{Get}(R_2) \longrightarrow \text{Release}(R_2) \longrightarrow \text{Release}(R_1)$$
-   - *Lý do:* Trường `prevRes` trong `ResourceVarType` hoạt động như một ngăn xếp liên kết đơn. Nếu gọi `Release(R_1)` trước khi gọi `Release(R_2)`, Kernel [`resource.c: L168`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L168) sẽ phát hiện `RunningVar->currentResource != ResID` và trả về lỗi **`E_OS_NOFUNC`**!
+   - *Lý do:* Trường `prevRes` trong `ResourceVarType` hoạt động như một ngăn xếp liên kết đơn. Nếu gọi `Release(R_1)` trước khi gọi `Release(R_2)`, Kernel [`resource.c: L168`](../../as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L168) sẽ phát hiện `RunningVar->currentResource != ResID` và trả về lỗi **`E_OS_NOFUNC`**!
 
 2. **TUYỆT ĐỐI CẤM Gọi Các Hàm Đổi Ngữ Cảnh Bên Trong Resource Critical Section (`[SWS_Os_00093]`):**
    - Bên trong phạm vi giữa `GetResource()` và `ReleaseResource()`, **NGHIÊM CẤM** gọi:
@@ -1675,7 +1675,7 @@ Chuẩn **ISO 17356-3** và tài liệu an toàn chức năng **ISO 26262 ASIL-D
    - *Hậu quả nếu vi phạm:* Task bị đưa vào giấc ngủ hoặc kết thúc trong khi vẫn đang giữ mức trần ưu tiên Ceiling cao ngất ngưởng, khiến hệ điều hành bị "đóng băng" độ ưu tiên và toàn bộ các task khác bị bỏ đói (Starvation)!
 
 3. **CẤM Lồng Chính Mình (No Self-Nesting):**
-   - Một Task đang giữ `ResA` không được phép gọi lại `GetResource(ResA)`. Kernel sẽ phát hiện `ResourceVarArray[ResID].prevPrio != INVALID_PRIORITY` và trả về lỗi **`E_OS_ACCESS`** ([`resource.c: L80`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L80)).
+   - Một Task đang giữ `ResA` không được phép gọi lại `GetResource(ResA)`. Kernel sẽ phát hiện `ResourceVarArray[ResID].prevPrio != INVALID_PRIORITY` và trả về lỗi **`E_OS_ACCESS`** ([`resource.c: L80`](../../as/com/as.infrastructure/system/kernel/askar/kernel/resource.c#L80)).
 
 4. **CẤM Giữ Resource Vượt Quá Biên Giới Task hoặc ISR:**
    - Một Resource được lấy trong hàm Task nào thì bắt buộc phải được giải phóng trước khi Task đó kết thúc.
@@ -1723,12 +1723,12 @@ sequenceDiagram
 #### 💣 "Thảm Họa Cat 1" (The Cat 1 Catastrophe — Vì Sao Cấm Gọi OS API Trong Cat 1?):
 
 > ❓ **Câu hỏi phỏng vấn Senior BSW:**  
-> *"Điều gì thực sự xảy ra ở cấp độ phần cứng nếu lập trình viên cố tình gọi `SetEvent()` hoặc `ActivateTask()` bên trong một ngắt ISR Category 1?"*
+> *"Điều gì thực sự xảy ra ở cấp độ phần cứng nếu lập trình viên cố tình gọi `SetEvent` hoặc `ActivateTask` bên trong một ngắt ISR Category 1?"*
 
 1. **Sự nhầm lẫn ngữ cảnh của Kernel:**  
    Trong ISR Cat 1, CPU đang ở **Handler Mode** và con trỏ ngăn xếp đang trỏ vào **MSP** với khung ngắt phần cứng (Hardware Stack Frame: R0-R3, R12, LR, PC, xPSR). Tuy nhiên, vì ISR Cat 1 bypass qua OS, biến trạng thái ngắt của nhân OS (`nested_isr_count`) vẫn giữ giá trị `0`. Kernel ngộ nhận rằng CPU đang thực thi trong **Thread Mode** bình thường của một Task!
 2. **Xung đột chuyển dịch con trỏ ngăn xếp (Stack Pointer Corrupt):**  
-   Khi `SetEvent()` phát hiện một task có độ ưu tiên cao hơn đang sẵn sàng, OS cố gắng kích hoạt cơ chế đổi ngữ cảnh (Dispatching). OS sẽ tìm cách lưu trạng thái của "task hiện tại" bằng cách đọc hoặc điều chỉnh con trỏ ngăn xếp (PSP/MSP).
+   Khi `SetEvent` phát hiện một task có độ ưu tiên cao hơn đang sẵn sàng, OS cố gắng kích hoạt cơ chế đổi ngữ cảnh (Dispatching). OS sẽ tìm cách lưu trạng thái của "task hiện tại" bằng cách đọc hoặc điều chỉnh con trỏ ngăn xếp (PSP/MSP).
 3. **Phá hủy khung trả về (Stack Frame Corruption):**  
    Thao tác ghi đè hoặc tráo đổi con trỏ ngăn xếp của OS sẽ làm hỏng khung trả về mà phần cứng NVIC đã tự động tạo ra lúc nhận ngắt.
 4. **Hậu quả tức thì — HardFault / InvState Exception:**  
@@ -1752,7 +1752,7 @@ Thiết kế 100% Cat 1 là sai lầm vì **Cat 1 chỉ nhanh lúc vào ngắt, 
    - *Cat 2 giải quyết:* Hàm bọc `ExitISR` kiểm tra và **lập tức chuyển quyền sang Task ưu tiên cao hơn** (ví dụ: Task Phanh khẩn cấp vừa nhận tín hiệu) mà không cần đợi Task cũ chạy xong.
 3. **Lãng phí RAM Stack (Stack Bloat):**
    - Cat 1 chạy trực tiếp trên ngăn xếp của Task bị ngắt, khiến mọi Task đều phải phình to kích thước Stack để phòng ngắt lồng nhau (Nested IRQ).
-   - *Cat 2 giải quyết:* Tự động tráo sang **1 ngăn xếp ngắt dùng chung duy nhất (`knl_system_stack_top`)**, tiết kiệm 40–60% RAM tĩnh toàn vi điều khiển.
+   - *Cat 2 giải quyết:* Tự động tráo sang **1 ngăn xếp ngắt dùng chung duy nhất (System ISR Stack)**, tiết kiệm 40–60% RAM tĩnh toàn vi điều khiển.
 
 ---
 
@@ -1774,7 +1774,7 @@ Trong hệ thống điều khiển biến tần (Inverter) hoặc điều khiể
 
 Chuỗi mắt xích đăng ký ngắt Cat 1 trực tiếp vào Vector Table trong mã nguồn MCAL DriverLib:
 
-1. **API Đăng ký ngắt ngoại vi Cat 1** trong [`as/com/as.infrastructure/arch/lm3s/DriverLib/src/pwm.c: L879-L890`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/lm3s/DriverLib/src/pwm.c#L879-L890):
+1. **API Đăng ký ngắt ngoại vi Cat 1** trong [`as/com/as.infrastructure/arch/lm3s/DriverLib/src/pwm.c: L879-L890`](../../as/com/as.infrastructure/arch/lm3s/DriverLib/src/pwm.c#L879-L890):
    ```c
    /* as/com/as.infrastructure/arch/lm3s/DriverLib/src/pwm.c */
    void PWMFaultIntRegister(unsigned long ulBase, void (*pfnIntHandler)(void))
@@ -1787,7 +1787,7 @@ Chuỗi mắt xích đăng ký ngắt Cat 1 trực tiếp vào Vector Table tron
    }
    ```
 
-2. **Cơ chế nạp thẳng Vector Table NVIC** trong [`as/com/as.infrastructure/arch/lm3s/DriverLib/src/interrupt.c: L181-L220`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/lm3s/DriverLib/src/interrupt.c#L181-L220):
+2. **Cơ chế nạp thẳng Vector Table NVIC** trong [`as/com/as.infrastructure/arch/lm3s/DriverLib/src/interrupt.c: L181-L220`](../../as/com/as.infrastructure/arch/lm3s/DriverLib/src/interrupt.c#L181-L220):
    ```c
    /* as/com/as.infrastructure/arch/lm3s/DriverLib/src/interrupt.c */
    void IntRegister(unsigned long ulInterrupt, void (*pfnHandler)(void))
@@ -1826,7 +1826,7 @@ Chuỗi mắt xích đăng ký ngắt Cat 1 trực tiếp vào Vector Table tron
 
 ##### 🔹 Ví Dụ 2 (Mức Nhân Kernel): Core Exception Vector Bỏ Qua Hoàn Toàn OS Wrapper
 
-Trong nhân hệ điều hành `askar`, hãy đối chiếu giữa ngắt ngoại vi Cat 2 và ngắt ngoại lệ Cat 1 trong file khởi động [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S: L45-L68`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L45-L68):
+Trong nhân hệ điều hành `askar`, hãy đối chiếu giữa ngắt ngoại vi Cat 2 và ngắt ngoại lệ Cat 1 trong file khởi động [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S: L45-L68`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L45-L68):
 
 ```arm
 /* as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S */
@@ -1845,7 +1845,7 @@ __vector_table:
     .word     knl_isr_process        /* 18: External IRQ 2  (OS Managed) */
 ```
 
-* Hàm `hard_fault_handler` tại [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c: L177-L180`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c#L177-L180) là hàm C thuần túy:
+* Hàm `hard_fault_handler` tại [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c: L177-L180`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c#L177-L180) là hàm C thuần túy:
   ```c
   void hard_fault_handler(void)
   {
@@ -1894,18 +1894,38 @@ Vector Table NVIC ──► Nhảy vào knl_isr_process (Assembly OS Wrapper tro
 > ⚠️ **ĐẶC TẢ KIẾN TRÚC MỤC TIÊU (ARCHITECTURE NOTICE):**  
 > • **Bản chất luồng:** Đây là **Luồng USB-CAN Gateway (Giao tiếp giữa ECU với máy tính PC qua USB CDC)**, KHÔNG PHẢI là luồng AUTOSAR ComStack chuẩn truyền thống trên ECU độc lập.  
 > • **Mục đích:** Bản build này cấu hình vi điều khiển STM32F107VC đóng vai trò một thiết bị phần cứng **USB-CAN Dongle / Adapter** (tương tự như CANable hoặc PCAN-USB) nhằm thu thập các khung tin CAN từ mạng vật lý rồi chuyển tiếp lên phần mềm phân tích trên máy tính PC (như SavvyCAN / BusMaster) qua cổng USB.  
-> • **Tệp cấu hình sinh mã thực tế:** [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L29 & L602`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L602) sinh ra con trỏ hàm:  
->   `extern void ISR_ATTR CAN1_RX0_IRQHandler (void);`  
->   `const FP tisr_pc[68] = { ... ISR_ADDR(CAN1_RX0_IRQHandler), /* 20 */ ... };`  
-> • **Lý do vì sao mã nguồn sinh ra `CAN1_RX0_IRQHandler` thay vì `Can_1_RxIsr`:**  
->   Trong [`as/com/as.application/board.stm32f107vc/SConscript: L10-L18`](../../as/com/as.application/board.stm32f107vc/SConscript#L10-L18), danh sách `MODULES` mặc định chứa `'SCAN'` (Serial CAN) và `'USB_CAN'`, không chứa `'CAN'`. Do đó, điều kiện `if('CAN' in MODULES):` ở dòng 70 không chạy (file `isr_can.xml` không tham gia biên dịch). Thay vào đó, module `'USB_CAN'` nạp file cấu hình [`as/release/download/stm32f107vc/Src/can1_isr.xml: L5`](../../as/release/download/stm32f107vc/Src/can1_isr.xml#L5) (`<ISR Name='CAN1_RX0_IRQHandler' Vector='20'/>`), khiến `GenOS.py` sinh ra `ISR_ADDR(CAN1_RX0_IRQHandler)` tại chỉ số 20.  
-> • **Luồng thực thi dưới đây bám sát 100% mã nguồn thực tế đã được biên dịch vào binary (`stm32f107vc.map`):**
+> • **Tệp cấu hình ngắt USB-CAN Dongle:** [`as/release/download/stm32f107vc/Src/can1_isr.xml: L5`](../../as/release/download/stm32f107vc/Src/can1_isr.xml#L5) khai báo `<ISR Name='CAN1_RX0_IRQHandler' Vector='20' Application="OsDefaultApp"/>` (khi bật `'USB_CAN'`/`'SCAN'` thay cho `'CAN'` trong `board.stm32f107vc/SConscript`).  
+> • **Lưu ý đối chiếu artifact trên đĩa hiện tại:** Sau khi `board.stm32f107vc/SConscript: L10-L19` chuyển sang `'CAN'` chuẩn AUTOSAR, [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L29 & L1047-L1048`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1047-L1048) sinh ra `tisr_pc[ 67 ]` với `ISR_ADDR(Can_1_TxIsr)` (`L1047`) và `ISR_ADDR(Can_1_RxIsr)` (`L1048`). Luồng dưới đây tái hiện kiến trúc **USB-CAN Gateway (`can1_isr.xml` + STM32CubeMX HAL)** để đối chiếu trực tiếp với mô hình AUTOSAR chuẩn.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   TỔNG QUAN ZOOM-OUT: DÒNG CHẢY ISR CAT2 USB-CAN GATEWAY (STM32F107VC — CAN1_RX0 -> USB CDC)     │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / ISR                   │ FLOW TỔNG QUAN & CHUYỂN ĐỔI NGỮ CẢNH CPU                          │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ Task đang chạy (Pre-ISR)     │ NVIC Stacking {R0-R3, R12, LR, PC, xPSR} -> EXC_RETURN 0xFFFFFFF9 │
+│   [Bước 1-2 — Vector 36]     │   └─► Vector 36 (startup.S:L87) nhảy vào knl_isr_process          │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ CAN1_RX0 ISR2 (TCL_ISR2)     │ EnterISR -> knl_isr_handler(36) -> tisr_pc[20]()                  │
+│   [Bước 3-9 — HAL Gateway]   │   ├─► CAN1_RX0_IRQHandler -> HAL_CAN_IRQHandler -> CAN_Receive_IT │
+│                              │   ├─► HAL_CAN_RxCpltCallback -> RB_PUSH(canout) + LED_CANRTX HIGH │
+│                              │   └─► Không gọi SetEvent/ActivateTask -> ReadyVar không đổi       │
+│                              │                                                                   │
+│ ExitISR (TCL_ISR2->TCL_TASK) │ Kiểm tra ReadyVar vs RunningVar -> nhánh bge l_nopreempt          │
+│   [Bước 10-12 — Thoát ngắt]  │   └─► Phục hồi {r4-r11} + bx lr -> trả CPU về Task cũ             │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ Background (CDC_MainFunction)│ CDC_MainFunction() thăm dò RB_POLL(canout) (usbd_cdc_if.c:L425)   │
+│   [Đẩy lên USB Host PC]      │   └─► CDC_Transmit_FS() gửi frame CAN lên SavvyCAN qua USB ✔      │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
+```
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
 │  ⚡ DÒNG CHẢY ISR CATEGORY 2 THỰC TẾ TRÊN STM32F107VC (OS WRAPPER ──► HAL ──► RX CALLBACK):    │
 │  [Mã Nguồn C & Assembly Đã Biên Dịch Trong Dự Án: startup.S -> portable.c -> Os_Cfg.c -> it.c]│
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+─── [CONTEXT: Task đang chạy -> NVIC Exception 36 (CAN1_RX0 ISR2) | Chuyển sang system stack] ───
 
 1. [TÍN HIỆU VẬT LÝ TRÊN DÂY MẠNG CAN & NVIC HARDWARE STACKING]
    • Khối phần cứng CAN Controller nhận bản tin CAN ID 0x400 vào Mailbox FIFO0.
@@ -1916,89 +1936,85 @@ Vector Table NVIC ──► Nhảy vào knl_isr_process (Assembly OS Wrapper tro
         ▼
 2. [BẢNG VECTOR TABLE TRỎ VÀO OS WRAPPER]
    • Mã nguồn startup.S (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S: L87):
-     .word     knl_isr_process                      /* 36: IRQ 20 (CAN1_RX0 Interrupt) */
-   • NVIC xác định Exception 36 (16 core + 20 external), nạp địa chỉ knl_isr_process vào PC.
+     .word     knl_isr_process                      /* 36: */
+   • NVIC xác định Exception 36 (16 core + 20 external = IRQ 20 CAN1_RX0), nạp địa chỉ knl_isr_process vào PC.
         │
         ▼
 3. [ASSEMBLY OS WRAPPER: LƯU NGỮ CẢNH TASK & CHUYỂN CALLLEVEL SANG TCL_ISR2]
-   • Mã nguồn portableS.S (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L126-L150 & L235-L240):
+   • Mã nguồn portableS.S (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L235-L240):
      knl_isr_process:
-         mov r3, lr
-         bl  EnterISR         /* Lưu {r4-r11} vào RunningVar, ISR2Counter++, SP = knl_system_stack_top, CallLevel = TCL_ISR2 */
-         mrs r0, ipsr         /* Đọc số hiệu Exception: r0 = 36 */
-         bl  knl_isr_handler  /* Gọi hàm C điều phối với tham số intno = 36 */
-         b   ExitISR          /* Xử lý epilogue và cướp quyền khi hàm C trả về */
+     	mov r3,lr
+     	bl EnterISR
+     	mrs     r0, ipsr                             /* r0 = dintno */
+     	bl knl_isr_handler
+     	b  ExitISR
+   • (EnterISR tại L126-L150 lưu {r4-r11} vào RunningVar, tăng ISR2Counter++, chuyển SP sang knl_system_stack_top, đặt CallLevel = TCL_ISR2; ExitISR kiểm tra cướp quyền khi trả về).
         │
         ▼
 4. [OS C DISPATCHER: TÍNH TOÁN CHỈ SỐ VECTOR & GỌI HÀM QUA CON TRỎ]
    • Mã nguồn portable.c (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c: L118-L130):
-     void knl_isr_handler(int intno) {
-         if (intno > 15) {
-             tisr_pc[intno - 16]();  /* intno = 36 => 36 - 16 = 20 => gọi tisr_pc[20]() */
-         }
+     void knl_isr_handler(int intno)
+     {
+     #if (ISR_NUM > 0)
+     	if( (intno>15) &&  (intno<(16+ISR_NUM)) && (tisr_pc[intno-16]!=NULL))
+     	{
+     		tisr_pc[intno-16]();
+     	}
+     	else
+     #endif
+     	{
+     		ShutdownOS(0xFF);
+     	}
      }
+   • Với intno = 36: intno - 16 = 20 -> gọi tisr_pc[20]().
         │
         ▼
-5. [MẢNG CON TRỎ HÀM TĨNH SINH MÃ THỰC TẾ TRONG DỰ ÁN]
+5. [CẤU HÌNH CON TRỎ HÀM NGẮT USB-CAN DONGLE (can1_isr.xml -> tisr_pc[20])]
    • Cấu hình nguồn can1_isr.xml (as/release/download/stm32f107vc/Src/can1_isr.xml: L5):
      <ISR Name='CAN1_RX0_IRQHandler' Vector='20' Application="OsDefaultApp"/>
-   • Mã nguồn sinh mã thực tế Os_Cfg.c (as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L29 & L602):
-     extern void ISR_ATTR CAN1_RX0_IRQHandler (void);
-     const FP tisr_pc[ 68 ] = {
-         ...
-         ISR_ADDR(CAN1_TX_IRQHandler),  /* 19 */
-         ISR_ADDR(CAN1_RX0_IRQHandler), /* 20: Địa chỉ hàm C thực tế sinh ra tại đây */
-         ...
-     };
+   • Khi cấu hình bật USB_CAN/SCAN, GenOS.py sinh tisr_pc[20] = ISR_ADDR(CAN1_RX0_IRQHandler) (trên bản build 'CAN' chuẩn hiện tại ở Os_Cfg.c:L1048, tisr_pc[20] là ISR_ADDR(Can_1_RxIsr)).
    • Lệnh tisr_pc[20]() gián tiếp gọi hàm CAN1_RX0_IRQHandler.
         │
         ▼
 6. [HÀM XỬ LÝ NGẮT TRUNG GIAN GỌI HAL DRIVER]
    • Mã nguồn stm32f1xx_it.c (as/release/download/stm32f107vc/Src/stm32f1xx_it.c: L214-L223):
-     void CAN1_RX0_IRQHandler(void) {
-         HAL_CAN_IRQHandler(&hcan1);        /* Gọi hàm điều phối ngắt của bộ driver */
-         NVIC_ClearPendingIRQ(CAN1_RX0_IRQn);
+     void CAN1_RX0_IRQHandler(void)
+     {
+       HAL_CAN_IRQHandler(&hcan1);
+       NVIC_ClearPendingIRQ(CAN1_RX0_IRQn);
      }
         │
         ▼
 7. [HAL CAN IRQ HANDLER: KIỂM TRA CỜ FIFO0 & GỌI HÀM NHẬN DỮ LIỆU]
    • Mã nguồn stm32f1xx_hal_can.c (as/release/download/stm32f107vc/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_can.c: L1279-L1286):
-     void HAL_CAN_IRQHandler(CAN_HandleTypeDef* hcan) {
-         ...
-         tmp1 = __HAL_CAN_MSG_PENDING(hcan, CAN_FIFO0);
-         tmp2 = __HAL_CAN_GET_IT_SOURCE(hcan, CAN_IT_FMP0);
-         if((tmp1 != 0U) && tmp2) {
-             CAN_Receive_IT(hcan, CAN_FIFO0); /* Gọi hàm đọc dữ liệu FIFO0 */
-         }
-         ...
+     tmp1 = __HAL_CAN_MSG_PENDING(hcan, CAN_FIFO0);
+     tmp2 = __HAL_CAN_GET_IT_SOURCE(hcan, CAN_IT_FMP0);
+     /* Check End of reception flag for FIFO0 */
+     if((tmp1 != 0U) && tmp2)
+     {
+       /* Call receive function */
+       CAN_Receive_IT(hcan, CAN_FIFO0);
      }
         │
         ▼
 8. [ĐỌC THANH GHI PHẦN CỨNG FIFO0 MAILBOX & GIẢI PHÓNG BỘ ĐỆM]
-   • Mã nguồn stm32f1xx_hal_can.c (as/release/download/stm32f107vc/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_can.c: L1565-L1680):
-     static HAL_StatusTypeDef CAN_Receive_IT(CAN_HandleTypeDef* hcan, uint8_t FIFONumber) {
-         ...
-         pRxMsg->StdId = 0x000007FFU & (hcan->Instance->sFIFOMailBox[FIFONumber].RIR >> 21U);
-         pRxMsg->DLC = (uint8_t)0x0FU & hcan->Instance->sFIFOMailBox[FIFONumber].RDTR;
-         pRxMsg->Data[0] = (uint8_t)0xFFU & hcan->Instance->sFIFOMailBox[FIFONumber].RDLR;
-         ...
-         __HAL_CAN_FIFO_RELEASE(hcan, CAN_FIFO0);  /* Giải phóng Mailbox phần cứng */
-         HAL_CAN_RxCpltCallback(hcan);            /* Kích hoạt hàm gọi lại tiếp nhận */
-         return HAL_OK;
-     }
+   • Mã nguồn stm32f1xx_hal_can.c (as/release/download/stm32f107vc/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_can.c: L1584, L1593, L1599, L1611, L1680-L1684):
+     pRxMsg->StdId = 0x000007FFU & (hcan->Instance->sFIFOMailBox[FIFONumber].RIR >> 21U);
+     pRxMsg->DLC = (uint8_t)0x0FU & hcan->Instance->sFIFOMailBox[FIFONumber].RDTR;
+     pRxMsg->Data[0] = (uint8_t)0xFFU & hcan->Instance->sFIFOMailBox[FIFONumber].RDLR;
+     __HAL_CAN_FIFO_RELEASE(hcan, CAN_FIFO0);
+     HAL_CAN_RxCpltCallback(hcan);
+     return HAL_OK;
         │
         ▼
 9. [XỬ LÝ DỮ LIỆU TIẾP NHẬN TẠI APPLICATION GATEWAY CALLBACK]
    • Mã nguồn usbd_cdc_if.c (as/release/download/stm32f107vc/Src/usbd_cdc_if.c: L492-L546):
-     void HAL_CAN_RxCpltCallback(CAN_HandleTypeDef* hcan) {
-         ...
-         pdu.busid = 1;
-         SETSCANID(pdu.canid, pRxMsg->StdId);
-         pdu.dlc = pRxMsg->DLC;
-         memcpy(pdu.data, pRxMsg->Data, pRxMsg->DLC);
-         r = RB_PUSH(canout, &pdu, sizeof(pdu));  /* Đẩy vào ringbuffer canout của hệ thống */
-         Dio_WriteChannel(LED_CANRTX, STD_HIGH);
-     }
+     pdu.busid = 1;
+     SETSCANID(pdu.canid, pRxMsg->StdId);
+     pdu.dlc = pRxMsg->DLC;
+     memcpy(pdu.data, pRxMsg->Data, pRxMsg->DLC);
+     r = RB_PUSH(canout, &pdu, sizeof(pdu));
+     Dio_WriteChannel(LED_CANRTX,STD_HIGH);
    • Tác động quan sát được (Observed Effect):
      - Gói tin CAN nhận từ mạng vật lý được nạp vào bộ đệm vòng `canout` và kích hoạt LED báo hiệu (`LED_CANRTX`).
      - Dữ liệu trong `canout` sau đó được tác vụ nền `CDC_MainFunction()` (usbd_cdc_if.c: L425) thăm dò
@@ -2007,27 +2023,35 @@ Vector Table NVIC ──► Nhảy vào knl_isr_process (Assembly OS Wrapper tro
        KHÔNG gọi các dịch vụ OS (`SetEvent`, `ActivateTask`). Do đó `ReadyVar` không thay đổi trong ngắt này.
         │
         ▼
+─── [CONTEXT: ExitISR (TCL_ISR2 -> TCL_TASK) | Kiểm tra ReadyVar vs RunningVar (l_nopreempt)] ──
 10. [CALL STACK QUAY LUI VỀ LỆNH HỢP NGỮ CUỐI CỦA KNL_ISR_PROCESS]
     • Chuỗi hàm C trả về lần lượt theo Call Stack:
       HAL_CAN_RxCpltCallback ──► CAN_Receive_IT ──► HAL_CAN_IRQHandler ──►
-      CAN1_RX0_IRQHandler ──► knl_isr_handler ──► Quay về lệnh hợp ngữ cuối trong portableS.S:
-      /* as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L239-L240 */
+      CAN1_RX0_IRQHandler ──► knl_isr_handler ──► Quay về lệnh hợp ngữ cuối trong portableS.S (L239-L240):
       bl knl_isr_handler
-      b  ExitISR              /* Nhảy vào ExitISR để kiểm tra lập lịch cướp quyền */
+      b  ExitISR
         │
         ▼
 11. [EXITISR PHỤC HỒI NGỮ CẢNH & KIỂM TRA LẬP LỊCH PREEMPTION]
-    • Mã nguồn portableS.S (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L173-L218):
+    • Mã nguồn portableS.S (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L173-L215):
       ExitISR:
-          /* ISR2Counter--, phục hồi CallLevel = TCL_TASK */
-          ldr  r1, = ReadyVar
-          ldr  r1, [r1]                         /* r1 = Task sẵn sàng cao nhất */
-          ldrb r2, [r1, #8]                     /* r2 = Priority(ReadyVar) */
-          ldrb r3, [r0, #8]                     /* r3 = Priority(RunningVar) */
-          cmp  r3, r2
-          bge  l_nopreempt                      /* Nếu Running >= Ready: không cướp quyền */
-          bl   Sched_Preempt                    /* CẬP NHẬT RUNNINGVAR = READYVAR */
-          b    knl_start_dispatch               /* KHÔI PHỤC NGỮ CẢNH TASK SẴN SÀNG */
+      	cpsid   i
+      	pop    {r3}
+      	ldr     r1, = CallLevel
+      	str     r3, [r1]
+      	...
+      	ldr     r1, = ReadyVar
+      	ldr     r1, [r1]
+      	cmp     r0, r1
+      	beq     l_nopreempt
+      	ldrb    r2, [r1, #8]  /* priority of ReadyVar */
+      	ldrb    r3, [r0, #8]  /* priority of RunningVar */
+      	cmp     r3, r2
+      	bge     l_nopreempt
+      	bl      Sched_Preempt
+      	b       knl_start_dispatch
+      l_nopreempt:
+      	b       knl_start_dispatch_from_isr
     • Phân tích rẽ nhánh thực tế tại ExitISR:
       - Trong chuỗi ngắt CAN Gateway hiện tại của board: Do không có hàm OS API nào đánh thức Task mới,
         `ReadyVar` vẫn trỏ vào Task đang chạy trước đó. Lệnh `cmp r3, r2` dẫn tới rẽ nhánh `bge l_nopreempt`,
@@ -2037,6 +2061,7 @@ Vector Table NVIC ──► Nhảy vào knl_isr_process (Assembly OS Wrapper tro
         và chuyển sang `knl_start_dispatch` để trao quyền CPU ngay lập tức cho Task mới.
         │
         ▼
+─── [CONTEXT: Task nền -> CDC_MainFunction() | Thăm dò RB_POLL(canout) gửi USB lên PC] ────────────
 12. [TASK ĐƯỢC PHỤC HỒI HOẶC ĐƯỢC CẤP CPU TIẾP TỤC THỰC THI]
     • Lệnh `knl_start_dispatch` (hoặc `l_nopreempt`) khôi phục {r4-r11} và thực hiện `bx lr` để trả CPU về Task.
 ```
@@ -2147,11 +2172,11 @@ Trong các hệ thống phức tạp (Vd: Engine Control Unit), có hàng trăm 
 
 > **Tiêu chuẩn tham chiếu:** OSEK/VDX Operating System Specification Release 2.2.3 (Mục 11 — Hook routines), AUTOSAR OS SWS Release 4.x (`[SWS_Os_00092]`, `[SWS_Os_00093]`, `[SWS_Os_00494]`).  
 > **Mã nguồn lõi đối chiếu:**  
-> - Header nội bộ & Macro Wrapper: [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L57-L209`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L57-L209)  
-> - Điểm bẫy Assembly ARM Cortex-M: [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L82-L121`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L82-L121)  
-> - Chu kỳ Boot & Shutdown: [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L183-L218`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L218)  
-> - Bóc tách tham số lỗi: [`as/com/as.infrastructure/system/kernel/askar/include/kernel.h: L94-L176`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L94-L176)  
-> - File cấu hình & Ứng dụng: [`as/com/as.application/common/autosar.arxml: L5`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L5) & [`as/release/ascore/app/app.c: L418-L478`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L418-L478)
+> - Header nội bộ & Macro Wrapper: [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L57-L209`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L57-L209)  
+> - Điểm bẫy Assembly ARM Cortex-M: [`as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L82-L121`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L82-L121)  
+> - Chu kỳ Boot & Shutdown: [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L183-L218`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L218)  
+> - Bóc tách tham số lỗi: [`as/com/as.infrastructure/system/kernel/askar/include/kernel.h: L94-L176`](../../as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L94-L176)  
+> - File cấu hình & Ứng dụng: [`as/com/as.application/common/autosar.arxml: L5`](../../as/com/as.application/common/autosar.arxml#L5) & [`as/release/ascore/app/app.c: L418-L478`](../../as/release/ascore/app/app.c#L418-L478)
 
 ---
 
@@ -2171,7 +2196,7 @@ Không giống như các hàm Application Task hay ISR chạy nhằm xử lý ng
 > Một ngộ nhận rất phổ biến của kỹ sư nhúng là nghĩ rằng *"mã nguồn Kernel do Tool tự động sinh ra nên không được sửa, và Tool sinh ra các Hook để lập trình viên chèn code"*. Thực tế kỹ nghệ xe hơi (Vector MICROSAR, ETAS RTA-OS, EB tresos) hoàn toàn khác biệt:
 > 
 > 1. **Mã nguồn Kernel là Tĩnh và Đóng kín (Frozen / Pre-compiled ASIL-D IP):**  
->    Kernel **TUYỆT ĐỐI KHÔNG do Tool sinh ra**. Toàn bộ mã nguồn nhân ([`kernel.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c), [`task.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/task.c)) và hợp ngữ chuyển ngữ cảnh ([`portableS.S`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S)) là tài sản trí tuệ tĩnh đã được kiểm định và cấp chứng nhận an toàn chức năng quốc tế (ISO 26262 ASIL-D SEooC). Nếu kỹ sư tự ý sửa đổi dù chỉ một dòng mã trong Kernel, toàn bộ chứng chỉ an toàn của ECU sẽ bị vô hiệu hóa (TÜV SÜD audit fail). Nhiều hãng thương mại thậm chí chỉ cung cấp Kernel dưới dạng file thư viện nhị phân đóng gói sẵn (`Os.a` / `Os.lib`).
+>    Kernel **TUYỆT ĐỐI KHÔNG do Tool sinh ra**. Toàn bộ mã nguồn nhân ([`kernel.c`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c), [`task.c`](../../as/com/as.infrastructure/system/kernel/askar/kernel/task.c)) và hợp ngữ chuyển ngữ cảnh ([`portableS.S`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S)) là tài sản trí tuệ tĩnh đã được kiểm định và cấp chứng nhận an toàn chức năng quốc tế (ISO 26262 ASIL-D SEooC). Nếu kỹ sư tự ý sửa đổi dù chỉ một dòng mã trong Kernel, toàn bộ chứng chỉ an toàn của ECU sẽ bị vô hiệu hóa (TÜV SÜD audit fail). Nhiều hãng thương mại thậm chí chỉ cung cấp Kernel dưới dạng file thư viện nhị phân đóng gói sẵn (`Os.a` / `Os.lib`).
 > 
 > 2. **Kernel Đã Đặt Sẵn Điểm Bẫy Gọi (Strategic Hard-coded Call-sites):**  
 >    Tất cả các điểm kích hoạt Hook đều do các kiến trúc sư OS **tính toán và mã hóa cứng tại các "tử huyệt" nhạy cảm nhất** của vi điều khiển (hợp ngữ nạp/nhả thanh ghi CPU, chu trình boot `StartOS`, chu trình tắt máy khẩn cấp `ShutdownOS`, bẫy lỗi API).  
@@ -2179,8 +2204,8 @@ Không giống như các hàm Application Task hay ISR chạy nhằm xử lý ng
 > 
 > 3. **Trách Nhiệm Duy Nhất Của Kỹ Sư Nhúng: Định Nghĩa Thân Hàm (Implement Function Body):**  
 >    Kỹ sư chỉ việc:  
->    - **Bật công tắc (Configure):** Chọn `OS_USE_*_HOOK = TRUE` trong tool cấu hình (tool chỉ sinh ra file header `#define OS_USE_*_HOOK` trong `Os_Cfg.h` để mở cổng biên dịch).  
->    - **Viết thân hàm (Define):** Cài đặt thân hàm C thực tế trong file ứng dụng (như [`app.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/ascore/app/app.c#L657)).  
+>    - **Bật công tắc (Configure):** Bật các macro `OS_USE_*_HOOK` (giá trị `TRUE`) trong tool cấu hình (tool chỉ sinh ra file header `#define OS_USE_*_HOOK` trong `Os_Cfg.h` để mở cổng biên dịch).  
+>    - **Viết thân hàm (Define):** Cài đặt thân hàm C thực tế trong file ứng dụng (như [`app.c`](../../as/release/ascore/app/app.c#L657)).  
 > 
 > 4. **Nguyên Lý Open-Closed (SOLID) & Liên Kết Tầng Linker (Linker-level Binding):**  
 >    Bên trong Kernel đã đóng kín, OS chỉ khai báo nguyên mẫu ngoài:  
@@ -2202,7 +2227,7 @@ Bảng tổng hợp dưới đây mô tả chính xác bằng lời thời đi�
 | :--- | :--- | :--- | :--- |
 | **`StartupHook(void)`** | Được Kernel tự động gọi trong chu trình `StartOS()`, **ngay sau khi** toàn bộ cấu trúc dữ liệu nội bộ của hệ điều hành (Port, Task, Resource, Counter, Alarm) đã hoàn tất khởi tạo, nhưng **ngay trước khi** Scheduler chọn và kích hoạt Task đầu tiên (`Sched_GetReady()` & `Os_PortStartFirstDispatch()`). | • Khởi tạo các driver ngoại vi phần cứng tầng MCAL (Port, Dio, Spi, Can).<br>• Gieo mầm kiểm tra an toàn bộ nhớ (**Stack Watermark** `0xDEADBEEFU` tại `pStack[0]`) cho tất cả các Task theo chuẩn ASIL-D.<br>• Khởi tạo biến toàn cục trạng thái hệ thống trước giờ G. | **`TCL_STARTUP (0x10)`**<br>• Ngắt bị khóa tạm thời (`Irq_Save`).<br>❌ **CẤM TUYỆT ĐỐI:** Không được gọi API gây điều phối Scheduler (`ActivateTask`, `WaitEvent`, `Schedule`) vì Scheduler chưa chính thức chạy. |
 | **`PreTaskHook(void)`** | Được Kernel gọi trong đường ống hợp ngữ điều phối (`knl_start_dispatch`), **ngay trước khoảnh khắc một Task bước vào trạng thái `RUNNING`** (sau khi Scheduler đã chọn xong Task, nhưng trước khi nạp con trỏ Stack Pointer `SP` và nhảy lệnh `bx r1` vào thân Task). | • Lấy ID Task chuẩn bị chạy qua `GetTaskID()`.<br>• Đọc Hardware Timer (GPT Timer) để ghi nhận Timestamp bắt đầu thực thi ($T_{\text{start}}$), phục vụ đo tải CPU (CPU Load Profiling).<br>• Bắn tín hiệu Instrumentation sang công cụ đo kiểm thời gian thực (Tracealyzer / Vector CANoe). | **`TCL_PREPOST (0x08)`**<br>• Đang thực thi trong ngữ cảnh chuyển giao thanh ghi CPU.<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi API chặn hoặc gây lập lịch (`WaitEvent`, `TerminateTask`, `GetResource`) vì sẽ phá hủy đường ống nạp ngữ cảnh CPU. |
-| **`PostTaskHook(void)`** | Được Kernel gọi **ngay khi một Task rời khỏi trạng thái `RUNNING`**, rơi vào 1 trong 3 tình huống:<br>1. Task tự nguyện kết thúc bằng lệnh `TerminateTask()` / `ChainTask()` (gọi từ C).<br>2. Task tự nguyện đi ngủ (`WaitEvent()`) hoặc nhường CPU (`Schedule()`) qua ngoại lệ ngắt mềm PendSV (gọi từ Assembly `knl_dispatch_entry`).<br>3. Task đang chạy bị ngắt phần cứng ISR Category 2 chèn ngang (gọi từ Assembly `EnterISR`). | • **Bảo vệ an toàn bộ nhớ ASIL-D (Task 2.7):** Soi ô nhớ đáy Stack của Task vừa rời CPU (`stack_bottom[0] == 0xDEADBEEFU`). Nếu sai khác $\rightarrow$ phát hiện ngay lỗi tràn ngăn xếp (Stack Overflow) và chuyển về Safe State bằng `ShutdownOS(E_OS_SYS_STACK)`.<br>• **Đo tải CPU:** Tính thời gian chiếm dụng CPU $\Delta t = T_{\text{end}} - T_{\text{start}}$, cộng dồn để chứng minh CPU Load không vượt quá 80%. | **`TCL_PREPOST (0x08)`**<br>• Chạy khi ngữ cảnh Task cũ vừa được đóng gói lên Stack.<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi các API làm thay đổi trạng thái điều phối của Scheduler (`ActivateTask`, `WaitEvent`, `Schedule`). |
+| **`PostTaskHook(void)`** | Được Kernel gọi **ngay khi một Task rời khỏi trạng thái `RUNNING`**, rơi vào 1 trong 3 tình huống:<br>1. Task tự nguyện kết thúc bằng lệnh `TerminateTask()` / `ChainTask()` (gọi từ C).<br>2. Task tự nguyện đi ngủ (`WaitEvent()`) hoặc nhường CPU (`Schedule()`) qua ngoại lệ ngắt mềm PendSV (gọi từ Assembly `knl_dispatch_entry`).<br>3. Task đang chạy bị ngắt phần cứng ISR Category 2 chèn ngang (gọi từ Assembly `EnterISR`). | • **Bảo vệ an toàn bộ nhớ ASIL-D (Task 2.7):** Soi ô nhớ đáy Stack của Task vừa rời CPU (`stack_bottom[0]` còn giữ giá trị `0xDEADBEEFU` hay không). Nếu sai khác $\rightarrow$ phát hiện ngay lỗi tràn ngăn xếp (Stack Overflow) và chuyển về Safe State bằng `ShutdownOS(E_OS_SYS_STACK)`.<br>• **Đo tải CPU:** Tính thời gian chiếm dụng CPU $\Delta t = T_{\text{end}} - T_{\text{start}}$, cộng dồn để chứng minh CPU Load không vượt quá 80%. | **`TCL_PREPOST (0x08)`**<br>• Chạy khi ngữ cảnh Task cũ vừa được đóng gói lên Stack.<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi các API làm thay đổi trạng thái điều phối của Scheduler (`ActivateTask`, `WaitEvent`, `Schedule`). |
 | **`ErrorHook(StatusType Error)`** | Được hệ điều hành tự động kích hoạt **ngay lập tức khi bất kỳ API nào của OS trả về mã lỗi khác `E_OK`** (vd: truyền sai TaskID, vi phạm Calling Level, vượt quá giới hạn kích hoạt `E_OS_LIMIT`...). | • Trích xuất ID dịch vụ gây lỗi qua macro `OSErrorGetServiceId()` và các tham số truyền vào qua `OSError_<API>_<Param>()`.<br>• Chuyển tiếp mã lỗi sang phân hệ **DET (Default Error Tracer)** chuẩn AUTOSAR qua `Det_ReportError(MODULE_ID_OS, 0, service_id, Error)`.<br>• Quyết định dừng hệ thống khẩn cấp (`ShutdownOS`) nếu gặp lỗi nghiêm trọng vi phạm ngữ cảnh gọi (`E_OS_CALLEVEL`). | **`TCL_ERROR (0x04)`**<br>• Có cơ chế chống đệ quy vô hạn (Kernel tự động chặn không gọi lồng `ErrorHook` lần 2 nếu trong Hook xảy ra lỗi).<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi các API gây block hoặc deadlock hệ thống. |
 | **`ShutdownHook(StatusType Error)`** | Được hệ điều hành gọi khi ứng dụng hoặc Kernel chủ động yêu cầu dừng hệ thống qua lệnh `ShutdownOS(StatusType Error)` (do phát hiện lỗi chí mạng về an toàn chức năng, hoặc nhận tín hiệu tắt khóa điện xe Ignition OFF). | • **Thực thi Fail-Safe State (ISO 26262 ASIL-D):** Đưa cơ cấu chấp hành (Inverter động cơ, van phanh thủy lực, relay nguồn pin cao áp) về trạng thái an toàn ngắt mạch.<br>• Yêu cầu Flash/EEPROM hoàn tất ghi khẩn cấp các biến chẩn đoán, mã lỗi DTC cuối cùng trước khi mất nguồn.<br>• Chuyển chip thu phát mạng (CAN/LIN Transceivers) sang Sleep Mode. | **`TCL_SHUTDOWN (0x20)`**<br>• Thao tác một chiều (One-way): Sau khi Hook chạy xong, Kernel sẽ khóa ngắt vĩnh viễn (`Irq_Disable()`) và treo CPU trong `while(1)`.<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi API kích hoạt Task hay Alarm mới. |
 | **`ProtectionHook(StatusType Fatalerror)`** *(AUTOSAR OS Mở Rộng — SC2/3/4)* | Được Kernel kích hoạt khi phần cứng MPU phát hiện vi phạm phân vùng bộ nhớ (Memory Access Violation), hoặc Timer phần cứng phát hiện Task chạy quá thời gian cam kết (Execution Time Budget Exceeded / Task Lock Time Limit). | • Trả về hành động xử lý an toàn theo chuẩn AUTOSAR: `PRO_TERMINATETASKISR` (tiêu diệt task vi phạm), `PRO_TERMINATEAPPL` (tiêu diệt OS-Application vi phạm), hoặc `PRO_SHUTDOWN` (dừng toàn bộ ECU). | **`TCL_PROTECTION`**<br>• Chạy ở mức đặc quyền tối cao của Microkernel.<br>❌ **CẤM TUYỆT ĐỐI:** Không gọi các API thông thường của OS. |
@@ -2222,26 +2247,23 @@ Bảng tổng hợp dưới đây mô tả chính xác bằng lời thời đi�
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 4 GIAI ĐOẠN VÒNG ĐỜI 5 OS HOOK TIÊU CHUẨN (Startup / Task / Error / Shutdown)   │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [GIAI ĐOẠN 1: BOOT ECU & KHỞI TẠO OS -> StartupHook()]                                         │
-│    • StartOS() -> OSStartupHook() -> StartupHook() gieo Stack Watermark & init phần cứng sớm     │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [GIAI ĐOẠN 2: CHUYỂN NGỮ CẢNH QUA PENDSV -> PostTaskHook() & PreTaskHook()]                    │
-│    • TerminateTask() / WaitEvent() -> PendSV_Handler -> OSPostTaskHook() (Task cũ)               │
-│      -> đổi RunningVar -> OSPreTaskHook() (Task mới)                                             │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [GIAI ĐOẠN 3: PHÁT HIỆN SAI PHẠM OS API -> ErrorHook(Error)]                                   │
-│    • Lỗi API/Resource/Stack -> OSErrorHook() -> ErrorHook() ghi hộp đen, DET / DEM DTC           │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [GIAI ĐOẠN 4: LỖI CHÍ MẠNG HOẶC TẮT MÁY -> ShutdownHook(Error)]                                │
-│    • ShutdownOS() -> OSShutdownHook() -> ShutdownHook() đưa hệ thống về Safe State & vòng lặp tắt│
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: VÒNG ĐỜI 5 OS HOOK TIÊU CHUẨN (STARTUP / PRE-POST TASK / ERROR / SHUTDOWN) │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ CALLLEVEL / CONTEXT          │ FLOW TỔNG QUAN & CHUYỂN ĐỔI NGỮ CẢNH                              │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TCL_STARTUP (Pre-OS Boot)    │ StartOS() -> OSStartupHook() -> StartupHook() (app.c:L81)         │
+│   [Giai đoạn 1 — Boot]       │   └─► Gieo Stack Watermark & init phần cứng sớm                   │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TCL_PREPOST (PendSV Dispatch)│ TerminateTask() / WaitEvent() / Schedule() -> PendSV_Handler      │
+│   [Giai đoạn 2 — Switch]     │   ├─► OSPostTaskHook() -> PostTaskHook() (đo tải CPU / Stack cũ)  │
+│                              │   └─► Đổi RunningVar = ReadyVar -> OSPreTaskHook() -> PreTaskHook │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TCL_ERROR (OS API Fail)      │ ActivateTask()/... lỗi (ercd != E_OK) -> OSErrorOne()             │
+│   [Giai đoạn 3 — Error]      │   └─► ErrorHook(ercd) -> DET / DEM DTC / Blackbox / Safe State    │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TCL_SHUTDOWN (Fatal / Off)   │ ShutdownOS(Error) -> OSShutdownHook() -> ShutdownHook(Error)      │
+│   [Giai đoạn 4 — Shutdown]   │   └─► Ngắt chấp hành, Irq_Disable(), while(1); Safe State ✔       │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
 
 Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C và Hợp ngữ Assembly của nhân hệ điều hành `askar`, thể hiện chính xác cách 5 hàm Hook được triệu hồi qua 4 giai đoạn vòng đời của ECU:
@@ -2250,6 +2272,7 @@ Dưới đây là chuỗi thực thi thực tế 100% trong mã nguồn C và H�
 ====================================================================================================
 [GIAI ĐOẠN 1: BOOT ECU & KHỞI TẠO HỆ ĐIỀU HÀNH ──► KÍCH HOẠT STARTUPHOOK]
 ====================================================================================================
+─── [CONTEXT: Pre-OS Boot (StartOS) -> CallLevel = TCL_STARTUP (0x10)] ─────────────────────────────
 main() / EcuM_Init()
    │
    ▼
@@ -2262,13 +2285,12 @@ StartOS(Mode)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L1
    ├── Os_CounterInit()
    ├── Os_AlarmInit(Mode)
    │
-   ├──► OSStartupHook()  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L150)
+   ├──► OSStartupHook()  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L151)
    │       ├── Irq_Save(mask)
    │       ├── CallLevel = TCL_STARTUP (0x10)
    │       │
-   │       ├──► StartupHook()  (as/release/ascore/app/app.c: L440)
-   │       │       ├── Initialize_Task_Stack_Watermarks()  (Gieo mầm 0xDEADBEEFU vào pStack[0])
-   │       │       └── Port_Init() / Dio_Init() / Can_Init()  (Khởi tạo ngoại vi phần cứng)
+   │       ├──► StartupHook()  (as/release/ascore/app/app.c: L81-L150)
+   │       │       └── Thực tế trong `ascore`: log khởi động, `KSM` / test init (trên ECU thương mại, kỹ sư có thể gắn thêm khởi tạo Stack Watermark hoặc ngoại vi sớm tại đây)
    │       │
    │       ├── CallLevel = savedLevel
    │       └── Irq_Restore(mask)
@@ -2279,56 +2301,59 @@ StartOS(Mode)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L1
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [GIAI ĐOẠN 2: CHUYỂN NGỮ CẢNH ĐIỀU PHỐI TÁC VỤ ──► KÍCH HOẠT PRETASKHOOK & POSTTASKHOOK]
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+─── [CONTEXT: Task / PendSV Exception 14 -> CallLevel = TCL_PREPOST (0x08)] ────────────────────────
 Có 2 luồng chuyển ngữ cảnh từ tầng C xuống Hợp ngữ Assembly thông qua CẦU NỐI NGẮT PHẦN CỨNG PENDSV:
 
-▶ LUỒNG 2A: Task Kết Thúc Bằng TerminateTask() (as/com/as.infrastructure/system/kernel/askar/kernel/task.c: L243)
+▶ LUỒNG 2A: Task Kết Thúc Bằng TerminateTask() (as/com/as.infrastructure/system/kernel/askar/kernel/task.c: L246)
 TerminateTask()
    ├── RunningVar->state = SUSPENDED;           (Chuyển trạng thái Task cũ thành SUSPENDED)
    ├── Sched_GetReady();                        (Scheduler chọn Task sẵn sàng có độ ưu tiên cao nhất)
    │
    ├──► OSPostTaskHook()                        (task.c: L280 ──► Gọi PostTaskHook cho Task vừa kết thúc)
-   │       └── PostTaskHook()                   (Soi Watermark TaskConstArray[id].pStack[0])
+   │       └── PostTaskHook()                   (app.c: L755-L762 — gọi `GetTaskID` & `Trace_PerfStop` nếu bật `USE_TRACE`)
    │
    └── Os_PortStartDispatch()                   (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c: L110)
-          ├── RunningVar = NULL;                (Xóa con trỏ RunningVar vì Task cũ đã chết)
+          ├── RunningVar = NULL;                (Xóa con trỏ RunningVar vì Task cũ đã kết thúc)
           │
-          └── Os_PortDispatch()                 (portable.c: L102)
+          └── Os_PortDispatch()                 (portable.c: L102-L108)
                  ├── SCB->ICSR = SCB_ICSR_PENDSVSET_Msk; /* GHI CỜ PENDSV VÀO THANH GHI PHẦN CỨNG ARM */
-                 ├── __asm("cpsie i");          /* Mở ngắt toàn cục */
-                 └── __asm("nop");              /* ──► PHẦN CỨNG NVIC PHÁT HIỆN NGẮT PENDSV (EXCEPTION 14)! */
+                 ├── __asm("cpsie   i");        /* Mở ngắt toàn cục */
+                 ├── __asm("nop");              /* ──► PHẦN CỨNG NVIC PHÁT HIỆN NGẮT PENDSV (EXCEPTION 14)! */
+                 └── __asm("cpsid   i");
                         │
                         ▼ [CẦU NỐI PHẦN CỨNG: BẢNG VECTOR TABLE TRONG startup.S: L63]
                         /* Vector #14 ánh xạ thẳng tới: .word knl_dispatch_entry */
                         │
                         ▼
-                 knl_dispatch_entry             (portableS.S: L97)
-                    ├── ldr r2, =RunningVar; cmp r2, #0;
+                 knl_dispatch_entry             (portableS.S: L99-L104)
+                    ├── ldr r1, =RunningVar; ldr r2, [r1]; cmp r2, #0;
                     └── beq knl_start_dispatch  (Vì RunningVar == NULL nên BỎ QUA cất context, nhảy thẳng!)
 
 ▶ LUỒNG 2B: Task Ngủ / Nhường Quyền / Bị Cướp Quyền: WaitEvent() / Schedule() / Preemption
-WaitEvent() (event.c: L260) HOẶC Schedule() (task.c: L494)
+WaitEvent() (event.c: L230, gọi Os_PortDispatch tại L260) HOẶC Schedule() (task.c: L471, gọi Os_PortDispatch tại L494)
    │
    └── Os_PortDispatch()                        (Kích hoạt ngắt phần cứng PendSV)
           ├── SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;
-          └── __asm("cpsie i");                 ──► PHẦN CỨNG NVIC NHẢY VÀO VECTOR 14 (knl_dispatch_entry)!
+          └── __asm("cpsie   i");               ──► PHẦN CỨNG NVIC NHẢY VÀO VECTOR 14 (knl_dispatch_entry)!
                  │
                  ▼
-          knl_dispatch_entry                    (portableS.S: L97)
+          knl_dispatch_entry                    (portableS.S: L99-L120)
              ├── push {r4-r11}                  (Lưu 8 thanh ghi tĩnh vào Stack của Task cũ)
              ├── str sp, [r2, #0x0]             (Lưu Stack Pointer vào pTaskVar->sp)
+             ├── ldr r12, =knl_resume           (portableS.S: L110 — nạp địa chỉ hồi sinh)
              ├── str r12, [r2, #0x04]           (Gán điểm hồi sinh = knl_resume)
              │
              ├──► [Kích hoạt PostTaskHook trong Assembly]
              │       ├── CallLevel = TCL_PREPOST (0x08)
              │       push {r0-r3, lr}
              │       │
-             │       ├──► PostTaskHook()        (app.c: L470 ──► Đo delta CPU load, soi Watermark pStack[0])
+             │       ├──► PostTaskHook()        (app.c: L755-L762 ──► nếu bật USE_TRACE: GetTaskID(&TaskID) + Trace_PerfStop(TaskID))
              │       │
              │       pop {r0-r3, lr}
              │       └── CallLevel = savedLevel
              │
              ▼
-          knl_start_dispatch                    (portableS.S: L71)
+          knl_start_dispatch                    (portableS.S: L73-L95)
              ├── cpsid i                        (Khóa ngắt)
              ├── RunningVar = ReadyVar          (Cập nhật Task mới chuẩn bị chạy)
              │
@@ -2336,7 +2361,7 @@ WaitEvent() (event.c: L260) HOẶC Schedule() (task.c: L494)
              │       ├── CallLevel = TCL_PREPOST (0x08)
              │       push {r0-r3, lr}
              │       │
-             │       ├──► PreTaskHook()         (app.c: L455 ──► Ghi nhận Timestamp bắt đầu chạy)
+             │       ├──► PreTaskHook()         (app.c: L747-L754 ──► nếu bật USE_TRACE: GetTaskID(&TaskID) + Trace_PerfStart(TaskID))
              │       │
              │       pop {r0-r3, lr}
              │       └── CallLevel = savedLevel
@@ -2348,6 +2373,7 @@ WaitEvent() (event.c: L260) HOẶC Schedule() (task.c: L494)
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [GIAI ĐOẠN 3: PHÁT HIỆN SAI PHẠM OS API ──► KÍCH HOẠT ERRORHOOK: HỘP ĐEN PHÁP Y, DEM/DTC & DET]
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+─── [CONTEXT: Task / ISR (ercd != E_OK) -> CallLevel = TCL_ERROR (0x04)] ───────────────────────────
 Task / ISR gọi OS API bất kỳ (Vd: ActivateTask, WaitEvent, SetRelAlarm...)
    │
    ▼
@@ -2359,27 +2385,15 @@ ActivateTask(TaskID)  (as/com/as.infrastructure/system/kernel/askar/kernel/task.
 OSErrorOne(ActivateTask, TaskID)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L94)
    ├── if (ercd != E_OK)
    │      ├── Irq_Save(mask)
-   │      ├── _errorhook_svcid = OSServiceId_ActivateTask (Lưu Service ID = 1)
+   │      ├── _errorhook_svcid = OSServiceId_ActivateTask (kernel.h: L66 -> Service ID = 0)
    │      ├── OSError_ActivateTask_TaskID() = TaskID      (Lưu TaskID lỗi vào union _ErrorHook_Par)
    │      ├── CallLevel = TCL_ERROR (0x04)                (Ngăn chặn đệ quy vô hạn)
    │      │
-   │      ├──► ErrorHook(ercd)  (as/release/ascore/app/app.c: L418)
-   │      │       ├── service_id = OSErrorGetServiceId()
-   │      │       │
-   │      │       ├── 1. [DEV / TESTING] Chuyển tiếp lỗi phát triển sang DET:
-   │      │       │      Det_ReportError(MODULE_ID_OS, 0, (uint8)service_id, (uint8)ercd)
-   │      │       │
-   │      │       ├── 2. [PRODUCTION / FLEET] Báo lỗi chẩn đoán xe sang DEM để sinh mã lỗi DTC:
-   │      │       │      Dem_SetEventStatus(DemConf_DemEventParameter_OS_Failure, DEM_EVENT_STATUS_FAILED)
-   │      │       │
-   │      │       ├── 3. [BLACKBOX FORENSIC] Chụp ảnh đóng băng (Freeze Frame Snapshot):
-   │      │       │      Lưu {TaskID, ServiceID, Params, PC, LR, Timestamp} vào Non-Init RAM / NVRAM
-   │      │       │
-   │      │       ├── 4. [SELF-HEALING / RECOVERY] Cơ chế tự phục hồi:
-   │      │       │      if (ercd == E_OS_LIMIT) ──► Flush CAN Buffer / Notify WdgM / Restart Subsystem
-   │      │       │
-   │      │       └── 5. [FUNCTIONAL SAFETY ASIL-D] Đưa về Safe State nếu lỗi chí mạng:
-   │      │              if (ercd == E_OS_CALLEVEL || ercd == E_OS_RESOURCE) ──► ShutdownOS(ercd)
+   │      ├──► ErrorHook(ercd)  (as/release/ascore/app/app.c: L703-L745)
+   │      │       ├── Thực tế trong `ascore`:
+   │      │       │     ├── ASLOG(OS, ...) ghi log tên Service + mã lỗi ercd
+   │      │       │     └── if(E_OS_CALLEVEL == ercd) { ShutdownOS(E_OS_CALLEVEL); } (`app.c: L739-L742`)
+   │      │       └── (Trên ECU sản xuất chuẩn AUTOSAR/ISO 26262: có thể bổ sung `Det_ReportError`, `Dem_SetEventStatus`, lưu Blackbox NVRAM hoặc gọi `ShutdownOS(ercd)` tùy mức ASIL)
    │      │
    │      ├── CallLevel = savedLevel
    │      └── Irq_Restore(mask)
@@ -2388,19 +2402,19 @@ OSErrorOne(ActivateTask, TaskID)  (as/com/as.infrastructure/system/kernel/askar/
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [GIAI ĐOẠN 4: LỖI CHÍ MẠNG HOẶC TẮT MÁY ──► KÍCH HOẠT SHUTDOWNHOOK & SAFE STATE]
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Phát hiện Stack Overflow trong PostTaskHook() HOẶC Nhận tín hiệu Ignition OFF
+─── [CONTEXT: ShutdownOS(Error) -> CallLevel = TCL_SHUTDOWN (0x20) -> Irq_Disable() -> while(1);] ─
+Phát hiện lỗi nghiêm trọng (`E_OS_CALLEVEL` trong `ErrorHook`) HOẶC Nhận lệnh tắt ECU (`ShutdownOS`)
    │
    ▼
-ShutdownOS(E_OS_SYS_STACK)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L211)
+ShutdownOS(E_OS_CALLEVEL)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L211)
    │
-   ├──► OSShutdownHook(Error)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L165)
+   ├──► OSShutdownHook(Error)  (as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h: L166)
    │       ├── Irq_Save(mask)
    │       ├── CallLevel = TCL_SHUTDOWN (0x20)
    │       │
-   │       ├──► ShutdownHook(Error)  (as/release/ascore/app/app.c: L448)
-   │       │       ├── Đưa cơ cấu chấp hành về Fail-Safe (Ngắt Inverter motor, mở rơ-le cao áp)
-   │       │       ├── Đồng bộ khẩn cấp DTC vào Flash/EEPROM (NvM_WriteAll)
-   │       │       └── Can_SetControllerMode(CAN_CS_SLEEP)
+   │       ├──► ShutdownHook(Error)  (as/release/ascore/app/app.c: L764-L769)
+   │       │       ├── Thực tế trong `ascore`: `printf("ShutdownHook(%X)\n",ercd);` & `asAssert(0);`
+   │       │       └── (Trên ECU sản xuất: ngắt cơ cấu chấp hành về Fail-Safe, đồng bộ NvM/Sleep CAN)
    │       │
    │       ├── CallLevel = savedLevel
    │       └── Irq_Restore(mask)
@@ -2415,7 +2429,7 @@ ShutdownOS(E_OS_SYS_STACK)  (as/com/as.infrastructure/system/kernel/askar/kernel
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Tách Kernel vs App (chủ đạo):** Nhân `askar` dùng chung cho mọi ECU, không thể viết cứng code ngắt rơ-le hay soi Stack vào `kernel.c`.<br>• **Ràng buộc RAM & Tốc độ:** Hook chạy ngay trong lúc chuyển ngữ cảnh/lỗi nên không cấp Stack riêng mà dùng chung Kernel Stack. |
+| **1. Nguyên nhân chủ đạo** | • **Tách Kernel vs App (chủ đạo):** Nhân `askar` dùng chung cho mọi ECU, không thể viết cứng code soi tràn Stack hay cắt tải vào `kernel.c` $\Rightarrow$ phải mở 5 điểm cắm callback (`StartupHook`, `Pre/PostTaskHook`, `ErrorHook`, `ShutdownHook`) sang `app.c`.<br>• **Ràng buộc RAM & Tốc độ:** Hook chạy ngay trong lúc chuyển ngữ cảnh/lỗi nên không cấp Stack riêng $\Rightarrow$ dùng ké Stack hiện hành, đồng thời khóa ngắt và nâng `CallLevel` để chống đệ quy. |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 — Điểm neo trong Kernel (`OS*Hook`):** Khóa ngắt (`Irq_Save`), gán `CallLevel` trên RAM để cấm gọi đệ quy hoặc gọi API gây ngủ (`WaitEvent()`).<br>• **Chặng 2 — Nghiệp vụ an toàn ở `app.c`:** `StartupHook` gieo Stack Watermark `0xDEADBEEFU`; `Pre/PostTaskHook` kiểm tra tràn Stack; `ErrorHook` ghi `Det`/`Dem`; `ShutdownHook` đưa về Safe State + `NvM_WriteAll()` trước khi `while(1);`. |
 | **3. Lợi ích đạt được** | • **Kernel sạch, tái sử dụng 100%:** Đổi dự án xe không cần sửa mã nguồn nhân RTOS.<br>• **Đạt chuẩn an toàn ASIL-D:** Giám sát được mọi chuyển đổi Task, lỗi API và tràn Stack mà không tốn thêm RAM cấp Stack riêng. |
 
@@ -2425,7 +2439,7 @@ ShutdownOS(E_OS_SYS_STACK)  (as/com/as.infrastructure/system/kernel/askar/kernel
 
 #### 1. `StartupHook()` — Khởi Tạo Toàn Vẹn Hệ Thống Trước Giờ G
 * **Đặc tả SWS:** Được gọi tự động trong hàm `StartOS()` ngay sau khi toàn bộ cấu trúc dữ liệu nội bộ của OS đã được khởi tạo hoàn tất, nhưng **ngay trước khi Scheduler chọn và kích hoạt Task đầu tiên**.
-* **Call-site thực tế trong mã nguồn C ([`kernel.c: L183-L209`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L209)):**
+* **Call-site thực tế trong mã nguồn C ([`kernel.c: L183-L209`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L209)):**
   ```c
   /* as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c */
   void StartOS ( AppModeType Mode )
@@ -2465,7 +2479,7 @@ ShutdownOS(E_OS_SYS_STACK)  (as/com/as.infrastructure/system/kernel/askar/kernel
 
 #### 2. `ShutdownHook(StatusType Error)` — Chuyển Hệ Thống Về Trạng Thái An Toàn (Safe State)
 * **Đặc tả SWS:** Được kích hoạt khi ứng dụng hoặc Kernel chủ động gọi `ShutdownOS(StatusType Error)`. Đây là hành động một chiều (One-way operation) — sau khi Hook này thực thi xong, hệ điều hành sẽ vô hiệu hóa ngắt toàn cục và dừng hẳn CPU.
-* **Call-site thực tế trong mã nguồn C ([`kernel.c: L211-L218`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L211-L218)):**
+* **Call-site thực tế trong mã nguồn C ([`kernel.c: L211-L218`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L211-L218)):**
   ```c
   /* as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c */
   void ShutdownOS( StatusType Error )
@@ -2515,16 +2529,16 @@ Trong toàn bộ kiến trúc nhân `askar`, `PostTaskHook()` được cài đ�
        (Gọi trực tiếp trong C)                             (Trong knl_dispatch_entry)                           (Trong EnterISR trước khi vào ngắt)
 ```
 
-1. **Kịch bản 1 — Task Tự Nguyện Kết Thúc (Tầng C: [`task.c: L280`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L280) & [`L429`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L429)):**
+1. **Kịch bản 1 — Task Tự Nguyện Kết Thúc (Tầng C: [`task.c: L280`](../../as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L280) & [`L429`](../../as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L429)):**
    - Khi Task gọi `TerminateTask()` hoặc `ChainTask()`, Task đó sẽ chuyển sang `SUSPENDED`.
    - Kernel gọi trực tiếp macro `OSPostTaskHook()` trong C để kiểm tra ngăn xếp lần cuối trước khi chuyển `RunningVar = NULL` và gọi `Os_PortStartDispatch()`.
 
-2. **Kịch bản 2 — Task Ngủ hoặc Nhường Quyền (Hợp ngữ Dispatcher: [`portableS.S: L118`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L118)):**
+2. **Kịch bản 2 — Task Ngủ hoặc Nhường Quyền (Hợp ngữ Dispatcher: [`portableS.S: L118`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L118)):**
    - Khi Task gọi `WaitEvent()` hoặc `Schedule()`, Task chưa chết (`RunningVar != NULL`) mà chỉ tạm thời rời khỏi `RUNNING`.
    - Lệnh `Os_PortDispatch()` kích hoạt ngoại lệ phần cứng PendSV $\rightarrow$ nhảy vào `knl_dispatch_entry`.
    - Hợp ngữ cất `{r4-r11}`, lưu `sp`, và thực thi lệnh `bl PostTaskHook`!
 
-3. **Kịch bản 3 — Task Bị Cướp Quyền Bởi Ngắt Phần Cứng (Hợp ngữ ISR Cat 2: [`portableS.S: L158`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L158)):**
+3. **Kịch bản 3 — Task Bị Cướp Quyền Bởi Ngắt Phần Cứng (Hợp ngữ ISR Cat 2: [`portableS.S: L158`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L158)):**
    - Khi một ngắt phần cứng ISR Cat 2 xuất hiện chèn ngang Task đang chạy, vi điều khiển nhảy vào hàm `EnterISR`.
    - Tại đây, CPU cất ngữ cảnh Task cũ, tráo sang ngăn xếp hệ thống `knl_system_stack_top`, và ngay lập tức gọi `bl PostTaskHook` trước khi cho phép mã ngắt chạy!
 
@@ -2532,9 +2546,9 @@ Trong toàn bộ kiến trúc nhân `askar`, `PostTaskHook()` được cài đ�
 
 ##### 🔍 Luồng Kích Hoạt Của `PreTaskHook()` Trong Hợp Ngữ `portableS.S: L89`:
 * Bất kể Task mới được chọn đến từ Bootloader (`StartOS`), sau `TerminateTask()`, sau `WaitEvent()`, hay sau khi ngắt ISR2 kết thúc:
-* Bộ điều phối hợp ngữ đều hội tụ về nhãn **`knl_start_dispatch`** ([`portableS.S: L71-L96`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L71-L96)):
+* Bộ điều phối hợp ngữ đều hội tụ về nhãn **`knl_start_dispatch`** ([`portableS.S: L71-L96`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S#L71-L96)):
   1. Gán `RunningVar = ReadyVar` (Cập nhật con trỏ Task sắp chạy).
-  2. Đặt `CallLevel = TCL_PREPOST (8)`.
+  2. Đặt `CallLevel` bằng `TCL_PREPOST` (`8`).
   3. Bảo vệ thanh ghi Scratch `{r0-r3, lr}`.
   4. Thực thi lệnh `bl PreTaskHook`!
   5. Sau khi `PreTaskHook()` hoàn tất, nạp lại con trỏ `SP` của Task mới từ `pTaskVar->sp` và nhảy `bx r1` vào thực thi Task mới!
@@ -2548,14 +2562,14 @@ Trong toàn bộ kiến trúc nhân `askar`, `PostTaskHook()` được cài đ�
 
 #### 4. `ErrorHook(StatusType ercd)` — Điểm Bẫy & Tập Trung Lỗi Toàn Hệ Điều Hành
 * **Đặc tả SWS:** Được tự động kích hoạt bất cứ khi nào một API của OS phát hiện tham số không hợp lệ, vi phạm ngữ cảnh gọi, hoặc tràn tài nguyên dẫn tới mã trả về khác `E_OK`.
-* **Cơ chế nhúng mã nguồn qua Macro `OSErrorX` ([`kernel_internal.h: L79-L148`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L79-L148)):**  
+* **Cơ chế nhúng mã nguồn qua Macro `OSErrorX` ([`kernel_internal.h: L79-L148`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L79-L148)):**  
   Trong nhân `askar`, mã nguồn của từng API không tự viết tay logic gọi `ErrorHook`. Thay vào đó, nó sử dụng bộ 4 Macro sinh mã tự động theo số lượng tham số đầu vào:
   - `OSErrorNone(api)`: Áp dụng cho API không tham số (Vd: `TerminateTask`, `Schedule`).
   - `OSErrorOne(api, param)`: Áp dụng cho API 1 tham số (Vd: `ActivateTask`, `CancelAlarm`, `GetResource`).
   - `OSErrorTwo(api, param0, param1)`: Áp dụng cho API 2 tham số (Vd: `SetEvent`, `GetEvent`, `GetAlarmBase`).
   - `OSErrorThree(api, param0, param1, param2)`: Áp dụng cho API 3 tham số (Vd: `SetRelAlarm`, `SetAbsAlarm`).
 
-  *Ví dụ minh họa luồng gọi trong [`task.c: L203`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L203):*
+  *Ví dụ minh họa luồng gọi trong [`task.c: L203`](../../as/com/as.infrastructure/system/kernel/askar/kernel/task.c#L203):*
   ```c
   StatusType ActivateTask(TaskType TaskID)
   {
@@ -2577,7 +2591,7 @@ Trong toàn bộ kiến trúc nhân `askar`, `PostTaskHook()` được cài đ�
 
 Một trong những bài toán hóc búa nhất của hệ điều hành Real-Time là: **"Làm thế nào để hệ thống không bị treo hoặc tràn Stack do đệ quy vô hạn khi hàm xử lý lỗi lại tiếp tục gây ra lỗi?"**
 
-Hệ điều hành `askar` giải quyết bài toán này bằng cơ chế **Kernel Call Level State Machine** định nghĩa tại [`kernel_internal.h: L57-L68`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L57-L68):
+Hệ điều hành `askar` giải quyết bài toán này bằng cơ chế **Kernel Call Level State Machine** định nghĩa tại [`kernel_internal.h: L57-L68`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel_internal.h#L57-L68):
 
 ```c
 #define TCL_NULL        ((unsigned int) 0x00)   /* Mức không hợp lệ */
@@ -2629,17 +2643,17 @@ Toàn bộ các lệnh gọi Hook trong Kernel đều bắt buộc tuân theo m�
    }
    ```
 5. Vì lúc này `CallLevel` đang là `TCL_ERROR` (khác `TCL_TASK`), lệnh `WaitEvent()` lập tức trả về `E_OS_CALLEVEL`.
-6. Tuy nhiên, trước khi gọi `ErrorHook` lần 2, macro `OSErrorOne` kiểm tra thấy `CallLevel == TCL_ERROR`, hệ thống **tuyệt đối không cho phép kích hoạt lồng `ErrorHook`**. Nhờ đó, ngăn chặn triệt để thảm họa tràn Stack do đệ quy lặp vô tận (Infinite Stack Overflow)!
+6. Tuy nhiên, trước khi gọi `ErrorHook` lần 2, macro `OSErrorOne` kiểm tra thấy `CallLevel` đang bằng `TCL_ERROR`, hệ thống **tuyệt đối không cho phép kích hoạt lồng `ErrorHook`**. Nhờ đó, ngăn chặn triệt để thảm họa tràn Stack do đệ quy lặp vô tận (Infinite Stack Overflow)!
 
 ---
 
 ### 7.4 🔍 Cơ Chế Bắt & Chẩn Đoán Lỗi Tập Trung: `OSErrorGetServiceId` & Union `_ErrorHook_Par`
 
-Khi `ErrorHook(ercd)` được gọi, tham số duy nhất truyền trực tiếp qua thanh ghi CPU là mã lỗi `StatusType ercd` (Vd: `E_OS_ID = 2`, `E_OS_LIMIT = 4`, `E_OS_CALLEVEL = 8`).  
+Khi `ErrorHook(ercd)` được gọi, tham số duy nhất truyền trực tiếp qua thanh ghi CPU là mã lỗi `StatusType ercd` (Vd: `E_OS_ID` bằng `2`, `E_OS_LIMIT` bằng `4`, `E_OS_CALLEVEL` bằng `8`).  
 Tuy nhiên, để chẩn đoán xem **API nào đã gây ra lỗi** và **tham số truyền vào là gì**, OSEK và AUTOSAR OS cung cấp một cơ chế phản chiếu (Reflection) tinh vi mà không làm tiêu tốn bộ nhớ động Heap.
 
 #### 1. Cấu Trúc Hợp Nhất (Union Type) Tiết Kiệm RAM Tuyệt Đối
-Trong [`as/com/as.infrastructure/system/kernel/askar/include/kernel.h: L155-L170`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L155-L170), Kernel định nghĩa kiểu `union _ErrorHook_Par`:
+Trong [`as/com/as.infrastructure/system/kernel/askar/include/kernel.h: L155-L170`](../../as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L155-L170), Kernel định nghĩa kiểu `union _ErrorHook_Par`:
 
 ```c
 /* as/com/as.infrastructure/system/kernel/askar/include/kernel.h */
@@ -2668,7 +2682,7 @@ extern _ErrorHook_Par  _errorhook_par1, _errorhook_par2, _errorhook_par3;
 * **Ưu điểm kiến trúc:** Bất kể hàm API có nhận vào con trỏ struct phức tạp hay số nguyên 8-bit, toàn bộ dữ liệu lưu vết chỉ chiếm đúng **3 x 4 = 12 Bytes RAM** trên toàn bộ hệ thống!
 
 #### 2. Hệ Thống Macro Bóc Tách Chẩn Đoán (Diagnostic Retrieval Macros)
-Tại [`kernel.h: L97-L123`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L97-L123), Kernel cung cấp các macro chuẩn hóa:
+Tại [`kernel.h: L97-L123`](../../as/com/as.infrastructure/system/kernel/askar/include/kernel.h#L97-L123), Kernel cung cấp các macro chuẩn hóa:
 ```c
 #define OSErrorGetServiceId()                   (_errorhook_svcid)
 
@@ -3005,13 +3019,13 @@ Khi lần theo chuỗi gọi trong codebase `Study_AUTOSAR`, ta thấy một th�
 
 ##### 2. 4 Bằng Chứng Pháp Y Khẳng Định Sự Ràng Buộc Giữa `Port.c` Và `Port_Cfg.h`
 1. **Bằng chứng Kiểu Dữ Liệu Struct (`Type Dependency`):**
-   * Trong [Port.c: L53](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L53): `static Port_ConfigType * _configPtr = NULL;`
-   * Trong [Port.c: L98](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L98): `void Port_Init(const Port_ConfigType *configType)`
-   * Kiểu struct `Port_ConfigType` hoàn toàn **không** được khai báo trong `Port.c` hay `Port.h`, mà nằm tại [Port_ConfigTypes.h: L83-L95](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Port_ConfigTypes.h#L83-L95). Nếu không có chuỗi include bắc cầu từ `Port_Cfg.h`, trình biên dịch C (GCC) sẽ văng lỗi ngay lập tức: `error: unknown type name 'Port_ConfigType'`.
+   * Trong [Port.c: L53](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L53): `static Port_ConfigType * _configPtr = NULL;`
+   * Trong [Port.c: L98](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L98): `void Port_Init(const Port_ConfigType *configType)`
+   * Kiểu struct `Port_ConfigType` hoàn toàn **không** được khai báo trong `Port.c` hay `Port.h`, mà nằm tại [Port_ConfigTypes.h: L83-L95](../../as/com/as.application/board.stm32f107vc/common/Port_ConfigTypes.h#L83-L95). Nếu không có chuỗi include bắc cầu từ `Port_Cfg.h`, trình biên dịch C (GCC) sẽ văng lỗi ngay lập tức: `error: unknown type name 'Port_ConfigType'`.
 2. **Bằng chứng Macro Tiền Biên Dịch (`Preprocessor Macro Check`):**
-   * Trong [Port.c: L56](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L56): `#if (PORT_DEV_ERROR_DETECT == STD_ON)`
-   * Trong [Port.c: L130](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L130): `#if (PORT_SET_PIN_DIRECTION_API == STD_ON)`
-   * Hai macro này được định nghĩa trực tiếp tại [Port_Cfg.h: L28-L29](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Port_Cfg.h#L28-L29). `Port.c` sử dụng các macro này để đóng/mở mã nguồn runtime.
+   * Trong [Port.c: L56](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L56): `#if (PORT_DEV_ERROR_DETECT == STD_ON)`
+   * Trong [Port.c: L130](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L130): kiểm tra `#if` xem `PORT_SET_PIN_DIRECTION_API` có bằng `STD_ON` hay không.
+   * Hai macro này được định nghĩa trực tiếp tại [Port_Cfg.h: L28-L29](../../as/com/as.application/board.stm32f107vc/common/Port_Cfg.h#L28-L29). `Port.c` sử dụng các macro này để đóng/mở mã nguồn runtime.
 3. **Bằng chứng Cơ Chế Build System & Đường Dẫn Include (`-I` Flags):**
    * File `Port.c` là mã tĩnh dùng chung cho mọi board STM32 (`arch/stm32f1/mcal/Port.c`).
    * File `Port_Cfg.h` là mã cấu hình riêng cho từng board (nằm trong thư mục board, ví dụ `board.stm32f107vc/common/Port_Cfg.h` hoặc `board.posix/common/Port_Cfg.h`).
@@ -3064,7 +3078,7 @@ Sự vắng mặt này là một **quyết định thiết kế có chủ đích
 ```
 
 **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**  
-Hãy kiểm chứng file [as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c: L220-L285](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L220-L285). Toàn bộ các driver MCAL được khởi tạo bằng lời gọi hàm trực tiếp tường minh, nhận cấu hình tĩnh từ struct `ConfigPtr`, không hề qua bất kỳ macro đăng ký trung gian nào:
+Hãy kiểm chứng file [as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c: L220-L285](../../as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L220-L285). Toàn bộ các driver MCAL được khởi tạo bằng lời gọi hàm trực tiếp tường minh, nhận cấu hình tĩnh từ struct `ConfigPtr`, không hề qua bất kỳ macro đăng ký trung gian nào:
 
 ```c
 // File: as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c
@@ -3403,7 +3417,7 @@ Thực thi bên trong Task khởi động đầu tiên (vd: `Task_Startup` hoặ
     * **Chức năng:** Kích hoạt chân reset nội của vi điều khiển bằng lệnh phần mềm (Software System Reset) hoặc chuyển vi điều khiển vào trạng thái tiết kiệm điện năng.
 
 * **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**
-  * Trong [Mcu.c: L180-L240](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c#L180-L240): Bật HSE, kiểm tra cờ `RCC_FLAG_HSERDY`, kích hoạt PLL với hệ số nhân 9 (`RCC_PLLMul_9` cho 72MHz) và chờ cờ `RCC_FLAG_PLLRDY` trước khi cấp cho hệ thống.
+  * Trong [Mcu.c: L180-L240](../../as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c#L180-L240): Bật HSE, kiểm tra cờ `RCC_FLAG_HSERDY`, kích hoạt PLL với hệ số nhân 9 (`RCC_PLLMul_9` cho 72MHz) và chờ cờ `RCC_FLAG_PLLRDY` trước khi cấp cho hệ thống.
 
 ---
 
@@ -3454,14 +3468,14 @@ Thực thi bên trong Task khởi động đầu tiên (vd: `Task_Startup` hoặ
     * **Chức năng:** Quét lại toàn bộ các chân không cho phép thay đổi hướng runtime và nạp lại giá trị hướng ban đầu, bảo vệ ECU trước lỗi nhiễu điện từ làm biến đổi thanh ghi.
 
 * **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**
-  * Trên STM32F1, [Port.c: L116-L119](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L116-L119) nạp cấu hình remap PinMux AFIO:
+  * Trên STM32F1, [Port.c: L116-L119](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c#L116-L119) nạp cấu hình remap PinMux AFIO:
     ```c
     for (int portIndex = 0; portIndex < configType->remapCount; portIndex++) {
         GPIO_PinRemapConfig(configType->remaps[portIndex], ENABLE);
     }
     ```
-  * Cấu hình board STM32F107VC trong [Port_Cfg.c: L22-L27](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Port_Cfg.c#L22-L27) dồn kênh chân CAN1 sang PB8/PB9: `const uint32 remaps[] = { GPIO_Remap2_CAN1 };`.
-  * Trên chip NXP MPC56xx, [Port.c: L98](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/mpc56xx/mcal/Port.c#L98) ghi trực tiếp vào thanh ghi dồn kênh SIU: `SIU.PCR[configType->padConfig[i].pinId].R = configType->padConfig[i].regV;`.
+  * Cấu hình board STM32F107VC trong [Port_Cfg.c: L22-L27](../../as/com/as.application/board.stm32f107vc/common/Port_Cfg.c#L22-L27) dồn kênh chân CAN1 sang PB8/PB9 qua mảng `remaps[]` chứa phần tử `GPIO_Remap2_CAN1`.
+  * Trên chip NXP MPC56xx, [Port.c: L98](../../as/com/as.infrastructure/arch/mpc56xx/mcal/Port.c#L98) ghi trực tiếp vào thanh ghi dồn kênh SIU: `SIU.PCR[configType->padConfig[i].pinId].R = configType->padConfig[i].regV;`.
 
 ---
 
@@ -3493,7 +3507,7 @@ Thực thi bên trong Task khởi động đầu tiên (vd: `Task_Startup` hoặ
     * **Chức năng:** Đọc trạng thái hiện tại của chân, đảo ngược mức logic và ghi ngược lại phần cứng, trả về giá trị logic mới.
 
 * **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**
-  * Trong [Dio.c: L105-L140](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L105-L140):
+  * Trong [Dio.c: L105-L140](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L105-L140):
     ```c
     Dio_PortLevelType Dio_ReadPort(Dio_PortType portId) {
         return GPIO_ReadInputData(GPIO_ports[portId]); // Đọc thanh ghi IDR
@@ -3561,7 +3575,7 @@ Thực thi bên trong Task khởi động đầu tiên (vd: `Task_Startup` hoặ
     * **Chức năng:** Báo cáo trạng thái bận/rỗi (`MEMIF_BUSY`, `MEMIF_IDLE`) và kết quả tác vụ gần nhất (`MEMIF_JOB_OK`, `MEMIF_JOB_FAILED`).
 
 * **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**
-  * Trong [Flash.c: L35-L65](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Flash.c#L35-L65): Mở khóa Flash Controller qua `FLASH_Unlock()`, xóa cờ trạng thái `FLASH_ClearFlag`, và điều khiển hàm `FlashErase()`, `FlashWrite()`.
+  * Trong [Flash.c: L35-L65](../../as/com/as.infrastructure/arch/stm32f1/mcal/Flash.c#L35-L65): Mở khóa Flash Controller qua `FLASH_Unlock()`, xóa cờ trạng thái `FLASH_ClearFlag`, và điều khiển hàm `FlashErase()`, `FlashWrite()`.
 
 ---
 
@@ -3644,7 +3658,7 @@ Thực thi bên trong Task khởi động đầu tiên (vd: `Task_Startup` hoặ
     * **Chức năng:** Khi Mailbox nhận frame hoặc truyền xong, ngắt phần cứng nhảy vào, đọc frame, xóa cờ ngắt và gọi ngược lên tầng trên qua `CanIf_RxIndication()` hoặc `CanIf_TxConfirmation()`.
 
 * **Minh chứng mã nguồn thực tế trong `Study_AUTOSAR` (`parai/as`):**
-  * Trong [Can.c: L125-L165](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L125-L165):
+  * Trong [Can.c: L125-L165](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L125-L165):
     ```c
     canHw->MCR = CAN_MCR_INRQ; // Vào chế độ Init
     canHw->BTR = (tq_sjw << 24) | (tq_ts2 << 20) | (tq_ts1 << 16) | (brp - 1); // Nạp Bit Timing
@@ -3734,31 +3748,52 @@ TASK(Task_BlinkLED) {
 
 ---
 
-## 13. Bộ Câu Hỏi Phỏng Vấn (Q&A 3 Levels)
+## 13. Bộ Câu Hỏi Phỏng Vấn (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)
 
-**🟢 Level 1: Newbie Interview**
-* **Câu hỏi:** Tại sao các chuyên gia khuyên không được viết vòng lặp vô tận `while(1)` bên trong một Basic Task?
-* **Trả lời:** Basic Task trong OSEK không có trạng thái Waiting (Không có `WaitEvent`). Nếu lập trình `while(1)`, Basic Task đó sẽ "ăn" toàn bộ CPU vĩnh viễn. Các Task ưu tiên thấp hơn không bao giờ được chạy. Cuối cùng Watchdog phần cứng sẽ phát hiện MCU bị đơ và thực hiện Hardware Reset xe.
+**🟢 Level 1: Basic Task vs Thread RTOS**
+* **Câu hỏi:** Ở FreeRTOS/Linux em quen viết mỗi Task là một vòng `while(1)` chạy mãi rồi `vTaskDelay` hoặc ngủ chờ. Sao sang AUTOSAR lại hay cấm viết `while(1)` trong Basic Task?
+* **Gợi ý trả lời:** Basic Task theo chuẩn OSEK là mô hình **chạy một mạch tới cuối rồi thoát** (`TerminateTask()`), không có trạng thái Waiting (`WaitEvent`) và có thể dùng chung stack hệ thống. Nếu viết `while(1)`, Task đó sẽ chiếm CPU vĩnh viễn không bao giờ trả stack, làm toàn bộ Task ưu tiên thấp hơn chết đói cho đến khi Watchdog reset cả ECU.
 
-**🟡 Level 2: Intermediate Interview**
-* **Câu hỏi:** Giải thích sự khác biệt kiến trúc giữa ISR Cat 1 và ISR Cat 2? Hãy cho ví dụ thực tế trên xe.
-* **Trả lời:**
-  * **ISR Cat 1:** Bỏ qua hệ điều hành (Bypass OS Wrapper), nhảy thẳng vào hàm xử lý. Tốc độ thực thi cực nhanh (Độ trễ ns). Dùng cho ngắt khẩn cấp cứu mạng hoặc ngắt chu kỳ siêu ngắn (như điều khiển PWM Inverter của xe điện - chu kỳ ngắt 50us). Tuyệt đối cấm gọi OS API bên trong Cat 1.
-  * **ISR Cat 2:** Phải thông qua OS (Có OS Wrapper lưu/khôi phục Register Context). Trễ hơn nhưng an toàn. Được phép gọi OS API như `SetEvent` để đánh thức Task phía trên. Dùng cho ngắt mạng CAN, báo nhận UART/SPI.
+**🟡 Level 2: Ngắt phần cứng (ISR Cat 1 vs Cat 2)**
+* **Câu hỏi:** Làm bare-metal/RTOS em hay viết ngắt UART/CAN đẩy thẳng vào queue trong ISR. Sang AUTOSAR có 2 loại ngắt là Cat 1 và Cat 2 — khi nào dùng loại nào, và tại sao không biến hết thành Cat 1 cho nhanh?
+* **Gợi ý trả lời:**
+  * **ISR Cat 1:** Bỏ qua OS hoàn toàn để đạt độ trễ nano-giây (ví dụ ngắt PWM điều khiển động cơ 50µs), **cấm tuyệt đối** gọi API của OS (`ActivateTask`, `SetEvent`) vì sẽ làm hỏng con trỏ stack trả về (HardFault).
+  * **ISR Cat 2:** Đi qua lớp bọc OS nên được phép gọi `SetEvent` / `ActivateTask` đánh thức Task xử lý nặng bên trên (mô hình Top-Half / Bottom-Half cho CAN, SPI, UART) và cho phép OS đổi sang Task ưu tiên cao ngay khi thoát ngắt.
 
-**🔴 Level 3: Expert / Architect Interview**
-* **Câu hỏi:** Khi một hệ điều hành đa nhiệm thông thường sử dụng Mutex, việc gọi `Lock()` có thể gây Context Switch. Tuy nhiên, trong AUTOSAR OS, điều gì xảy ra ở mức Assembly/Kernel khi một Task gọi `GetResource()`? Tại sao chuyên gia lại nói "Không có Context Switch"? Hành vi này là mặc định hay cần phải cấu hình?
-* **Trả lời:** 
-  1. **Hành vi MẶC ĐỊNH BẮT BUỘC 100% (Hard-wired)**: Khác với RTOS thông thường (FreeRTOS, POSIX) nơi Mutex mặc định là *Sleeping/Blocking Lock* (tranh chấp sẽ chuyển Task sang trạng thái Blocked và gây Context Switch; muốn dùng Ceiling Mutex phải chủ động cấu hình riêng), trong AUTOSAR OS, OSEK PCP (thực chất là **Immediate Priority Ceiling Protocol - IPCP**) là **cơ chế duy nhất và bắt buộc cứng** theo chuẩn ISO 17356-3. Không thể cấu hình sang Blocking Mutex và Kernel hoàn toàn không có hàng đợi chờ (Wait Queue) cho Resource.
-  2. **Tại sao KHÔNG có Context Switch ở `GetResource()`?**
-     * **Bản chất toán học (Zero Contention)**: Do $\text{Ceiling}(R) \ge \max(\text{Priority})$, khi Task ưu tiên thấp giữ Resource thì độ ưu tiên của nó đã được nâng lên chặn đứng mọi Task khác. Đến khi một Task bất kỳ giành được CPU để chạy tới lệnh `GetResource(R)`, thì Resource $R$ **chắc chắn 100% đã được giải phóng từ trước đó**.
-     * **Bản chất Assembly/Kernel**: Tại [`GetResource.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/freeosek/src/GetResource.c#L150-L178), hệ điều hành chỉ tốn vài chu kỳ lệnh CPU ($O(1)$) để ghi đè con trỏ/thanh ghi chứa `ActualPriority` của Task hiện tại lên mức Ceiling Priority của Resource. CPU nghiễm nhiên tiếp tục thuộc về Task hiện tại, **tuyệt đối không có Context Switch** (không lưu/khôi phục Stack, không đổi con trỏ lệnh PC).
-  3. **Context Switch chỉ có thể xảy ra ở đâu?**: Chỉ tiềm ẩn tại [`ReleaseResource.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/freeosek/src/ReleaseResource.c#L186-L202), khi Task trả Resource, độ ưu tiên bị hạ về mức cũ và Kernel gọi `Schedule()` để nhường CPU cho Task ưu tiên cao hơn đang chực chờ trong Ready Queue.
+**🔴 Level 3: Mutex RTOS vs Priority Ceiling (`GetResource`)**
+* **Câu hỏi:** Trên FreeRTOS/Linux khi 2 thread tranh nhau một tài nguyên dùng chung, gọi `Lock` có thể khiến thread bị ngủ và gây Context Switch. Sao trong AUTOSAR OS, khi gọi `GetResource` lại nói không bao giờ có Context Switch ở bước lấy khóa?
+* **Gợi ý trả lời:**
+  1. **Cơ chế bắt buộc cứng (IPCP — Immediate Priority Ceiling Protocol):** Khác với Mutex ngủ/chờ trên FreeRTOS/POSIX, AUTOSAR OS không có hàng đợi chờ cho Resource.
+  2. **Vì sao không có Context Switch ở `GetResource`:** Khi một Task ưu tiên thấp đang giữ Resource $R$, độ ưu tiên của nó lập tức được nâng lên bằng mức trần `Ceiling(R)` ($\ge$ mọi Task có thể dùng $R$). Do đó mọi Task khác dùng $R$ đều bị chặn không thể giành CPU; tới lúc một Task nào đó chạy được tới lệnh `GetResource`, chắc chắn 100% $R$ đã rảnh sẵn. Kernel chỉ tốn vài chu kỳ CPU nâng mức ưu tiên hiện tại của Task trong `GetResource`, **không đổi stack, không đổi PC**.
+  3. **Context Switch chỉ xảy ra ở `ReleaseResource`:** Khi Task nhả Resource, độ ưu tiên hạ về mức ban đầu và Kernel gọi `Schedule()` để nhường CPU cho Task ưu tiên cao hơn đang chờ trong Ready Queue.
 
 ---
-> **Báo cáo Kỹ Nghệ Nâng Cấp Document:**
-> - Tài liệu đã được đại tu lên mức **Universal Learning Resource**.
-> - Nội dung đã bao quát 100% Acronyms yêu cầu (OSEK, VDX, MCAL, ISR, PCP).
-> - Tích hợp đầy đủ so sánh chi tiết Basic/Extended Task (với WaitEvent Timeout), API Internals, 5 Lỗi Pitfalls phổ biến nhất, Bảng So Sánh OS.
-> - Bổ sung 3 🛠️ Hands-On Exercises Thực Chiến và Bộ Câu Hỏi Phỏng Vấn (Q&A 3 Levels) thực tế dành riêng cho các kỹ sư Embedded Automotive.
-> - Kích thước tài liệu được mở rộng tối đa, phân tích sâu chuyên ngành đảm bảo vượt 40KB (hoặc tối thiểu gấp đôi bản 20KB gốc).
+
+### Mở Rộng Góc Nhìn: OS Hooks, Bảo Vệ Thời Gian/Bộ Nhớ & Tầng MCAL
+
+* **Câu 4 (Extended Task vs Basic Task — đánh đổi RAM):** *"Tại sao không biến tất cả Task trong ECU thành Extended Task có `WaitEvent` cho giống hệt thread của FreeRTOS mà vẫn phải giữ Basic Task làm gì?"*
+  * *Gợi ý trả lời:* Mỗi Extended Task bắt buộc phải có **ngăn xếp riêng (private stack)** sống suốt vòng đời để lưu trạng thái khi đang ngủ ở `WaitEvent`, rất tốn RAM. Còn Basic Task có thể **dùng chung một ngăn xếp (Shared Stack)** vì chạy xong là trả sạch stack ngay, giúp vi điều khiển ô tô có ít RAM vẫn chạy được hàng chục Task định kỳ (5ms, 10ms, 20ms, 100ms).
+
+* **Câu 5 (Alarm vs Schedule Table):** *"Trong FreeRTOS em hay dùng nhiều `Software Timer` chạy rời rạc. Sang AUTOSAR OS thấy có thêm khái niệm `Schedule Table` — nó khác gì với việc tạo nhiều `Alarm` riêng lẻ?"*
+  * *Gợi ý trả lời:* Nếu tạo nhiều `Alarm` rời rạc kích hoạt các Task 5ms, 10ms, 20ms, chúng dễ bị trôi pha (*drift*) hoặc dồn cục chạy cùng một thời điểm gây quá tải CPU tức thời. **`Schedule Table`** gom toàn bộ các điểm kích hoạt vào một bảng lịch đồng bộ chung trên cùng một Counter phần cứng (ví dụ mốc 0ms kích Task A, mốc 2ms kích Task B, mốc 5ms kích Task C), đảm bảo tải CPU dàn đều và các gói tin đi ra đúng nhịp tuyệt đối.
+
+* **Câu 6 (OS Hooks & Bắt lỗi lúc chạy):** *"Khi phần mềm chạy trên xe thật bị tràn stack hay gọi sai API OS (ví dụ gọi `WaitEvent` trong Basic Task), hệ thống phản ứng thế nào để kỹ sư biết chỗ sửa?"*
+  * *Gợi ý trả lời:* Khi phát hiện lỗi cấu hình/trạng thái ở mức nhân, OS gọi về hàm **`ErrorHook`** (kèm mã lỗi và ID dịch vụ lỗi); khi kiểm tra mẫu canary ở đáy stack bị ghi đè thì báo lỗi tràn stack; và nếu hệ thống sập không thể phục hồi (tràn stack hoặc lỗi phần cứng nghiêm trọng) thì đi qua **`ShutdownHook`** để kịp lưu thông tin chẩn đoán vào vùng RAM giữ nguồn/Flash rồi mới reset an toàn qua Watchdog.
+
+* **Câu 7 (OS Scalability Class SC1 → SC4):** *"Nghe nói AUTOSAR OS chia làm 4 cấp độ SC1, SC2, SC3, SC4. Dân nhúng chuyển sang cần nhớ điểm khác biệt thực tế nào giữa các cấp này?"*
+  * *Gợi ý trả lời:* **SC1** là bản cơ bản (OSEK OS + Schedule Table); **SC2** bổ sung *Timing Protection* (giới hạn thời gian chạy tối đa của từng Task/ISR để không làm treo CPU); **SC3** bổ sung *Memory Protection* (dùng MPU tách vùng RAM giữa các `OsApplication` để code QM không ghi bậy vào vùng ASIL); và **SC4** gộp đủ cả Timing lẫn Memory Protection cho các hệ thống an toàn cao nhất.
+
+* **Câu 8 (MCAL `Port` vs `Dio`):** *"Làm STM32 HAL bình thường em gọi `HAL_GPIO_Init` rồi `HAL_GPIO_WritePin` trong cùng một module GPIO. Sao trong AUTOSAR MCAL lại tách riêng ra làm 2 driver là **`Port`** và **`Dio`**?"*
+  * *Gợi ý trả lời:* **`Port`** chịu trách nhiệm cấu hình tổng thể toàn bộ chân chip lúc khởi động (`Port_Init`: chọn hướng In/Out, pull-up/down, chức năng thay thế như CAN/SPI/PWM/ADC). Còn **`Dio`** chỉ làm đúng một việc lúc đang chạy là đọc/ghi mức logic 0/1 trên các chân I/O số (`Dio_ReadChannel`, `Dio_WriteChannel`), giúp tách biệt phần cấu hình phần cứng cố định khỏi phần điều khiển logic an toàn.
+
+* **Câu 9 (MCAL `Mcu` & Nguyên nhân Reset):** *"Khi ECU đang chạy ngoài đường bị tự reset lại, làm sao tầng phần mềm khởi động lại biết được vừa rồi bị reset do bật khóa nguội, do Watchdog cắn hay do sụt áp?"*
+  * *Gợi ý trả lời:* Ngay sau khi khởi động, tầng `EcuM` gọi dịch vụ **`Mcu_GetResetReason`** của driver `Mcu` để đọc thanh ghi cờ reset phần cứng trước khi xóa cờ. Dựa vào kết quả (`MCU_POWER_ON_RESET`, `MCU_WATCHDOG_RESET`, `MCU_SW_RESET`), hệ thống quyết định có khôi phục dữ liệu từ RAM giữ nguồn hay ghi thêm mã lỗi chẩn đoán Watchdog Reset vào `DEM`.
+
+* **Câu 10 (MCAL `Spi` & Giao tiếp bất đồng bộ với IC ngoài):** *"Trên xe hay có các IC rời nối qua SPI như chip quản lý pin (AFE), chip nguồn thông minh (SBC) hay EEPROM ngoài. Khi dùng MCAL `Spi`, sao ít khi thấy gọi `Spi_SyncTransmit` chặn chờ xong mới chạy tiếp?"*
+  * *Gợi ý trả lời:* Truyền SPI tốc độ vài trăm kHz – vài MHz cho cả chuỗi dài tốn nhiều thời gian CPU; nếu dùng hàm đồng bộ sẽ làm nghẽn Task điều khiển. Do đó MCAL `Spi` cung cấp mô hình **`Spi_AsyncTransmit`** theo *Sequence / Job / Channel* kết hợp ngắt hoặc DMA: đẩy toàn bộ chuỗi lệnh vào hàng đợi rồi trả về ngay, khi truyền xong phần cứng phát callback thông báo hoàn tất lên tầng trên.
+
+* **Câu 11 (MCAL `Adc` — Polling vs Trigger phần cứng):** *"Làm BMS cần đo dòng điện và điện áp đồng bộ rất chính xác theo xung PWM. Trong MCAL `Adc`, em cấu hình đọc ADC kiểu gì để không bị lệch thời điểm lấy mẫu do trễ OS Task?"*
+  * *Gợi ý trả lời:* Thay vì dùng phần mềm gọi lệnh đọc theo chu kỳ Task 10ms (dễ bị lệch vài trăm micro-giây do Task khác chiếm CPU), MCAL `Adc` cho phép cấu hình **Hardware Trigger** (nhận xung kích trực tiếp từ bộ Timer/PWM) kết hợp nhóm kênh (**ADC Group**) và DMA hoặc ngắt kết thúc chuyển đổi, đảm bảo mẫu đo luôn khớp chính xác thời điểm phần cứng mong muốn.
+
+* **Câu 12 (MCAL `Wdg` vs Service `WdgM`):** *"Đã có driver `Wdg` ở tầng MCAL điều khiển watchdog phần cứng rồi, sao ở tầng Services lại cần thêm `WdgM` nữa?"*
+  * *Gợi ý trả lời:* `Wdg` ở MCAL chỉ biết thao tác thanh ghi bật/tắt chế độ và đá (*trigger*) bộ đếm watchdog cứng của vi điều khiển. Nó không hề biết bên trên có bao nhiêu Task hay các Task đó có chạy đúng trình tự logic hay không. `WdgM` đứng ở tầng Services thu thập trạng thái *Alive / Deadline / Logical* của mọi SWC/BSW quan trọng; chỉ khi tất cả đều khỏe mạnh thì `WdgM` mới ra lệnh cho `WdgIf` $\rightarrow$ `Wdg` đá watchdog cứng, còn nếu phát hiện một hàm bị kẹt thì chủ động ngừng đá để phần cứng reset đưa xe về trạng thái an toàn.

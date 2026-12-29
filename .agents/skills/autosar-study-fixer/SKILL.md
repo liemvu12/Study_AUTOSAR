@@ -181,6 +181,7 @@ Khi viết lại nội dung, bắt buộc phân định rạch ròi 3 góc nhìn
 
 ## 🗺️ FLOW DOCUMENTATION & VISUALIZATION STANDARD
 Khi diễn giải một luồng thực thi (Runtime Execution Flow):
+* **Cấm dùng sơ đồ `mermaid` (` ```mermaid `):** Mọi sơ đồ khối, kiến trúc, luồng thực thi hoặc sequence trong tài liệu **chỉ dùng sơ đồ ASCII cơ bản** (`┌─┐`, `│`, `▼`, `──►`, `└─┘` trong khối ```` ```text ````).
 * **Tuyệt đối không tóm tắt chung chung:** Cấm viết kiểu *"Module A gọi Module B rồi dữ liệu gửi đi"*.
 * **Bắt buộc tái hiện luồng thực thi từ trên xuống dưới (Top to Bottom):**
   $$\text{Trigger Source} \rightarrow \text{Caller} \rightarrow \text{Call Chain} \rightarrow \text{Data Transformation} \rightarrow \text{Module Boundary} \rightarrow \text{Config Mapping} \rightarrow \text{Hardware/Confirmation}$$
@@ -192,15 +193,16 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
 
 #### 8 Trụ Cột Định Dạng Cốt Lõi Của Phong Cách "BatterySoc Style":
 
-0. **Khung Tổng Quan Các Pha Trước Flow Dài (Mandatory Executive Overview Box — Bản Đồ Thu Nhỏ):**
-   * Trước mọi chuỗi *Function-Call-Function* dài, **BẮT BUỘC** phải đặt một khối tổng quan tóm tắt các pha/giai đoạn trọng tâm theo đúng trình tự thực thi từ trên xuống dưới.
-   * **3 Nguyên Tắc Bắt Buộc Khi Thiết Kế Bản Đồ Thu Nhỏ:**
-     1. **Khớp 1:1 theo trình tự thực thi (CẤM vẽ lệch sang sơ đồ dữ liệu tĩnh):** Tên từng `[PHA]` / `[Giai đoạn]` và thứ tự mũi tên `▼` trong bản đồ thu nhỏ phải trùng khớp 1:1 với các đề mục `PHA` / `GIAI ĐOẠN` trong chuỗi chi tiết bên dưới. Không vẽ sơ đồ khối dữ liệu tĩnh thay cho bản đồ luồng chạy.
-     2. **Công thức cô đọng 2 thành phần (1–2 dòng / Pha):** Mỗi pha chỉ nêu đúng **(a) Hàm mỏ neo** (`EcuM_Init()`, `Dem_Init()`, `NvM_WriteBlock()`...) và **(b) Tác động cốt lõi** (biến đổi RAM, ghi Flash, dựng/xóa cờ trạng thái), giúp người đọc nắm trọn xương sống trong 10 giây.
-     3. **Chọn đúng mẫu chuẩn theo bản chất luồng:**
-        * *Luồng xuyên tầng tuyến tính:* Khung ASCII theo từng `[PHA]` / `[Giai đoạn]` (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L1294-L1318`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1294-L1318), [`L1455-L1479`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1455-L1479)).
-        * *Module đa phân hệ nội bộ chạy vòng lặp 2 chiều:* Khung ASCII phân tầng kèm đánh số `[Bước 1] → [Bước N]` khép kín Rx $\rightarrow$ Xử lý $\rightarrow$ Tx (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L372-L410`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L372-L410)).
-        * *Luồng bất đồng bộ đa chu kỳ OS Task:* Kết hợp Mermaid `sequenceDiagram` (làm rõ tính *non-blocking* theo thời gian) + Khung ASCII Overview theo giai đoạn (Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L2144-L2208`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L2144-L2208)).
+0. **Khung Tổng Quan Zoom-Out 2 Cột Trước Flow Dài (Mandatory Zoom-Out Overview — Bản Đồ Ngữ Cảnh Thực Thi):**
+   * Trước mọi chuỗi *Function-Call-Function* dài, **BẮT BUỘC** đặt một khung ASCII Zoom-Out gọn ($\le 100$ ký tự/dòng) thay cho khung 1 cột chung chung, thể hiện rõ **Task / ISR (`Call #`)** ở cột trái và **dòng chảy chuyển trạng thái** ở cột phải.
+   * **4 Nguyên Tắc Bắt Buộc Khi Vẽ Khung Zoom-Out:**
+     1. **Khớp 1:1 với thứ tự thực thi thực tế:** Phản ánh đúng thứ tự gọi hàm trong Scheduler (`SchM.c`, ví dụ `runMemory()` chạy trước `Dem_MainFunction()`) và phân tách rành mạch các nhánh rẽ (`Fast-Path` vs `Busy-Path`).
+     2. **Công thức cô đọng & giữ dòng chảy (`├─►`, `└─►`):** Không dùng bảng Markdown thông thường để tránh làm đứt dòng chảy; mỗi mục chỉ nêu hàm mỏ neo và biến đổi trạng thái cốt lõi.
+     3. **Chọn đúng biến thể theo bản chất luồng:**
+        * *Flow lớn hỗn hợp (Chu kỳ OS + Ngắt ngoại vi Async — mặc định):* Dùng **2 cột `TASK / ISR (CALL #) │ FLOW TỔNG QUAN`**, tách phần định kỳ và phần `Async Event` bằng đường kẻ `├──┼──┤` (bỏ cột `TIME` để tránh bịa mốc ms cho ngắt CAN/UDS). Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L1495-L1521`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1495-L1521).
+        * *Sơ đồ minh họa thuần chia lát thời gian (Single-Core Time-Slicing):* Có thể thêm cột `TIME` (`TIME │ TASK (CALL #) │ FLOW`).
+        * *Sơ đồ song song Đa nhân (Multi-Core):* Dùng làn song song `TIME │ CORE 1 │ CORE 0` kèm nhãn `[Task — Call #]`.
+     4. **Giới hạn chiều rộng ($\le 100$ ký tự/dòng):** Cột trái tối đa ~30 ký tự, cột phải tối đa ~67 ký tự để không vỡ khung khi đọc trên VS Code/GitHub.
 
 1. **Câu Dẫn Khởi Đầu Chuẩn Mực (Introductory Hook):**
    * Luôn mở đầu bằng câu dẫn định danh rõ use case nghiệp vụ và đối chiếu theo từng Target Build:
@@ -224,11 +226,24 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
      ```
 
 4. **Bóc Tách Chi Tiết Từng Bước Theo Chuỗi Hai Chiều (Two-Way Call & Return Chain):**
+   * **Thanh Ngữ Cảnh Ngang (`CONTEXT BAR`) tại ranh giới đổi Task / ISR / `Call #` (Zoom-In):**
+     - Trong phần chi tiết *Function-Call-Function* dài, **KHÔNG** kéo cột dọc Left-Rail suốt hàng trăm dòng (tránh vỡ dòng ngang `>150` ký tự, trống cột trái và hỏng căn lề `Ctrl+F`).
+     - Thay vào đó, mỗi khi CPU chuyển sang Task/ISR khác hoặc sang lần gọi `Call #` mới, chèn 1 dòng ngăn cách ngang đúng ngữ cảnh (**1 `Call #` = 1 thanh `CONTEXT` duy nhất**; với Task lặp nhiều chu kỳ, tách tường minh theo từng mốc pha `Call #1`, `Call #2`, `Call #3..#K`, `Call #N`, `Call #N+1`, `Call #N+2` theo **đúng trục thời gian thực**, CẤM tua ngược `Call #` theo từng module và CẤM tách 1 `Call #` thành nhiều thanh `CONTEXT` riêng lẻ; bên trong mỗi `Call #` của `SchM_BswService`, liệt kê tuần tự `1. SCHM_MAINFUNCTION_NVM()` -> `2. SCHM_MAINFUNCTION_FEE()` -> `3. SCHM_MAINFUNCTION_FLS()`):
+       `─── [CONTEXT: TASK(SchM_BswService) — Call #... | runMemory(): NVM -> FEE -> FLS] ───`
+     - **Bố cục tầng nền trước tầng trên & Ghi chú đồng bộ RAM Cache:** Trong tài liệu có nhiều ngăn xếp liên kết nhau, đặt phần giải thích tầng nền dưới (`Memory Stack`) **trước** tầng tiêu thụ trên (`DEM`); và mỗi khi luồng Runtime đọc từ RAM Cache/Mirror (`eventStatusBuffer[]`, `NvM` RAM Mirror), chú thích ngắn điểm đồng bộ `Flash -> RAM` lúc Startup (`NvM_ReadAll()` -> `Dem_Init()`).
+     - Mẫu chuẩn: [`04_Diagnostic_UDS_And_Memory_Stack.md: L1242-L1669`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1242-L1669).
    * Bên trong mỗi tầng kiến trúc hoặc mỗi giai đoạn thời gian thực (Rx Call & Return Chain, Task Execution & Service Dispatching, Tx Transmission Call & Return Chain, Tx Confirmation Loop), chia nhỏ thành các mục `a)`, `b)`, `c)`...
    * **Tách từng hàm xuống dòng độc lập (One-Function-Per-Indented-Level — CẤM viết dồn đoạn văn):**
      - **TUYỆT ĐỐI KHÔNG** viết gộp nhiều lời gọi hàm, vòng lặp và logic xử lý thành một đoạn văn xuôi dài trên 1–2 hàng (ví dụ: *"Khi A() chạy, nó gọi B() để quét C[] rồi gán D..."*).
      - Mỗi hàm được kích hoạt **phải xuống dòng và thụt lề đúng theo độ sâu Call Stack**, tách rõ `──► Gọi:`, `- Nhiệm vụ:`, và `◄── Trả về (Return):`.
-   * **Chữ ký hàm clickable:** Header mỗi mục là tên hàm đầy đủ kèm con trỏ tham số và đường dẫn `file:///...#L...` chính xác.
+   * **Gom link `file:///` ra đầu Flow & giữ biểu thức C nội dòng nguyên văn 100% (`Ctrl + F` Verifiable):**
+     - **Gom link `file:///`:** Để tránh lặp lại hàng chục/hàng trăm URL `file:///C:/Users/...` gây rối mắt bên trong Flow, đặt **1 khối `> 📁 File tham chiếu trong luồng:`** liệt kê các link `file:///` clickable ở ngay đầu Flow (hoặc chỉ gắn link `file:///` tại tiêu đề hàm của bước chính), còn mọi dòng chi tiết bên trong chỉ ghi tag ngắn `(File.c:Lxxx)`.
+     - **Cấm trộn giá trị runtime vào giữa biểu thức C nguyên văn:** Tuyệt đối không tự thay tên biến hình thức bằng hằng số thực tế bên trong backtick (ví dụ CẤM viết `` `operationCycleStateList[DEM_IGNITION] = DEM_CYCLE_STATE_START;` `` vì không `Ctrl + F` được). Bắt buộc dùng **mẫu 1 dòng chuẩn**:
+       `` `biểu_thức_nguyên_văn;` (tương đương `giá_trị_runtime;`) (File.c:Lxxx) ``
+       *(Ví dụ: `` `operationCycleStateList[operationCycleId] = cycleState;` (tương đương `operationCycleStateList[DEM_IGNITION] = DEM_CYCLE_STATE_START;`) (Dem.c:L2318) ``).*
+     - **Phân biệt tag nơi gọi (Caller) vs nơi định nghĩa (Callee) & giữ nguyên khoảng trắng:** Không gắn tag `(Callee.c:Lxxx)` vào cuối một lời gọi đã thay tham số cụ thể; luôn giữ nguyên cả dấu cách như file gốc:
+       * Trích lời gọi ở Caller: `` `Dem_SetOperationCycleState(DEM_IGNITION,DEM_CYCLE_STATE_START);` (nvm_test.c:L207 -> định nghĩa tại Dem.c:L2772) ``
+       * Trích lời gọi nội bộ dùng biến hình thức: `` `setOperationCycleState(operationCycleId, cycleState);` (tương đương `DEM_IGNITION, DEM_CYCLE_STATE_START`) (Dem.c:L2778 -> định nghĩa tại Dem.c:L2309) ``
    * **`- Nhiệm vụ:`** Cắt nghĩa ngắn gọn trách nhiệm của hàm, cơ chế chống tương tranh (ví dụ `Irq_Save`), kiểm tra điều kiện an toàn, tra cứu struct cấu hình `_Cfg.c`.
    * **`──► Gọi:`** Trỏ đích danh hàm kế tiếp được kích hoạt kèm các tham số thực tế.
    * **`◄── Trả về (Return):` (BẮT BUỘC):** Nêu rõ giá trị/mã trạng thái trả về (`BUFREQ_OK`, `CAN_OK`, `E_OK`, con trỏ RAM `*pduInfoPtr`, hoặc `void`).
@@ -259,7 +274,7 @@ Khi diễn giải một luồng thực thi (Runtime Execution Flow):
 
      | Trục Bản Chất | Nội Dung Cốt Lõi |
      |---|---|
-     | **1. Nguyên nhân chủ đạo** | • **[Nhóm nguyên nhân chính] (chủ đạo):** ...<br>• **[Nguyên nhân bổ trợ]:** ... |
+     | **1. Nguyên nhân chủ đạo** | • **[Nhóm nguyên nhân chính] (chủ đạo):** [Nguyên nhân gốc] $\Rightarrow$ [Hệ quả bắt buộc lên thiết kế].<br>• **[Nguyên nhân bổ trợ / Tách dịch vụ]:** [Nguyên nhân] $\Rightarrow$ [Hệ quả thiết kế]. |
      | **2. Cách các chặng giải quyết** | • **Chặng 1 (...):** ...<br>• **Chặng 2 (...):** ...<br>• **Chặng 3 (...):** ... |
      | **3. Lợi ích đạt được** | • **[Lợi ích 1]:** ...<br>• **[Lợi ích 2]:** ... |
      ```
@@ -298,7 +313,16 @@ Mỗi đoạn mã hoặc luồng kỹ thuật được bổ sung phải có 4 th
 >    * ❌ **CẤM lược bỏ thẻ con bắt buộc:** Không được xóa các thẻ con như `<SHORT-NAME>`, `<General>`, v.v.
 >    * ❌ **CẤM tự ý chèn chú thích vào bên trong khối mã:** Không được thêm comment tiếng Việt/tiếng Anh (ví dụ: `<!-- Default Session... -->` hay `// Hàm này...`) vào bên trong khối mã trích dẫn nếu file gốc trên đĩa không có. Mọi giải thích, bình luận bắt buộc phải viết ở bên ngoài khối mã.
 >    * ❌ **CẤM sửa tên biến / hàm / macro:** Không được "làm đẹp" tên hàm hay đổi kiểu dữ liệu.
-> 4. **Trình Bày Song Hành ARXML & Generated C Code:**
+>    * ❌ **CẤM dùng toán tử C giả-code (`=`, `==`, `!=`, `+=`, `-=`, `|=`, `&=`) trong backtick để diễn giải:** Chỉ đặt biểu thức chứa toán tử C bên trong backtick `` `...` `` khi toàn bộ chuỗi đó khớp 100% `Ctrl + F` nguyên văn trên file nguồn. Khi mô tả bằng lời, bắt buộc dùng tiếng Việt (*"bằng"*, *"gán bằng"*, *"chuyển về"*, *"khác"*, *"tăng thêm"*) và chỉ bọc riêng tên biến/hằng nguyên văn trong backtick:
+>      - ❌ `` `status = MEMIF_IDLE` `` $\longrightarrow$ ✅ gán `Fls_Global.status` bằng `MEMIF_IDLE`
+>      - ❌ `` `Fls_Global.status == MEMIF_BUSY` `` $\longrightarrow$ ✅ `Fls_Global.status` đang bằng `MEMIF_BUSY` *(hoặc trích nguyên văn `` `if (Fls_Global.status != MEMIF_BUSY)` ``)*
+>      - ❌ `` `FLASH->SR & FLASH_SR_BSY == 0` `` $\longrightarrow$ ✅ bit `FLASH_SR_BSY` trong `FLASH->SR` về `0` *(hoặc trích nguyên văn `` `while ((FLASH->SR & FLASH_SR_BSY) != 0)` ``)*
+>    * ❌ **CẤM gắn `()` rỗng hoặc `(...)` vào tên hàm có tham số bên trong backtick:** Chỉ viết `` `TenHam()` `` trong backtick nếu hàm không nhận tham số (`Ctrl + Shift + F` ra đúng chuỗi `TenHam()`). Với hàm có tham số, khi nhắc trong lời văn chỉ bọc tên hàm không ngoặc hoặc trích nguyên văn đủ tham số:
+>      - ❌ `` `DspUdsReadDtcInformation()` ``, `` `Dem_ClearDTC(...)` `` $\longrightarrow$ ✅ `DspUdsReadDtcInformation`, `Dem_ClearDTC` *(hoặc trích nguyên văn `` `DspUdsReadDtcInformation(msgData.pduRxData, msgData.pduTxData);` ``)*
+> 4. **Chú Thích Chuyển Trạng Thái / Điều Phối Ẩn (`Ctrl + Shift + F` Blind-Spot Annotation):**
+>    * Khi tài liệu nhắc tới một trạng thái, nhánh `case` hoặc hàm **không thể `Ctrl + Shift + F` ra câu lệnh gán/gọi tường minh** (do `State++` tăng chỉ số enum, macro ghép token `##`, con trỏ hàm/dispatch table, hay cờ bitmask), **BẮT BUỘC** chèn chú thích tường minh ngay tại vị trí đó nêu rõ: *(i) cơ chế gián tiếp, (ii) file/hàm/số dòng thực hiện, và (iii) trạng thái tiền đề*.
+>    * Ví dụ mẫu: khi nhắc tới `FEE_WRITE_ADMIN_DATA_WAIT` hoặc `FEE_WRITE_ADMIN_ID_WAIT`, phải ghi rõ `Fee.c` dùng `AdminFls.State++;` (`Fee.c:L901` và `Fee.c:L951`) cộng chỉ số enum từ trạng thái tiền đề (`FEE_WRITE_ADMIN_DATA` tại `L925` / `FEE_WRITE_ADMIN_ID` tại `L968`) sang phần tử enum kế tiếp (`Fee.c:L302-L303`, `L306-L307`).
+> 5. **Trình Bày Song Hành ARXML & Generated C Code:**
 >    * Sau mỗi đoạn trích dẫn ARXML nguyên văn, **BẮT BUỘC** phải show kèm đoạn mã nguồn C được sinh ra tương ứng (Generated C Code) trong `config/` (kèm đường dẫn clickable `file:///` và số dòng chuẩn xác), giúp người học thấy rõ từ cấu hình XML biến đổi thành mã C như thế nào.
 
 ---

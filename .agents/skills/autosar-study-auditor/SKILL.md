@@ -111,6 +111,10 @@ $$\text{Priority 7: Tri thức nội suy của AI (AI knowledge)}$$
 >    - **CẤM** tự ý thêm comment, ghi chú diễn giải vào **bên trong** khối code trích dẫn nếu trong file gốc trên đĩa không hề có những comment đó (mọi lời bình giải phải đặt ở bên ngoài khối code).
 > 3. **Phân Loại Khi Phát Hiện Sai Lệch Trích Dẫn:**
 >    - Nếu trích dẫn bị sửa đổi, viết tắt, hoặc thêm comment làm sai lệch văn bản thô khiến Ctrl+F không khớp $\longrightarrow$ Gán nhãn lỗi: **`[INCORRECT CITATION / UNVERIFIABLE BY CTRL+F]`**.
+>    - Nếu trong văn diễn giải hoặc flow có biểu thức bọc backtick `` `...` `` chứa toán tử C (`=`, `==`, `!=`, `+=`, `-=`, `|=`, `&=`) nhưng **không khớp `Ctrl + F` nguyên văn** trên file nguồn (trừ CLI flags, thuộc tính XML/ARXML và công thức toán/vật lý thuần túy) $\longrightarrow$ Gán nhãn lỗi: **`[PSEUDO-CODE OPERATOR IN PROSE / UNVERIFIABLE BY CTRL+F]`** và yêu cầu Fixer trích nguyên văn 100% hoặc đổi sang diễn đạt tiếng Việt (*"bằng"*, *"gán bằng"*, *"khác"*) với chỉ tên biến/hằng nguyên văn trong backtick.
+>    - Nếu trong văn diễn giải hoặc flow có tên hàm **nhận tham số** nhưng lại viết kèm ngoặc rỗng `` `TenHam()` `` hoặc `` `TenHam(...)` `` bên trong backtick khiến `Ctrl + Shift + F` không ra kết quả $\longrightarrow$ Gán nhãn lỗi: **`[EMPTY PARENS ON PARAMETERIZED FUNCTION / UNVERIFIABLE BY CTRL+SHIFT+F]`** và yêu cầu Fixer bỏ ngoặc rỗng (chỉ bọc tên hàm) hoặc trích nguyên văn đủ tham số.
+>    - Nếu tài liệu nhắc tới trạng thái, nhánh `case` hoặc hàm **không thể `Ctrl + Shift + F` ra điểm gán/gọi tường minh** (do `State++`, macro `##`, con trỏ hàm/dispatch table, hoặc cờ bitmask) nhưng **thiếu chú thích chỉ rõ file, hàm, số dòng, cơ chế gián tiếp và trạng thái tiền đề** $\longrightarrow$ Gán nhãn lỗi: **`[IMPLICIT TRANSITION UNDOCUMENTED / CTRL+SHIFT+F BLIND SPOT]`** và yêu cầu Fixer bổ sung chú thích ngay tại vị trí đó.
+>    - Nếu Flow trong cùng Task định kỳ (`SchM_BswService`) **tua ngược mốc `Call #`** theo từng module thay vì viết xuôi theo trục thời gian thực $\longrightarrow$ Gán nhãn lỗi: **`[CHRONOLOGICAL ORDER BROKEN / MODULE SILO REWIND]`**; và nếu thanh `CONTEXT` của `SchM_BswService` thiếu tên `SCHM_MAINFUNCTION_<MODULE>()` đang chạy $\longrightarrow$ Gán nhãn lỗi: **`[MISSING SCHM_MAINFUNCTION IN CONTEXT BAR]`**.
 >    - Kiểm toán viên yêu cầu Fixer phải chép nguyên văn 100% từ file gốc trên đĩa và bổ sung đoạn mã sinh ra tương ứng (Generated C Code).
 
 ---
@@ -178,9 +182,11 @@ Kiểm tra xem tài liệu có vi phạm nguyên tắc súc tích, tinh gọn v�
 ### 4. Kiểm Toán Luồng Function-Call-Function Hai Chiều (Two-Way Call & Return Standard Compliance Audit)
 Khi tài liệu trình bày một chuỗi gọi hàm Function-Call-Function:
 * Thẩm định xem luồng có tuân thủ cấu trúc chuẩn mực hai chiều toàn trình tại [`docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md: L409-L642`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L409-L642) và [`docs/theory/03_Communication_Stack_And_CAN_Protocol.md: L2389-L2553`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/03_Communication_Stack_And_CAN_Protocol.md#L2389-L2553) không:
+  0. Có khung **Zoom-Out 2 cột (`TASK / ISR (CALL #) │ FLOW TỔNG QUAN`, $\le 100$ ký tự/dòng)** ở đầu các flow lớn, phản ánh chính xác thứ tự `SchM` và nhánh `Fast-Path` / `Busy-Path` không?
   1. Câu dẫn mở đầu có chỉ rõ use case và đối chiếu Target không?
   2. Có khung Header Banner ASCII bao bọc phạm vi và các Target không?
   3. Có phân tách rành mạch các Giai đoạn thực thi thời gian thực (ví dụ: Tiếp nhận Rx đồng bộ ngắt, Điều phối Task định kỳ, Truyền phát Tx, Vòng lặp xác nhận Confirmation & Giải phóng đệm) không?
+  3b. Bên trong các giai đoạn chuyển Task/ISR hoặc đa chu kỳ, có chèn **Thanh Ngữ Cảnh Ngang (`─── [CONTEXT: ...] ───`)** thay cho cột dọc Left-Rail cồng kềnh để bảo toàn chiều rộng `Ctrl+F` không?
   4. Có phân tầng Top-Down kèm ký hiệu mũi tên phân tầng `│ ▼` không?
   5. Có thể hiện đầy đủ **Nguyên tắc 2 Chiều Call & Return Toàn Trình** không:
      - Chiều gọi: `──► Gọi:` với chữ ký hàm clickable, `- Nhiệm vụ:`, tham số thực tế, biến đổi bộ nhớ RAM.

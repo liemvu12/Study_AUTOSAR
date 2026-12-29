@@ -3,9 +3,9 @@
 
 > 📚 **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > 🎯 **Định vị:** Dành cho BSW Integration Engineer & Body/Chassis ECU Developer  
-> 🔧 **Source Code đối chiếu:** Kho mã nguồn [`as/com/as.infrastructure/communication/Lin/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/)  
+> 🔧 **Source Code đối chiếu:** Kho mã nguồn [`as/com/as.infrastructure/communication/Lin/`](../../as/com/as.infrastructure/communication/Lin/)  
 > 📑 **Tài liệu tham chiếu:** AUTOSAR SWS LIN Driver, LIN Interface, LIN State Manager, LIN Transport Protocol (ISO 17987)  
-> 📍 **Vị trí tài liệu:** [`docs/theory/11_LIN_Protocol_And_LinStack_Deep_Dive.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/11_LIN_Protocol_And_LinStack_Deep_Dive.md)  
+> 📍 **Vị trí tài liệu:** [`docs/theory/11_LIN_Protocol_And_LinStack_Deep_Dive.md`](../../docs/theory/11_LIN_Protocol_And_LinStack_Deep_Dive.md)  
 
 ---
 
@@ -20,7 +20,7 @@
    - [2.3 Cơ Chế Chẩn Đoán LIN Diagnostic (LinTp & ISO 17987-2)](#23-cơ-chế-chẩn-đoán-lin-diagnostic-lintp--iso-17987-2)
 3. [Ví Dụ C Code Thực Tế: Điều Khiển Gạt Mưa Qua LIN Bus](#3-ví-dụ-c-code-thực-tế-điều-khiển-gạt-mưa-qua-lin-bus)
 4. [File LDF (LIN Description File) Là Gì?](#4-file-ldf-lin-description-file-là-gì)
-5. [Bộ Câu Hỏi Phỏng Vấn Kỹ Sư Về Giao Thức LIN (Top Interview Q&A)](#5-câu-hỏi-phỏng-vấn-kỹ-sư-về-giao-thức-lin-top-interview-qa)
+5. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về Giao Thức LIN (Góc Nhìn Senior VN Hỏi Dân Nhúng / UART Chuyển Sang)](#5-bộ-câu-hỏi-phỏng-vấn-thực-chiến-về-giao-thức-lin-góc-nhìn-senior-vn-hỏi-dân-nhúng--uart-chuyển-sang)
 
 ---
 
@@ -96,7 +96,7 @@ Trong thực tế xe hơi, Master cần chuyển đổi linh hoạt giữa các 
 **Trình tự chuyển đổi trong LinStack:**
 1. SWC hoặc BswM gọi `LinSM_ScheduleRequest(Network, NewScheduleId)`.
 2. LinSM kiểm tra kênh ở trạng thái `LINSM_RUN_SCHEDULE` và forward xuống `LinIf_ScheduleRequest(Network, NewScheduleId)`.
-3. Trong [`as/com/as.infrastructure/communication/Lin/LinIf.c` (Dòng 139-140)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinIf.c#L139-L140): LinIf không cắt ngang slot hiện tại mà đánh dấu `newScheduleRequest[Channel] = TRUE; newSchedule[Channel] = Schedule;`.
+3. Trong [`as/com/as.infrastructure/communication/Lin/LinIf.c` (Dòng 139-140)](../../as/com/as.infrastructure/communication/Lin/LinIf.c#L139-L140): LinIf không cắt ngang slot hiện tại mà đánh dấu `newScheduleRequest[Channel] = TRUE;` và `newSchedule[Channel] = Schedule;`.
 4. Khi khe thời gian hiện tại hết hạn (`slot_timer >= slot_delay`), `LinIf_MainFunction()` thực thi chuyển sang bảng mới tại vị trí entry 0 và gọi callback `LinSM_ScheduleRequest_Confirmation()` để báo cho state manager biết bảng mới đã chính thức hoạt động.
 
 ---
@@ -142,29 +142,29 @@ graph TD
 
 ### 2.2 Chi Tiết Các Module BSW LIN Trong Dự Án `as` (`[CODEBASE REALITY]`)
 
-#### 1. MCAL Driver: [`arch/posix/mcal/Lin.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Lin.c) *(Lưu ý: đường dẫn không nằm trong `communication/Lin/`)*
-* **Thực tế trong `as`:** Repo hiện mới hiện thực MCAL `Lin.c` (Master) và [`LinS.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/LinS.c) (Slave) cho target mô phỏng **POSIX** thông qua virtual device `asdev_open("/dev/lin/0")` / `asdev_write()` / `asdev_read()`. Target phần cứng thật `stm32f107vc` chưa có driver `arch/stm32f1/mcal/Lin.c`.
-* **API Cốt Lõi ([`posix/mcal/Lin.c: L46-L73, L202-L297`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Lin.c#L202-L297)):**
+#### 1. MCAL Driver: [`arch/posix/mcal/Lin.c`](../../as/com/as.infrastructure/arch/posix/mcal/Lin.c) *(Lưu ý: đường dẫn không nằm trong `communication/Lin/`)*
+* **Thực tế trong `as`:** Repo hiện mới hiện thực MCAL `Lin.c` (Master) và [`LinS.c`](../../as/com/as.infrastructure/arch/posix/mcal/LinS.c) (Slave) cho target mô phỏng **POSIX** thông qua virtual device `asdev_open("/dev/lin/0")` / `asdev_write()` / `asdev_read()`. Target phần cứng thật `stm32f107vc` chưa có driver `arch/stm32f1/mcal/Lin.c`.
+* **API Cốt Lõi ([`posix/mcal/Lin.c: L46-L73, L202-L297`](../../as/com/as.infrastructure/arch/posix/mcal/Lin.c#L202-L297)):**
   * `Lin_GetPid()` & `Lin_GetData()`: Tính 2 bit Parity $P_0/P_1$ của PID và tính Checksum Classic hoặc Enhanced (tổng bù 1: `~checksum`).
   * `Lin_SendFrame(Channel, PduInfoPtr)`: Đóng gói bản tin `LIN_TYPE_HEADER_AND_DATA` (`LIN_MASTER_RESPONSE`) hoặc `LIN_TYPE_HEADER` (`LIN_SLAVE_RESPONSE`) gửi qua `asdev_write()`.
   * `Lin_GetStatus(Channel, &Lin_SduPtr)`: Trả về trạng thái máy trạng thái nội bộ (`LIN_TX_OK`, `LIN_RX_OK`, `LIN_TX_BUSY`, `LIN_RX_NO_RESPONSE`, `LIN_CH_OPERATIONAL`).
 
-#### 2. Interface Layer: [`LinIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinIf.c) & [`PduR_LinIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_LinIf.c)
+#### 2. Interface Layer: [`LinIf.c`](../../as/com/as.infrastructure/communication/Lin/LinIf.c) & [`PduR_LinIf.c`](../../as/com/as.infrastructure/communication/PduR/PduR_LinIf.c)
 * **Nhiệm vụ:** Điều phối luồng khung truyền theo bảng Schedule Table (`LinIfScheduleTableCfg[]`) dựa trên tick thời gian.
-* **`[CODEBASE REALITY]` — Cơ chế TriggerTransmit thay cho `LinIf_Transmit()`:** Trong [`LinIf.c: L122-L129`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinIf.c#L122-L129), hàm `LinIf_Transmit()` chỉ là stub trả về `E_OK` (`// Sporadic frames not supported in this release`). Toàn bộ truyền/nhận thực tế diễn ra trong `LinIf_MainFunction()` ([`LinIf.c: L178-L340`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinIf.c#L178-L340)):
+* **`[CODEBASE REALITY]` — Cơ chế TriggerTransmit thay cho `LinIf_Transmit()`:** Trong [`LinIf.c: L122-L129`](../../as/com/as.infrastructure/communication/Lin/LinIf.c#L122-L129), hàm `LinIf_Transmit()` chỉ là stub trả về `E_OK` (`// Sporadic frames not supported in this release`). Toàn bộ truyền/nhận thực tế diễn ra trong `LinIf_MainFunction()` ([`LinIf.c: L178-L340`](../../as/com/as.infrastructure/communication/Lin/LinIf.c#L178-L340)):
   1. Kiểm tra kết quả khung trước bằng `Lin_GetStatus()`: gọi `PduR_LinIfRxIndication()` (nếu `LIN_RX_OK`) hoặc `PduR_LinIfTxConfirmation()` (nếu `LIN_TX_OK`).
   2. Chuyển bảng lịch nếu có cờ `newScheduleRequest[chIndex] == TRUE` và gọi callback `LinSM_ScheduleRequest_Confirmation()`.
   3. Đối với khung TX (`LinIfTxPdu`), gọi `PduR_LinIfTriggerTransmit(ptrFrame->LinIfTxTargetPduId, &outgoingPdu)` để kéo payload từ COM/PduR, sau đó gọi `Lin_SendFrame()`.
 
-#### 3. State Manager: [`LinSM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinSM.c)
+#### 3. State Manager: [`LinSM.c`](../../as/com/as.infrastructure/communication/Lin/LinSM.c)
 * **Nhiệm vụ:** Quản lý trạng thái nguồn (`LINSM_NO_COM` / `LINSM_RUN_SCHEDULE`) và chuyển đổi Schedule Table.
 * **API Cốt Lõi:**
-  * `LinSM_ScheduleRequest(channel, schedule)` ([`LinSM.c: L96`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinSM.c#L96)): Kiểm tra trạng thái `LINSM_RUN_SCHEDULE` trước khi gọi xuống `LinIf_ScheduleRequest()`.
+  * `LinSM_ScheduleRequest(channel, schedule)` ([`LinSM.c: L96`](../../as/com/as.infrastructure/communication/Lin/LinSM.c#L96)): Kiểm tra trạng thái `LINSM_RUN_SCHEDULE` trước khi gọi xuống `LinIf_ScheduleRequest()`.
   * `LinSM_RequestComMode(...)`: Yêu cầu đánh thức hoặc Go-to-Sleep thông qua `LinIf_WakeUp()` / `LinIf_GotoSleep()`.
 
-#### 4. Transport Protocol: [`LinTp.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinTp.c)
+#### 4. Transport Protocol: [`LinTp.c`](../../as/com/as.infrastructure/communication/Lin/LinTp.c)
 * **Nhiệm vụ:** Phân mảnh/ghép khung (SF/FF/CF theo ISO 15765-2 / ISO 17987-2) phục vụ chẩn đoán UDS qua LIN (`LinTp_StartReception()`, `LinTp_RxIndication()`).
-* **`[CODEBASE REALITY]` vs `[AUTOSAR STANDARD]`:** Trong `as`, `LinTp_RxIndication()` kiểm tra byte địa chỉ node `NA` tại `SduDataPtr[0]` và `N_PCI` tại `SduDataPtr[1]` ([`LinTp.c: L228-L266`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinTp.c#L228-L266)). Tuy nhiên kết nối `PduR_LinTpRxIndication()` lên `PduR` chuẩn AUTOSAR chưa được triển khai trong `PduR/` — hiện `LinTp_MainFunction()` mới nối với module gateway `LinTpGw_RxIndication()` khi bật `USE_LINTPGW` ([`LinTp.c: L277-L281`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinTp.c#L277-L281)).
+* **`[CODEBASE REALITY]` vs `[AUTOSAR STANDARD]`:** Trong `as`, `LinTp_RxIndication()` kiểm tra byte địa chỉ node `NA` tại `SduDataPtr[0]` và `N_PCI` tại `SduDataPtr[1]` ([`LinTp.c: L228-L266`](../../as/com/as.infrastructure/communication/Lin/LinTp.c#L228-L266)). Tuy nhiên kết nối `PduR_LinTpRxIndication()` lên `PduR` chuẩn AUTOSAR chưa được triển khai trong `PduR/` — hiện `LinTp_MainFunction()` mới nối với module gateway `LinTpGw_RxIndication()` khi bật `USE_LINTPGW` ([`LinTp.c: L277-L281`](../../as/com/as.infrastructure/communication/Lin/LinTp.c#L277-L281)).
 
 ---
 
@@ -185,10 +185,10 @@ Mọi giao tiếp chẩn đoán đều sử dụng 2 Frame ID cố định (luô
   * `0x7F`: Broadcast ID.
 
 #### 3. Phân Mảnh Gói Tin LinTp (Protocol Control Information - N_PCI)
-Trong file nguồn [`as/com/as.infrastructure/communication/Lin/LinTp.c` (Dòng 26-32)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinTp.c#L26-L32), cơ chế N_PCI được triển khai:
-* **Single Frame (SF):** PCI có tiền tố `0x00` (`Data[0] & 0x30 == 0x00`), mang chiều dài gói tin từ 1 đến 6 bytes payload.
-* **First Frame (FF):** PCI có tiền tố `0x10` (`Data[0] & 0x30 == 0x10`), byte kế tiếp mang chiều dài tổng `((Data[0] & 0x0F) << 8) + Data[1]`, bắt đầu phiên nhận đa khung.
-* **Consecutive Frame (CF):** PCI có tiền tố `0x20` (`Data[0] & 0x30 == 0x20`), mang chỉ số tuần tự `SN = Data[0] & 0x0F` (tăng từ 1 đến 15 rồi quay vòng về 0) để kiểm tra mất gói.
+Trong file nguồn [`as/com/as.infrastructure/communication/Lin/LinTp.c` (Dòng 26-32)](../../as/com/as.infrastructure/communication/Lin/LinTp.c#L26-L32), cơ chế N_PCI được triển khai:
+* **Single Frame (SF):** PCI có tiền tố `0x00` (nibble cao của `Data[0]` khi che mặt nạ `& 0x30` bằng `0x00`), mang chiều dài gói tin từ 1 đến 6 bytes payload.
+* **First Frame (FF):** PCI có tiền tố `0x10` (nibble cao của `Data[0]` khi che mặt nạ `& 0x30` bằng `0x10`), byte kế tiếp mang chiều dài tổng `((Data[0] & 0x0F) << 8) + Data[1]`, bắt đầu phiên nhận đa khung.
+* **Consecutive Frame (CF):** PCI có tiền tố `0x20` (nibble cao của `Data[0]` khi che mặt nạ `& 0x30` bằng `0x20`), mang chỉ số tuần tự `SN` trích từ `(Data[0] & 0x0F)` (tăng từ 1 đến 15 rồi quay vòng về 0) để kiểm tra mất gói.
 
 ```mermaid
 sequenceDiagram
@@ -221,7 +221,7 @@ sequenceDiagram
 
 ### 3.1 Cấu Hình Trong `autosar.arxml` Gốc & Mã C Tương Ứng (`LinIf_Cfg.c`, `Lin_Cfg.c`)
 
-Trong [`as/com/as.application/common/autosar.arxml: L406-L417`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L406-L417) (định nghĩa tín hiệu LIN nằm trong khối `#ifdef USE_LINIF` — lưu ý đây chỉ là template tín hiệu thô `64-bit` của `as`, không phải signal `Wiper_Speed_Cmd`):
+Trong [`as/com/as.application/common/autosar.arxml: L406-L417`](../../as/com/as.application/common/autosar.arxml#L406-L417) (định nghĩa tín hiệu LIN nằm trong khối `#ifdef USE_LINIF` — lưu ý đây chỉ là template tín hiệu thô `64-bit` của `as`, không phải signal `Wiper_Speed_Cmd`):
 
 ```xml
 #ifdef USE_LINIF
@@ -238,7 +238,7 @@ Trong [`as/com/as.application/common/autosar.arxml: L406-L417`](file:///C:/Users
 #endif
 ```
 
-Cấu hình Frame LIN và Schedule Table tương ứng trong [`LinIf_Cfg.c: L28-L52`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/LinIf_Cfg.c#L28-L52) và [`Lin_Cfg.c: L21-L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/Lin_Cfg.c#L21-L23):
+Cấu hình Frame LIN và Schedule Table tương ứng trong [`LinIf_Cfg.c: L28-L52`](../../as/com/as.application/common/config/LinIf_Cfg.c#L28-L52) và [`Lin_Cfg.c: L21-L23`](../../as/com/as.application/common/config/Lin_Cfg.c#L21-L23):
 
 ```c
 const LinIf_FrameType LinIfFrameCfg[] = {
@@ -269,13 +269,13 @@ const LinIf_ScheduleTableType LinIfScheduleTableCfg[] = {
 ```
 
 > [!WARNING]
-> **`[CODEBASE REALITY vs LIN 2.x STANDARD]`:** Trong [`LinIf_Cfg.c: L31-L32`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/LinIf_Cfg.c#L31-L32), repo `as` đang cấu hình cả hai khung chẩn đoán `0x3C` / `0x3D` với checksum **`ENHANCED`** và baudrate demo **`115200`** trong [`Lin_Cfg.c: L22`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/Lin_Cfg.c#L22). Theo tiêu chuẩn công nghiệp LIN 2.1/2.2 & ISO 17987-2, hai khung `0x3C / 0x3D` bắt buộc dùng **`CLASSIC`** Checksum và tốc độ bus tối đa $\le 20\text{ kbps}$ (thường là `19200` bps).
+> **`[CODEBASE REALITY vs LIN 2.x STANDARD]`:** Trong [`LinIf_Cfg.c: L31-L32`](../../as/com/as.application/common/config/LinIf_Cfg.c#L31-L32), repo `as` đang cấu hình cả hai khung chẩn đoán `0x3C` / `0x3D` với checksum **`ENHANCED`** và baudrate demo **`115200`** trong [`Lin_Cfg.c: L22`](../../as/com/as.application/common/config/Lin_Cfg.c#L22). Theo tiêu chuẩn công nghiệp LIN 2.1/2.2 & ISO 17987-2, hai khung `0x3C / 0x3D` bắt buộc dùng **`CLASSIC`** Checksum và tốc độ bus tối đa $\le 20\text{ kbps}$ (thường là `19200` bps).
 
 ---
 
 ### 3.2 Trích Dẫn C Code & Chuỗi Gọi Hàm Function-Call-Function Toàn Trình Của `LinStack`
 
-1. **Khởi động SWC LIN ([`LinApp.c: L29-L36`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/linapp/LinApp.c#L29-L36)):**
+1. **Khởi động SWC LIN ([`LinApp.c: L29-L36`](../../as/com/as.application/swc/linapp/LinApp.c#L29-L36)):**
 
 ```c
 void LinApp_Init(void)
@@ -288,7 +288,7 @@ void LinApp_Init(void)
 }
 ```
 
-2. **Đóng gói & phát khung TX trong `LinIf_MainFunction()` ([`LinIf.c: L283-L326`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Lin/LinIf.c#L283-L326)):**
+2. **Đóng gói & phát khung TX trong `LinIf_MainFunction()` ([`LinIf.c: L283-L326`](../../as/com/as.infrastructure/communication/Lin/LinIf.c#L283-L326)):**
 
 ```c
 				Lin_PduType PduInfo;
@@ -339,24 +339,21 @@ void LinApp_Init(void)
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 3 GIAI ĐOẠN LẬP LỊCH LINSTACK MASTER (LinApp -> LinSM -> LinIf -> PduR -> Lin)  │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Giai đoạn 1: SWC Kích Hoạt Schedule Table 0 (LinIfEntryTableApp)]                             │
-│    • LinApp_Init() -> LinSM_RequestComMode() -> LinSM_WakeUp_Confirmation()                      │
-│    • LinIf_ScheduleRequest(0, 0) gài cờ chuyển bảng lịch trình kế tiếp                           │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 2: Xác Nhận / Nhận Frame Cũ & Chuyển Bảng Trong LinIf_MainFunction()]               │
-│    • Lin_GetStatus() -> phân nhánh PduR_LinIfRxIndication() (Rx) hoặc PduR_LinIfTxConfirmation() │
-│    • LinSM_ScheduleRequest_Confirmation(0) áp dụng Schedule Table mới                            │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 3: Kéo Dữ Liệu TX Từ COM/PduR & Phát Khung Mới Xuống Bus LIN]                       │
-│    • PduR_LinIfTriggerTransmit() lấy 8 byte từ Com_IPduBuffer                                    │
-│    • Lin_SendFrame() tính PID + Checksum -> asdev_write() đẩy xuống thiết bị LIN                 │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│     TỔNG QUAN ZOOM-OUT: LẬP LỊCH LINSTACK MASTER (LinApp -> LinSM -> LinIf -> PduR -> Lin)       │
+├──────────────────────────────────┬───────────────────────────────────────────────────────────────┤
+│ TASK / CONTEXT (CALL #)          │ FLOW TỔNG QUAN & CHUYỂN ĐỔI DỮ LIỆU                           │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Init / App Task (Call #1)        │ LinApp_Init() (LinApp.c: L29-L36)                             │
+│   [GĐ1: Mở Kênh & Gài Lịch]      │   ├─► LinSM_RequestComMode(0, COMM_FULL_COMMUNICATION)        │
+│                                  │   ├─► LinSM_WakeUp_Confirmation(0, TRUE) -> LINSM_RUN_SCHEDULE│
+│                                  │   └─► LinIf_ScheduleRequest(0, 0) -> newScheduleRequest[0]=1  │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ SchM_BswService (10ms, Call #2)  │ SCHM_MAINFUNCTION_LINIF() (SchM.c: L511)->LinIf_MainFunction()│
+│   [GĐ2: Chốt Frame Cũ & Đổi Bảng]│   ├─► Lin_GetStatus() -> PduR_LinIfRxIndication/TxConfirmation│
+│                                  │   └─► LinSM_ScheduleRequest_Confirmation(0) (nạp bảng mới)    │
+│   [GĐ3: TriggerTransmit & Phát]  │   ├─► PduR_LinIfTriggerTransmit() (kéo 8B từ Com_IPduBuffer)  │
+│                                  │   └─► Lin_SendFrame() (PID+CS) -> asdev_write("/dev/lin/0") ✔ │
+└──────────────────────────────────┴───────────────────────────────────────────────────────────────┘
 ```
 
 Dưới đây là chuỗi gọi hàm Function-Call-Function hoàn chỉnh khi một chu kỳ lập lịch LIN (`LIN_TX_MSG1` PID `0x10` & `LIN_RX_MSG1` PID `0x20`) được thực thi từ tầng Ứng dụng xuống MCAL LIN Driver, được đối chiếu chi tiết theo từng Target Build:
@@ -372,64 +369,77 @@ Target A: BOARD="posix" (Virtual UART /dev/lin/0 qua asdev_write) | Target B: BO
 **Giai đoạn 1: SWC kích hoạt Schedule Table 0 (`LinIfEntryTableApp`)**
 
 ```
-[EcuM / Init Task] -> LinApp_Init() [LinApp.c: L29-L36]
-│ ▼
-├──► Gọi: LinSM_RequestComMode(0, COMM_FULL_COMMUNICATION)
-│    - Nhiệm vụ: Yêu cầu mở truyền thông đầy đủ cho kênh LIN 0.
-│ ◄── Trả về (Return): Std_ReturnType (E_OK).
-│ ▼
-├──► Gọi: LinSM_WakeUp_Confirmation(0, TRUE)
-│    - Nhiệm vụ: Đưa kênh LINSM về trạng thái LINSM_RUN_SCHEDULE.
-│ ◄── Trả về (Return): void.
-│ ▼
-├──► Gọi: LinIf_ScheduleRequest(0, 0) [LinIf.c: L132-L142]
-│    - Nhiệm vụ: Ghi cờ newScheduleRequest[0] = TRUE; newSchedule[0] = 0 (không cắt ngang slot hiện tại).
-│ ◄── Trả về (Return): E_OK.
+─── [CONTEXT: Init / App Task — Call #1: LinApp_Init() (LinApp.c: L29-L36)] ───
+
+LinApp_Init() [LinApp.c: L29-L36]
+  │
+  ▼
+──► Gọi: LinSM_RequestComMode(0, COMM_FULL_COMMUNICATION)
+    - Nhiệm vụ: Yêu cầu mở truyền thông đầy đủ cho kênh LIN 0.
+◄── Trả về (Return): Std_ReturnType (E_OK).
+  │
+  ▼
+──► Gọi: LinSM_WakeUp_Confirmation(0, TRUE)
+    - Nhiệm vụ: Đưa kênh LINSM về trạng thái LINSM_RUN_SCHEDULE.
+◄── Trả về (Return): void.
+  │
+  ▼
+──► Gọi: LinIf_ScheduleRequest(0, 0) [LinIf.c: L132-L142]
+    - Nhiệm vụ: Ghi cờ newScheduleRequest[0] = TRUE; newSchedule[0] = 0 (không cắt ngang slot hiện tại).
+◄── Trả về (Return): E_OK.
 ```
 
 **Giai đoạn 2: Xử lý xác nhận/nhận frame cũ & Chuyển bảng lập lịch trong `LinIf_MainFunction()`**
 
 ```
-[SchM_BswService Periodic Task] -> LinIf_MainFunction() [LinIf.c: L178-L340]
-│ ▼ (Nếu currentDelayInTicks[0] == 0: kiểm tra kết quả của entry vừa kết thúc)
-├──► Gọi: Lin_GetStatus(LinIfChannelCfg[0].LinIfChannelId, &Lin_SduPtr) [posix/mcal/Lin.c: L269-L297]
-│    - Nhiệm vụ: Đọc state machine linState[0] (đã được Lin_SimulatorRunning() cập nhật khi nhận dữ liệu từ dev).
-│ ◄── Trả về (Return): LIN_TX_OK (nếu entry trước là Tx) hoặc LIN_RX_OK kèm con trỏ *Lin_SduPtr = linFrame[0].data (nếu Rx).
-│
-│    [Caller xử lý phân nhánh — LinIf.c: L234-L264]:
-│    - Nếu là LinIfRxPdu & LIN_RX_OK ──► Gọi: PduR_LinIfRxIndication(ptrFrame->LinIfTxTargetPduId, &outgoingPdu) [PduR_LinIf.c: L23] -> Đẩy lên COM.
-│    - Nếu là LinIfTxPdu & LIN_TX_OK ──► Gọi: PduR_LinIfTxConfirmation(ptrFrame->LinIfTxTargetPduId) [PduR_LinIf.c: L27] -> Báo COM giải phóng trạng thái Tx.
-│ ▼ (Kiểm tra cờ newScheduleRequest[0] == TRUE — LinIf.c: L271-L279)
-├──► Gọi: LinSM_ScheduleRequest_Confirmation(0) [LinIf.c: L277]
-│    - Nhiệm vụ: Nạp currentSchedule[0] = &LinIfScheduleTableCfg[0]; currentIndex[0] = 0; báo LinSM hoàn tất chuyển bảng.
-│ ◄── Trả về (Return): void.
+─── [CONTEXT: TASK(SchM_BswService) — Chu kỳ 10ms (SchM.c: L511), Call #2: LinIf_MainFunction() (L178-L279)] ───
+
+LinIf_MainFunction() [LinIf.c: L178-L340]
+  │ ▼ (Nếu currentDelayInTicks[0] == 0: kiểm tra kết quả của entry vừa kết thúc)
+──► Gọi: Lin_GetStatus(LinIfChannelCfg[0].LinIfChannelId, &Lin_SduPtr) [posix/mcal/Lin.c: L269-L297]
+    - Nhiệm vụ: Đọc state machine linState[0] (đã được Lin_SimulatorRunning() cập nhật khi nhận dữ liệu từ dev).
+◄── Trả về (Return): LIN_TX_OK (nếu entry trước là Tx) hoặc LIN_RX_OK kèm con trỏ *Lin_SduPtr = linFrame[0].data (nếu Rx).
+
+    [Caller xử lý phân nhánh — LinIf.c: L234-L264]:
+    - Nếu là LinIfRxPdu & LIN_RX_OK ──► Gọi: PduR_LinIfRxIndication(ptrFrame->LinIfTxTargetPduId,&outgoingPdu) [PduR_LinIf.c: L23] -> Đẩy lên COM.
+    - Nếu là LinIfTxPdu & LIN_TX_OK ──► Gọi: PduR_LinIfTxConfirmation(ptrFrame->LinIfTxTargetPduId) [PduR_LinIf.c: L27] -> Báo COM giải phóng trạng thái Tx.
+  │ ▼ (Kiểm tra cờ newScheduleRequest[0] == TRUE — LinIf.c: L271-L279)
+──► Gọi: LinSM_ScheduleRequest_Confirmation(0) [LinIf.c: L277]
+    - Nhiệm vụ: Nạp currentSchedule[0] = (LinIf_ScheduleTableType *)&LinIfScheduleTableCfg[newSchedule[0]]; currentIndex[0] = 0; báo LinSM hoàn tất chuyển bảng.
+◄── Trả về (Return): void.
 ```
 
 **Giai đoạn 3: Kéo dữ liệu TX từ COM/PduR (`TriggerTransmit`) & Phát khung mới xuống Bus**
 
 ```
-LinIf_MainFunction() [LinIf.c: L283-L330]
-│ ▼ (Trường hợp entry hiện tại là LinIfTxPdu — VD: LIN_TX_MSG1, PID 0x10)
-├──► Gọi: PduR_LinIfTriggerTransmit(PDUR_ID2_LIN_TX_MSG1, &outgoingPdu) [PduR_LinIf.c: L31-L33]
-│    - Nhiệm vụ: Sao chép 8 byte mới nhất từ Com_IPduBuffer của LIN_TX_MSG1 vào mảng stack `buf[8]` (`PduInfo.SduPtr`).
-│ ◄── Trả về (Return): E_OK nếu lấy dữ liệu thành công.
-│ ▼
-├──► Gọi: Lin_SendFrame(LIN_CHANNEL_0, &PduInfo) [posix/mcal/Lin.c: L202-L249]
-│    - Nhiệm vụ: Kiểm tra PduInfoPtr->Drc == LIN_MASTER_RESPONSE, tính PID kèm bit parity P0/P1 qua Lin_GetPid() và tính checksum bù 1 qua Lin_GetData().
-│    - Đóng khung wire: [LIN_TYPE_HEADER_AND_DATA, pid, data[0..7], checksum] (tổng 11 bytes cho DLC=8).
-│    │ ▼
-│    ├──► Gọi: asdev_write(fd, data, len) [posix/mcal/Lin.c: L238]
-│    │    - Hành động: Ghi luồng byte qua socket/pipe giả lập `/dev/lin/0`; cập nhật `linState[0] = LIN_STATE_FULL_TRANSMITTING`.
-│    │ ◄── Trả về (Return): `len` (số byte đã ghi).
-│ ◄── Trả về (Return): `E_OK` (từ Lin_SendFrame).
-│
-│    [Caller xử lý sau phát — LinIf.c: L329-L330]: Nạp bộ đếm delay khe thời gian kế tiếp `currentDelayInTicks[0] = ptrEntry->LinIfDelay - 1`.
+─── [CONTEXT: TASK(SchM_BswService) — Tiếp tục LinIf_MainFunction() (LinIf.c: L281-L340)] ───
+
+LinIf_MainFunction() [LinIf.c: L281-L340]
+  │ ▼ (Trường hợp entry hiện tại là LinIfTxPdu — VD: LIN_TX_MSG1, PID 0x10)
+──► Gọi: PduR_LinIfTriggerTransmit(ptrFrame->LinIfTxTargetPduId, &outgoingPdu) [LinIf.c: L311 -> PduR_LinIf.c: L31-L33]
+    - Tham số config: `LinIfFrameCfg[0].LinIfTxTargetPduId` là `PDUR_ID2_LIN_TX_MSG1` (`LinIf_Cfg.c: L29`); `outgoingPdu.SduDataPtr = PduInfo.SduPtr;` (`= buf`, `LinIf.c: L296, L308`).
+    - Nhiệm vụ: Sao chép 8 byte mới nhất từ `Com_IPduBuffer` của `LIN_TX_MSG1` vào mảng stack `buf[8]` (`outgoingPdu.SduDataPtr`).
+◄── Trả về (Return): E_OK nếu lấy dữ liệu thành công.
+  │
+  ▼
+──► Gọi: Lin_SendFrame(LIN_CHANNEL_0, &PduInfo) [posix/mcal/Lin.c: L202-L249]
+    - Nhiệm vụ: Kiểm tra PduInfoPtr->Drc == LIN_MASTER_RESPONSE, tính PID kèm bit parity P0/P1 qua Lin_GetPid() và tính checksum bù 1 qua Lin_GetData().
+    - Đóng khung wire: [LIN_TYPE_HEADER_AND_DATA, pid, data[0..7], checksum] (tổng 11 bytes cho DLC=8).
+    │
+    ▼
+──► Gọi: asdev_write(fd, data, len) [posix/mcal/Lin.c: L238]
+    - Hành động: Ghi luồng byte qua socket/pipe giả lập `/dev/lin/0`; cập nhật `linState[Channel] = state` (`LIN_STATE_FULL_TRANSMITTING`).
+◄── Trả về (Return): `len` (số byte đã ghi).
+
+◄── Trả về (Return): `E_OK` (từ Lin_SendFrame).
+
+    [Caller xử lý sau phát — LinIf.c: L329-L330]: Nạp bộ đếm delay khe thời gian kế tiếp `currentDelayInTicks[chIndex] = (temp>0) ? (temp - 1):0`.
 [Unwind Call Stack] -> Gọi LinSM_TimerTick() & LinTp_MainFunction() (LinIf.c: L335-L338) rồi kết thúc chu kỳ LinIf_MainFunction().
 ```
 
 | Tầng | Target A (`BOARD="posix"`) | Target B (`BOARD="stm32f107vc"`) |
 | :--- | :--- | :--- |
-| **MCAL LIN Driver** | [`arch/posix/mcal/Lin.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Lin.c#L202-L249) dùng virtual device `/dev/lin/0` (`asdev_write` / `asdev_read`) | **Chưa hiện thực (`NOT IMPLEMENTED`)** trong `arch/stm32f1/mcal/` (ngoại vi `USART_LINCmd()` của STM32 StdPeriph chưa được gắn vào AUTOSAR `Lin.c`) |
+| **MCAL LIN Driver** | [`arch/posix/mcal/Lin.c`](../../as/com/as.infrastructure/arch/posix/mcal/Lin.c#L202-L249) dùng virtual device `/dev/lin/0` (`asdev_write` / `asdev_read`) | **Chưa hiện thực (`NOT IMPLEMENTED`)** trong `arch/stm32f1/mcal/` (ngoại vi `USART_LINCmd()` của STM32 StdPeriph chưa được gắn vào AUTOSAR `Lin.c`) |
 | **Gửi Break / Parity** | Tính bằng phần mềm trong `Lin_GetPid()` (`L46-L54`) & gắn marker byte `LIN_TYPE_HEADER` | Theo chuẩn AUTOSAR trên MCU thật: phần cứng USART phát 13-bit Break (`USART_SendBreak`) + ngắt DMA/UART TX/RX |
 
 #### 💡 Tổng Hợp Bản Chất Chu Trình Lập Lịch `LinStack Master`
@@ -438,8 +448,8 @@ LinIf_MainFunction() [LinIf.c: L283-L330]
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Giao thức LIN định thời tuyệt đối (chủ đạo):** Mọi frame chỉ được phép lên dây đúng khe thời gian quy định trong bảng `LinIfScheduleTableCfg[]` (Flash `.rodata`); phát tùy tiện như CAN sẽ gây đụng độ ngay.<br>• **Dữ liệu phải mới nhất tại thời điểm phát:** Từ lúc đổi bảng lịch đến lúc tới khe phát có độ trễ nhiều tick, nên không thể dùng dữ liệu cũ từ trước. |
-| **2. Cách các chặng giải quyết** | • **Chặng 1 — Xếp lịch an toàn (`LinIf_ScheduleRequest`):** Chỉ đặt cờ `newScheduleRequest[0] = TRUE` trên RAM chứ không cắt ngang slot đang chạy trên bus.<br>• **Chặng 2 — Kéo dữ liệu & phát đúng khe (`LinIf_MainFunction`):** Đếm `currentDelayInTicks[]`; khi tới khe phát, `LinIf` chủ động gọi `PduR_LinIfTriggerTransmit()` kéo 8 byte mới nhất từ `Com_IPduBuffer`, rồi `Lin_SendFrame()` tính parity P0/P1 + checksum gửi xuống `/dev/lin/0` (POSIX) hoặc UART.<br>• **Chặng 3 — Chốt khe cũ trước khi sang khe mới (`Lin_GetStatus`):** Kiểm tra `LIN_TX_OK` / `LIN_RX_OK`, báo ngược `PduR_LinIfTxConfirmation()` / `PduR_LinIfRxIndication()` lên `COM` hoàn tất rồi mới chuyển slot hoặc đổi bảng lịch. |
+| **1. Nguyên nhân chủ đạo** | • **Giao thức LIN định thời tuyệt đối (chủ đạo):** Mọi frame chỉ được lên dây đúng khe thời gian trong `LinIfScheduleTableCfg[]` (Flash `.rodata`) $\Rightarrow$ `LinIf_ScheduleRequest()` chỉ đặt cờ chờ chứ không phát ngay như CAN, tránh đụng độ trên bus.<br>• **Dữ liệu phải mới nhất tại thời điểm phát:** Từ lúc xếp lịch đến lúc tới khe phát có độ trễ nhiều tick $\Rightarrow$ `LinIf_MainFunction()` phải chủ động kéo dữ liệu từ `COM` qua `PduR_LinIfTriggerTransmit()` ngay khi tới khe. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Xếp lịch an toàn (`LinIf_ScheduleRequest`):** Chỉ đặt cờ `newScheduleRequest[0]` bằng `TRUE` trên RAM chứ không cắt ngang slot đang chạy trên bus.<br>• **Chặng 2 — Kéo dữ liệu & phát đúng khe (`LinIf_MainFunction`):** Đếm `currentDelayInTicks[]`; khi tới khe phát, `LinIf` chủ động gọi `PduR_LinIfTriggerTransmit()` kéo 8 byte mới nhất từ `Com_IPduBuffer`, rồi `Lin_SendFrame()` tính parity P0/P1 + checksum gửi xuống `/dev/lin/0` (POSIX) hoặc UART.<br>• **Chặng 3 — Chốt khe cũ trước khi sang khe mới (`Lin_GetStatus`):** Kiểm tra `LIN_TX_OK` / `LIN_RX_OK`, báo ngược `PduR_LinIfTxConfirmation()` / `PduR_LinIfRxIndication()` lên `COM` hoàn tất rồi mới chuyển slot hoặc đổi bảng lịch. |
 | **3. Lợi ích đạt được** | • **Bus LIN không bao giờ đụng độ:** Mọi frame đều phát đúng chu kỳ TDMA đã thiết kế trong LDF/ARXML.<br>• **Dữ liệu luôn tươi mới:** Cơ chế *Pull* (`TriggerTransmit`) đảm bảo payload gửi đi là giá trị mới nhất ngay tại tích tắc tới khe phát. |
 
 ---
@@ -485,11 +495,72 @@ Schedule_tables {
 
 ---
 
-## 5. Câu Hỏi Phỏng Vấn Kỹ Sư Về Giao Thức LIN (Top Interview Q&A)
+## 5. Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về Giao Thức LIN (Góc Nhìn Senior VN Hỏi Dân Nhúng / UART Chuyển Sang)
 
-1. **Câu 1: Tại sao mạng LIN không cần bộ dao động thạch anh (Crystal) ở các Slave Node?**
-   * *Trả lời:* Vì trong mỗi Header gửi từ Master luôn có trường **Sync Field (`0x55`)**. Slave đo khoảng cách thời gian giữa 5 cạnh xuống liên tiếp để tự tính ra Baudrate chính xác của Master và tự cân chỉnh lại bộ dao động nội RC.
-2. **Câu 2: Cơ chế chống xung đột (Collision) trên đường truyền LIN hoạt động như thế nào?**
-   * *Trả lời:* Mạng LIN áp dụng mô hình **Single Master / Polling Schedule**. Chỉ duy nhất 1 Master được quyền phát Header theo bảng Schedule Table cố định. Tại một thời điểm, chỉ có đúng 1 Node (Master hoặc 1 Slave được chỉ định) được phép phát Response, do đó **xác suất va chạm là 0%**.
-3. **Câu 3: Classic Checksum và Enhanced Checksum trong LIN khác nhau như thế nào?**
-   * *Trả lời:* Classic Checksum (LIN 1.3) chỉ tính tổng bù 1 trên các byte Data. Enhanced Checksum (LIN 2.x) tính trên cả **PID + Data**, giúp phát hiện được cả lỗi méo Identifier trên đường truyền.
+> **Bối cảnh buổi phỏng vấn:** Bạn đã quen làm UART, RS-485 hay Modbus ở nhúng dân dụng. Khi sang mảng Body ECU (gạt mưa, kính cửa, đèn, gương, ghế điện), anh Senior sẽ hỏi xem bạn hiểu bản chất khác biệt của mạng **LIN** và ngăn xếp **LinStack** như thế nào.
+
+---
+
+### Vòng 1: Tại Sao Dùng LIN Thay Vì UART / RS-485 / CAN?
+
+**Câu 1 (Senior hỏi):** *"Nhìn phần cứng thấy LIN chạy tốc độ thấp tối đa 20 kbps trên 1 dây giống UART nâng cấp. Sao trên xe không kéo luôn dây CAN hoặc RS-485 tới công tắc cửa kính, gạt mưa cho đồng bộ mà phải dùng LIN?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Bài toán ở đây là **chi phí và dây dẫn**. Các nút phụ như công tắc kính, cảm biến mưa, động cơ ghế số lượng rất nhiều trên xe nhưng tốc độ phản hồi chỉ cần vài chục mili-giây.
+  * Dùng CAN thì mỗi nút phải gắn bộ thu phát CAN đắt hơn và đi 2 dây xoắn; còn LIN chỉ cần 1 dây tín hiệu (kết hợp mass thân xe) và dùng phần cứng UART sẵn có trên những con MCU 8-bit/32-bit giá cực rẻ, giảm đáng kể chi phí và khối lượng bó dây toàn xe.
+
+**Câu 2 (Senior hỏi):** *"Làm RS-485 nhiều thiết bị chung 1 bus hay bị đụng gói tin nếu 2 node nói cùng lúc, phải viết code xử lý xung đột khá mệt. Mạng LIN xử lý chuyện tranh chấp đường truyền bằng cách nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * LIN triệt tiêu hoàn toàn xung đột bằng mô hình **1 Master – nhiều Slave theo bảng lịch cố định (Schedule Table)**.
+  * Chỉ duy nhất 1 Master được quyền chủ động phát phần **Header** (chứa ID bản tin) theo đúng lịch định thời (ví dụ mỗi 10ms phát ID công tắc cửa, 20ms phát ID gạt mưa). Tại mỗi khe thời gian, chỉ đúng 1 Slave khớp ID đó được phép trả lời phần **Response**, các Slave khác chỉ im lặng nghe. Nhờ vậy xác suất va chạm trên bus bằng 0%.
+
+**Câu 3 (Senior hỏi):** *"Dân làm UART đều biết hai bên lệch tốc độ baud quá 2–3% là sai khung dữ liệu ngay, nên thường phải gắn thạch anh ngoài. Tại sao các Slave node LIN giá rẻ trên xe chỉ dùng mạch dao động nội RC (sai số lớn theo nhiệt độ) mà vẫn giao tiếp chuẩn với Master?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Bí quyết nằm ở 2 trường đầu của mỗi Header do Master gửi: trường **Sync Break** (kéo mức thấp kéo dài để đánh thức và báo đầu khung) theo sau bởi **Sync Field (`0x55` — chuỗi bit `01010101` xen kẽ)**.
+  * Mỗi lần nhận Header, Slave đo khoảng thời gian giữa 5 cạnh xuống liên tiếp của byte `0x55` để tự tính ra chu kỳ bit thực tế của Master tại thời điểm đó và tự cân chỉnh lại tốc độ UART của mình ngay trước khi đọc tiếp dữ liệu.
+
+---
+
+### Vòng 2: Ngăn Xếp BSW LIN (`LinIf`, `LinSM`, `LinTp`) & Độ Tin Cậy
+
+**Câu 4 (Senior hỏi):** *"Trong bảng cấu hình LIN hay thấy nhắc tới **Classic Checksum** và **Enhanced Checksum**. Nếu cấu hình nhầm hai kiểu này giữa Master và Slave thì hiện tượng gì xảy ra?"*
+* **Gợi ý trả lời ghi điểm:**
+  * *Classic Checksum* (chuẩn cũ LIN 1.3) chỉ tính tổng kiểm tra trên các byte dữ liệu (Data). *Enhanced Checksum* (LIN 2.x) tính trên cả **PID (Protected ID) + Data**, giúp phát hiện thêm lỗi nếu chính mã ID bị nhiễu méo trên đường truyền.
+  * Nếu Master dùng Enhanced mà Slave trả Classic (hoặc ngược lại), phần cứng/driver bên nhận kiểm tra checksum sẽ luôn báo lỗi sai khung và vứt bỏ gói tin dù dữ liệu bên trong đúng hoàn toàn. (Lưu ý riêng các khung chẩn đoán `0x3C` / `0x3D` luôn dùng Classic Checksum theo chuẩn).
+
+**Câu 5 (Senior hỏi):** *"Tầng `LinIf` (LIN Interface) trong AUTOSAR khác `CanIf` nhiều không, khi mình làm nhúng UART quen kiểu có ngắt Rx là đọc byte ngay?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khác rất rõ ở vai trò **chủ động điều phối thời gian**. `CanIf` chủ yếu làm nhiệm vụ định tuyến gói tin bất kỳ lúc nào có gói tới hoặc ứng dụng muốn gửi.
+  * Còn trên Master ECU, `LinIf` phải tự ôm luôn **Schedule Table Manager**: mỗi chu kỳ (ví dụ 5ms/10ms), hàm nền `LinIf_MainFunction` chạy theo bảng lịch trong cấu hình (sinh từ file LDF), quyết định tới giờ nào thì sai tầng dưới `Lin` gửi Header nào, kiểm tra xem Slave có trả lời kịp trong khe thời gian không rồi mới báo dữ liệu lên `PduR` -> `Com`.
+
+**Câu 6 (Senior hỏi):** *"Khi muốn cập nhật cấu hình hoặc đọc lỗi chẩn đoán UDS cho một Slave node nằm sâu bên trong mạng LIN (ví dụ mô-tơ cửa sổ trời không nối thẳng ra cổng OBD CAN), hệ thống đi đường nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * ECU trung tâm (như BCM đóng vai trò LIN Master) sẽ làm cầu nối: nhận gói UDS từ cổng chẩn đoán CAN vào, định tuyến qua `PduR` xuống **`LinTp`** (LIN Transport Protocol).
+  * `LinTp` cắt nhỏ gói UDS dài thành các khung chẩn đoán LIN chuẩn 8 byte với ID cố định (**`0x3C`** chiều Master gửi yêu cầu xuống Slave, **`0x3D`** chiều Master đọc phản hồi từ Slave) tương tự như `CanTp` làm trên mạng CAN.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Khung Truyền, Ngủ/Thức, LDF & Debug Đường Dây
+
+**Câu 7 (Senior hỏi):** *"Mạng LIN chỉ hỗ trợ tối đa 64 ID (từ `0x00` đến `0x3F`, dùng 6 bit), nhưng trên đường truyền lại gửi cả byte 8-bit gọi là **PID (Protected ID)**. Hai bit dư ra dùng để làm gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Hai bit cao (`P0`, `P1`) là **2 bit kiểm tra chẵn lẻ (Parity Bits)** tính toán từ 6 bit ID bằng các phép XOR. Nhờ vậy nếu nhiễu đường dây làm lật 1 bit trong mã ID của Header, Slave nhận biết được ngay trước khi trả lời nhầm khung dữ liệu của node khác.
+
+**Câu 8 (Senior hỏi):** *"Trên xe có nhiều công tắc ít khi bấm (như công tắc mở cốp hoặc gập gương). Nếu Master cứ hỏi tuần tự từng công tắc mỗi 10ms bằng khung Unconditional thì tốn băng thông vô ích — LIN tối ưu bằng loại khung nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Dùng **Event-Triggered Frame** (cho phép Master hỏi một lượt nhiều Slave cùng chia sẻ một khe thời gian — chỉ Slave nào vừa có thay đổi trạng thái mới trả lời; nếu lỡ 2 Slave cùng bấm một lúc gây đụng khung, Master phát hiện lỗi rồi chuyển sang bảng lịch giải quyết xung đột hỏi từng node). Ngoài ra còn có **Sporadic Frame** do Master phát khi bản thân Master có dữ liệu thay đổi cần gửi.
+
+**Câu 9 (Senior hỏi):** *"Khi khóa xe đi ngủ, cả mạng LIN tắt hết. Nhỡ chủ xe cầm tay nắm cửa kéo mở cửa hoặc bấm nút nâng kính, làm sao một Slave node giá rẻ đánh thức được Master dậy trên đường truyền 1 dây?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khi muốn mạng ngủ, Master gửi lệnh Go-to-Sleep qua khung chẩn đoán `0x3C` (byte đầu `0x00`). Khi có sự kiện đánh thức từ người dùng, bất kỳ Slave nào cũng được phép kéo mức điện áp bus LIN xuống thấp trong một khoảng thời gian chuẩn (tạo **Wakeup Pulse** 250µs–5ms). Mạch thu phát của Master bắt được xung này sẽ đánh thức MCU Master dậy để phát lại Header bình thường.
+
+**Câu 10 (Senior hỏi):** *"Tầng **`LinSM` (LIN State Manager)** làm nhiệm vụ gì, sao `ComM` không điều khiển thẳng xuống `LinIf`?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Tương tự `CanSM` bên CAN, `LinSM` đứng ra quản lý trạng thái kênh LIN (`LIN_NO_COM` vs `LIN_FULL_COM`), nhận lệnh chuyển bảng lịch (Schedule Table Request) và phối hợp quy trình đưa mạng đi ngủ hoặc đánh thức giữa `ComM` / `BswM` ở trên với `LinIf` ở dưới.
+
+**Câu 11 (Senior hỏi):** *"File mô tả mạng LIN gọi là **LDF (LIN Description File)**. So với file DBC bên CAN, file LDF chứa thêm thông tin đặc thù gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Ngoài danh sách Node, Frame và Signal như DBC, **LDF** bắt buộc phải định nghĩa thêm **bảng lập lịch thời gian (Schedule Tables)** với độ trễ từng slot tính bằng mili-giây, tốc độ baud chính xác, kiểu checksum và thông số thời gian ngủ/thức của từng Slave — vì mạng LIN hoạt động hoàn toàn theo lịch định thời cứng của Master.
+
+**Câu 12 (Senior hỏi):** *"Cắm máy hiện sóng (Oscilloscope) hoặc Logic Analyzer đo bus LIN thấy Master vẫn phát Header đều đặn, nhưng một Slave không chịu trả lời Response. Em kiểm tra những điểm nào trước tiên?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Kiểm tra theo thứ tự: (1) Nguồn cấp 12V cho Slave và chân kích hoạt (EN/SLP) của chip LIN Transceiver; (2) Độ dài xung Sync Break (`>= 13` bit thấp) và byte Sync `0x55` xem có bị méo cạnh do tụ lọc nhiễu quá lớn không; (3) Slave và Master có đang cấu hình lệch **PID** hoặc lệch loại **Checksum (Classic vs Enhanced)** hay không; và (4) Slave có đang kẹt ở trạng thái Sleep chưa nhận được Wakeup hợp lệ.

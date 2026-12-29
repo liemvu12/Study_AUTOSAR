@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Newbie đến Senior Safety Engineer)  
 > **Tiêu chuẩn tham chiếu:** ISO 26262:2018 Parts 1–12 (Edition 2), AUTOSAR Classic Safety SWS (WdgM, E2E, OS Scalability Class SC3/SC4)  
-> **Mã nguồn đối chiếu thực tế:** [`Fls.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c), [`linker-app.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds), [`Crc_16.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/Crc/Crc_16.c), [`NvM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c), [`CanSM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanSM/CanSM.c), [`EcuM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c)  
-> **Vị trí tài liệu:** [`docs/theory/07_ISO26262_Functional_Safety_Awareness.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/07_ISO26262_Functional_Safety_Awareness.md)  
+> **Mã nguồn đối chiếu thực tế:** [`Fls.c`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c), [`linker-app.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds), [`Crc_16.c`](../../as/com/as.infrastructure/system/Crc/Crc_16.c), [`NvM.c`](../../as/com/as.infrastructure/memory/NvM/NvM.c), [`CanSM.c`](../../as/com/as.infrastructure/communication/CanSM/CanSM.c), [`EcuM.c`](../../as/com/as.infrastructure/system/EcuM/EcuM.c)  
+> **Vị trí tài liệu:** [`docs/theory/07_ISO26262_Functional_Safety_Awareness.md`](../../docs/theory/07_ISO26262_Functional_Safety_Awareness.md)  
 
 ---
 
@@ -22,7 +22,7 @@
 9. [FTA — Phân Tích Cây Lỗi (Fault Tree Analysis)](#9-fta--fault-tree-analysis-top-down)
 10. [Mô Hình Kiến Trúc An Toàn AUTOSAR (Safety Architecture Patterns)](#10-autosar-safety-architecture-pattern)
 11. [Checklist Đánh Giá An Toàn Dành Cho Kỹ Sư BSW (Safety Review Checklist)](#11-typical-safety-review-checklist-cho-bsw-engineer)
-12. [Bộ 30 Câu Hỏi Phỏng Vấn Kỹ Nghệ Functional Safety Thực Chiến (3 Levels)](#12-interview-qa--30-câu-hỏi-3-levels)
+12. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về An Toàn Chức Năng (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)](#12-bộ-câu-hỏi-phỏng-vấn-thực-chiến-về-an-toàn-chức-năng-góc-nhìn-senior-vn-hỏi-dân-nhúng--rtos--linux-chuyển-sang-autosar)
 13. [Bài Tập Thực Hành Kỹ Nghệ (Hands-on Exercise)](#13-hands-on-exercise)
 
 ---
@@ -104,7 +104,7 @@ Một nguồn gốc tiềm tàng gây ra tổn hại vật lý.
 - **C3:** Không thể kiểm soát (ví dụ: xe đang chạy 120km/h mà phanh khóa cứng đột ngột).
 
 **ASIL Formula:**
-ASIL được nội suy từ ma trận của 3 yếu tố: `ASIL = f(S, E, C)`.
+ASIL được nội suy từ ma trận của 3 yếu tố $(S, E, C)$: `ASIL` là hàm phụ thuộc vào `S`, `E`, `C`.
 (Chỉ khi S>0, E>0, C>0 mới tính ASIL).
 
 **Bảng ví dụ HARA cho BMS (Battery Management System):**
@@ -256,7 +256,7 @@ Khi lưu data xuống EEPROM/Flash, dữ liệu có thể bị corrupt.
 > Các cơ chế phần cứng cấp cao như **Lockstep CPU**, **ECC RAM**, **MPU Partitioning (`SC3/SC4`)**, **E2E Transformer** và module **`WdgM`** ở Mục 6.1–6.4 là **chuẩn công nghiệp trên MCU đạt ASIL-D** (như Infineon AURIX TC3xx, NXP S32K3), **chưa được hiện thực hóa** trên phần cứng STM32F107VC / codebase `as`. Tuy nhiên, ngay trong dự án `as` đã hiện thực hóa **4 nhóm cơ chế phòng vệ thực tế** có thể kiểm chứng trực tiếp từng dòng code:
 
 #### 1. Chống Lỗi Nhảy Sai Vùng Nhớ (Runaway Code) & Khóa Phần Cứng Flash (`Fls.c` & `linker-app.lds`)
-Tại [`as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c: L16-L77`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L16-L77) và [`linker-app.lds: L45-L53`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds#L45-L53), driver MCAL Flash áp dụng 4 lớp bảo vệ chống xóa nhầm ROM hệ điều hành:
+Tại [`as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c: L16-L77`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L16-L77) và [`linker-app.lds: L45-L53`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds#L45-L53), driver MCAL Flash áp dụng 4 lớp bảo vệ chống xóa nhầm ROM hệ điều hành:
 * **Tuyến 1 — Cô lập khỏi ROM vào SRAM (`.ramtext`):**
   ```c
   #if defined(__GNUC__)
@@ -266,11 +266,11 @@ Tại [`as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c: L16-L77`](file:///C:/U
   #endif
   ```
   (`Fls_LL_ErasePage_RAM` nằm tại `0x20000264`, `Fls_LL_ProgramHalfWord_RAM` nằm tại `0x200002b4` trên SRAM, tránh treo bus RWW khi xóa/ghi Flash).
-* **Tuyến 2 — Hardware Lock Window:** Thanh ghi FPEC mặc định khóa cứng bằng `FLASH_Lock()` (`Fls.c: L250`), chỉ mở khóa bằng `FLASH_Unlock()` trong cửa sổ cực ngắn ngay trước khi nạp chunk và gọi `FLASH_Lock()` đóng ngay sau đó ([`Fls.c: L508-L533`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L508-L533)).
-* **Tuyến 3 — Address Range Gatekeeper:** Hàm `Fls_IsAddressValid(physAddr, length)` ([`Fls.c: L220-L227`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L220-L227)) chặn mọi địa chỉ vượt dải hợp lệ.
+* **Tuyến 2 — Hardware Lock Window:** Thanh ghi FPEC mặc định khóa cứng bằng `FLASH_Lock()` (`Fls.c: L250`), chỉ mở khóa bằng `FLASH_Unlock()` trong cửa sổ cực ngắn ngay trước khi nạp chunk và gọi `FLASH_Lock()` đóng ngay sau đó ([`Fls.c: L508-L533`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L508-L533)).
+* **Tuyến 3 — Address Range Gatekeeper:** Hàm `Fls_IsAddressValid(physAddr, length)` ([`Fls.c: L220-L227`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L220-L227)) chặn mọi địa chỉ vượt dải hợp lệ.
 
 #### 2. Bảo Toàn Dữ Liệu Thực Tế Bằng CRC16 / CRC32 (`Crc_16.c` & `NvM.c`)
-* Hàm tính toán CRC16-CCITT thực tế tại [`as/com/as.infrastructure/system/Crc/Crc_16.c: L68-L78`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/Crc/Crc_16.c#L68-L78):
+* Hàm tính toán CRC16-CCITT thực tế tại [`as/com/as.infrastructure/system/Crc/Crc_16.c: L68-L78`](../../as/com/as.infrastructure/system/Crc/Crc_16.c#L68-L78):
   ```c
   uint16 Crc_CalculateCRC16(	const uint8* dataPtr,
   							uint32 len,
@@ -284,14 +284,14 @@ Tại [`as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c: L16-L77`](file:///C:/U
   	return crc;
   }
   ```
-* Điểm gọi kiểm chứng tính toàn vẹn bên trong [`NvM.c: L1022-L1065`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1022-L1065):
-  Khi đọc block từ Flash lên RAM (`BLOCK_STATE_CALC_CRC_READ`), `NvM` tính lại `Crc_CalculateCRC16(...)` hoặc `Crc_CalculateCRC32(...)` và so sánh `checksumOk = ( bPtr->BlockCRCType == NVM_CRC16 ) ? ( crc16 == admPtr->RamCrc.crc16 ) : ( crc32 == admPtr->RamCrc.crc32 );` (`L1065`). Nếu sai lệch, `NvM` từ chối dùng dữ liệu hỏng và khôi phục bằng giá trị ROM mặc định.
+* Điểm gọi kiểm chứng tính toàn vẹn bên trong [`NvM.c: L1022-L1065`](../../as/com/as.infrastructure/memory/NvM/NvM.c#L1022-L1065):
+  Khi đọc block từ Flash lên RAM (`BLOCK_STATE_CALC_CRC_READ`), `NvM` tính lại `Crc_CalculateCRC16(...)` hoặc `Crc_CalculateCRC32(...)` và so sánh CRC vừa tính với `admPtr->RamCrc.crc16` / `admPtr->RamCrc.crc32` (`L1065`). Nếu sai lệch, `NvM` từ chối dùng dữ liệu hỏng và khôi phục bằng giá trị ROM mặc định.
 
 #### 3. Cơ Chế Fail-Safe Phục Hồi Bus-Off Mạng CAN (`CanSM.c`)
-Tại [`CanSM.c: L346-L415`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanSM/CanSM.c#L346-L415), khi ngắt CAN báo lỗi `CanSM_ControllerBusOff()` (`L83-L97`), máy trạng thái thực hiện phục hồi 2 cấp độ (L1 thử nhanh $\rightarrow$ vượt `CanSMBorCounterL1ToL2` chuyển sang L2 giãn thời gian $\rightarrow$ nếu vẫn lỗi quá ngưỡng `CanSMBorCounterL2Err` tại `L391-L396`, báo lỗi chẩn đoán lên DEM: `Dem_ReportErrorStatus(CanSM_Config->Networks[NetworkHandle].CanSMBusOffDemEvent, DEM_EVENT_STATUS_FAILED);`).
+Tại [`CanSM.c: L346-L415`](../../as/com/as.infrastructure/communication/CanSM/CanSM.c#L346-L415), khi ngắt CAN báo lỗi `CanSM_ControllerBusOff()` (`L83-L97`), máy trạng thái thực hiện phục hồi 2 cấp độ (L1 thử nhanh $\rightarrow$ vượt `CanSMBorCounterL1ToL2` chuyển sang L2 giãn thời gian $\rightarrow$ nếu vẫn lỗi quá ngưỡng `CanSMBorCounterL2Err` tại `L391-L396`, báo lỗi chẩn đoán lên DEM: `Dem_ReportErrorStatus(CanSM_Config->Networks[NetworkHandle].CanSMBusOffDemEvent, DEM_EVENT_STATUS_FAILED);`).
 
 #### 4. Bounded Loops & Chống Khóa Chết Khi Boot (`EcuM.c`)
-Thay vì vòng lặp vô hạn `while(readAllResult == NVM_REQ_PENDING)` dễ làm ECU treo vĩnh viễn nếu chip Flash chết, [`EcuM.c: L307-L323`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323) bắt buộc gắn giới hạn timeout phần cứng `EcuMNvramReadAllTimeout`:
+Thay vì vòng lặp vô hạn chờ `readAllResult` bằng `NVM_REQ_PENDING` dễ làm ECU treo vĩnh viễn nếu chip Flash chết, [`EcuM.c: L307-L323`](../../as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323) bắt buộc gắn giới hạn timeout phần cứng `EcuMNvramReadAllTimeout`:
 ```c
 	do {
 		Schedule();
@@ -390,7 +390,7 @@ Khi BSW Engineer submit code, Safety Reviewer (như tôi) sẽ soi các điểm 
 1. **MISRA-C Warnings:** Có bất kỳ warning nào bị "justify" (bỏ qua) một cách vô lý không?
 2. **Global Variables:** Biến global có được bảo vệ chống lại Data Consistency/Race condition (VD: dùng Spinlock, Disable Interrupt) khi nhiều task cùng truy cập không?
 3. **Pointers:** Pointer có được check `NULL` trước khi dereference không?
-4. **Timeouts:** Các vòng lặp `while (HW_REG != READY)` có timeout counter không? (Chống infinite loop nếu HW chết).
+4. **Timeouts:** Các vòng lặp `while` chờ thanh ghi phần cứng `HW_REG` khác `READY` có timeout counter không? (Chống infinite loop nếu HW chết).
 5. **Memory Mapping:** Các biến của ASIL module đã được map đúng vào phân vùng RAM ASIL chưa?
 6. **Init phase:** Các thanh ghi safety (Watchdog, MPU) đã được khởi tạo trước khi bật ngắt chưa?
 
@@ -400,45 +400,96 @@ Khi BSW Engineer submit code, Safety Reviewer (như tôi) sẽ soi các điểm 
 
 ---
 
-## 12. Interview Q&A — 30 câu hỏi 3 levels
+## 12. Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về An Toàn Chức Năng (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)
 
-### Level 1: Basic (Dành cho Junior/Fresher)
-1. **Q:** ISO 26262 là gì? -> **A:** Tiêu chuẩn Functional Safety cho ô tô.
-2. **Q:** ASIL là viết tắt của gì? -> **A:** Automotive Safety Integrity Level.
-3. **Q:** Nêu 4 mức ASIL? -> **A:** ASIL A, B, C, D (D cao nhất).
-4. **Q:** QM là gì? -> **A:** Quality Management, mức độ không yêu cầu tiêu chuẩn safety đặc biệt.
-5. **Q:** HARA gồm 3 yếu tố nào? -> **A:** Severity, Exposure, Controllability.
-6. **Q:** WdgM trong AUTOSAR có nhiệm vụ gì? -> **A:** Giám sát thời gian và logic thực thi của phần mềm.
-7. **Q:** Lockstep CPU là gì? -> **A:** Hai nhân CPU chạy cùng 1 tập lệnh và so sánh kết quả liên tục.
-8. **Q:** MISRA-C sinh ra để làm gì? -> **A:** Ngăn chặn các hành vi không xác định (Undefined Behavior) trong code C.
-9. **Q:** FMEA là phân tích Top-down hay Bottom-up? -> **A:** Bottom-up.
-10. **Q:** HARA thực hiện ở phase nào của project? -> **A:** Concept Phase (Part 3).
-
-### Level 2: Intermediate (Dành cho Mid-level / BSW / App Engineer)
-11. **Q:** Phân biệt FSR, TSR, SSR? -> **A:** FSR (Hệ thống), TSR (Kỹ thuật/Kiến trúc), SSR (Chi tiết cho Software).
-12. **Q:** Làm sao để ngăn 1 Task QM phá hỏng RAM của Task ASIL D? -> **A:** Dùng Memory Protection Unit (MPU).
-13. **Q:** Alive Supervision khác Deadline Monitoring thế nào? -> **A:** Alive đếm số lần task chạy, Deadline đo thời gian chạy từ lúc bắt đầu đến kết thúc.
-14. **Q:** Freedom from Interference (FFI) là gì? -> **A:** Đảm bảo các thành phần non-safety không gây ảnh hưởng đến thành phần safety.
-15. **Q:** MC/DC Coverage là gì? Khác Branch Coverage thế nào? -> **A:** Phân tích ảnh hưởng độc lập của từng condition trong một if-statement phức tạp. Bắt buộc cho ASIL D.
-16. **Q:** ECC RAM hoạt động ra sao? -> **A:** Sửa lỗi 1 bit (SECDED), phát hiện lỗi 2 bit.
-17. **Q:** E2E (End-to-End) protection trong AUTOSAR là gì? -> **A:** Dùng CRC, Counter, Data ID để bảo vệ gói tin (CAN/Ethernet) không bị corrupt, lost, delay.
-18. **Q:** ASIL Decomposition có làm giảm mức độ nghiêm trọng (Severity) của Hazard không? -> **A:** Không, nó chỉ phân bổ rủi ro phát triển phần mềm/phần cứng cho các component độc lập (VD: D -> B+B).
-19. **Q:** Sự khác biệt giữa ISO 26262 và ISO 21434? -> **A:** 26262 là Safety (hệ thống không tự hỏng), 21434 là Cybersecurity (bảo vệ khỏi hacker).
-20. **Q:** Plausibility check là gì? -> **A:** Kiểm tra tính hợp lý của dữ liệu đầu vào (VD: 2 sensor ga phải có tổng điện áp = 5V).
-
-### Level 3: Advanced (Dành cho Senior / Architect / Safety Manager)
-21. **Q:** Nếu dự án dùng 1 con chip không có Lockstep (chỉ có 1 core), làm sao để đạt ASIL D? -> **A:** Rất khó, phải dùng external HW watchdog, Software Diverse Redundancy, hoặc ASIL Decomposition với 2 vi điều khiển song song.
-22. **Q:** Giải thích "Dependent Failures" (Common Cause Failure & Cascading Failure). -> **A:** Cascading là A hỏng làm B hỏng theo. Common Cause là C hỏng làm cả A và B cùng hỏng (VD: Nguồn cấp bị lỗi làm 2 sensor cùng hỏng). Phân tích bằng DFA (Dependent Failure Analysis).
-23. **Q:** Tool Qualification (Part 8) là gì? Tại sao phải qualify compiler? -> **A:** Chứng minh rằng compiler (ví dụ GCC, Tasking, GreenHills) không tự ý sinh ra code sai lệch (bug compiler). Quy định tại **ISO 26262-8:2018 Clause 11 (Confidence in the use of software tools)**: Đánh giá Tool Impact (TI1/TI2) và Tool Error Detection (TD1 đến TD3) để xác định cấp Tool Confidence Level (TCL1 đến TCL3). Với compiler C/C++ bậc cao cho ASIL D, thường là TCL2/TCL3 và bắt buộc phải thực hiện Tool Qualification (chạy bộ kiểm thử Compiler Test Suites như Solid Sands SuperTest hoặc Perennial).
-24. **Q:** Làm thế nào để chứng minh FFI giữa bộ nhớ, thời gian thực thi (timing) và truyền thông (communication)? -> **A:** Bộ nhớ (MPU), Timing (WdgM/OS deadline), Communication (E2E/CRC).
-25. **Q:** SOTIF (ISO 21448) bổ sung gì cho ISO 26262? -> **A:** SOTIF xử lý các tình huống hệ thống hoạt động bình thường (không có lỗi H/W, S/W) nhưng vẫn gây nguy hiểm do giới hạn công nghệ (VD: Camera không thấy xe màu trắng trong tuyết).
-26. **Q:** FIT rate là gì và công thức tính PMHF? -> **A:** FIT = Failures In Time ($1\text{ FIT} = 10^{-9}\text{ failures/hour}$, tức 1 lỗi trong 1 tỷ giờ hoạt động). PMHF (*Probabilistic Metric for Random Hardware Failures* - ISO 26262-5:2018 Clause 9) là xác suất trung bình xảy ra lỗi phần cứng ngẫu nhiên trên mỗi giờ hoạt động của xe. Mục tiêu định lượng chuẩn hóa: **ASIL D:** $\text{PMHF} < 10^{-8}\ \text{h}^{-1}\ (10\text{ FIT})$; **ASIL C:** $\text{PMHF} < 10^{-7}\ \text{h}^{-1}\ (100\text{ FIT})$; **ASIL B:** $\text{PMHF} < 10^{-7}\ \text{h}^{-1}\ (100\text{ FIT})$.
-27. **Q:** Hardware metrics (SPFM, LFM) cho ASIL D yêu cầu bao nhiêu %? -> **A:** SPFM (Single Point Fault Metric) >= 99%, LFM (Latent Fault Metric) >= 90%.
-28. **Q:** Khi tích hợp một thư viện 3rd party (ví dụ OpenCV) vào hệ thống ASIL B, bạn làm gì? -> **A:** Sử dụng quy trình SEooC (Safety Element out of Context) hoặc bọc nó vào QM partition, hoặc thực hiện Software Qualification nếu bắt buộc dùng trong ASIL path.
-29. **Q:** Làm sao để test khả năng bắt lỗi của Error Handler (ví dụ MPU exception)? -> **A:** Dùng Fault Injection Testing (Software hoặc Hardware-based). Chủ động ép con trỏ ghi đè bộ nhớ để xem OS Hook có chạy không.
-30. **Q:** Safety Case là gì? -> **A:** Bộ tài liệu tổng hợp toàn bộ các bằng chứng (evidence) từ requirement, design, review report, test result, HARA... để chứng minh với Assessor (TÜV) rằng hệ thống đã an toàn.
+> **Bối cảnh buổi phỏng vấn:** Bạn xuất thân làm Embedded / RTOS / Linux. Khi sang dự án ô tô, bạn không cần học thuộc lòng hết bộ tiêu chuẩn ISO 26262 dày hàng nghìn trang, nhưng anh Senior cần kiểm tra xem bạn có hiểu **tư duy phòng vệ, tách vùng an toàn và kỷ luật code** để tránh gây tai nạn trên xe hay không.
 
 ---
+
+### Vòng 1: Tư Duy An Toàn & Khác Biệt Với Nhúng Dân Dụng
+
+**Câu 1 (Senior hỏi):** *"Làm thiết bị IoT hay Linux công nghiệp bị treo thì cùng lắm watchdog reset 1–2 giây rồi chạy tiếp. Sao sang ô tô người ta cứ nhắc mãi ISO 26262 với ASIL A/B/C/D, chẳng lẽ reset watchdog chưa đủ à?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Thiết bị dân dụng treo thì người dùng tắt bật lại là xong; còn trên xe đang chạy cao tốc, một con chip điều khiển phanh hoặc trợ lực lái chỉ cần treo hoặc ra lệnh sai 100ms là đủ gây tai nạn chết người.
+  * Vì vậy ô tô phân cấp mức độ rủi ro từ QM (không yêu cầu an toàn đặc biệt) đến ASIL A, B, C, D (mức cao nhất như phanh, lái, túi khí). Càng lên mức ASIL cao, hệ thống càng không được phép "tin" vào một biến hay một con chip đơn lẻ, mà phải có cơ chế tự phát hiện lỗi trong vài mili-giây để đưa xe về trạng thái an toàn (*Safe State*, ví dụ ngắt mô-tơ trợ lực hoặc giữ lực phanh cơ).
+
+**Câu 2 (Senior hỏi):** *"Trong Linux em quen dùng MMU tách riêng từng tiến trình để app này crash không kéo sập app khác. Sang vi điều khiển AUTOSAR Classic không có MMU, làm sao ngăn một module giải trí hay log (QM) ghi bậy vào RAM của module điều khiển phanh (ASIL D)?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Dù không có MMU ảo hóa địa chỉ, MCU ô tô có bộ bảo vệ phần cứng **MPU (Memory Protection Unit)**.
+  * Hệ điều hành AUTOSAR cấu hình phân vùng độc lập (*OS-Application Partition*): các Task/ISR mức QM chỉ được cấp quyền đọc/ghi trong dải RAM của mình. Nếu con trỏ bên QM trỏ nhầm hoặc tràn mảng ghi sang vùng RAM của ASIL D, phần cứng MPU lập tức ngắt lỗi bộ nhớ (*Memory Protection Fault*) để OS chặn lại trước khi dữ liệu bị hỏng. Tư duy "cách ly không cho phần kém tin cậy phá phần an toàn" này gọi là *Freedom from Interference* (FFI).
+
+**Câu 3 (Senior hỏi):** *"Dân làm RTOS hay bật một cái Watchdog cứng rồi trong task chính rảnh tay là đá (`kick`) nó một phát. Trong AUTOSAR sao lại đẻ ra module `WdgM` phức tạp, giám sát cả 'Alive' lẫn 'Deadline'?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Đá watchdog kiểu truyền thống chỉ biết CPU còn chạy chứ không biết code có đang kẹt vòng lặp hay chạy lệch luồng không (ví dụ ngắt timer vẫn đều đặn đá watchdog trong khi task điều khiển chính đã chết đứng).
+  * `WdgM` giải quyết bằng 3 tầng giám sát ngay trong phần mềm trước khi cho phép đá phần cứng:
+    1. *Alive Supervision:* Đếm xem mỗi hàm/task có chạy đúng tần suất kỳ vọng không (tránh chạy quá nhanh hoặc đứng hình).
+    2. *Deadline Supervision:* Đo thời gian từ điểm bắt đầu đến điểm kết thúc xem có bị trễ hạn không.
+    3. *Logical Supervision:* Kiểm tra các bước trạng thái có đi đúng thứ tự thiết kế không (ví dụ không thể nhảy cóc qua bước kiểm tra an toàn). Chỉ khi cả 3 đạt thì `WdgM` mới cho phép gia hạn watchdog thật.
+
+---
+
+### Vòng 2: Kỷ Luật Viết Code C, Bảo Vệ Dữ Liệu & Kiểm Thử
+
+**Câu 4 (Senior hỏi):** *"Làm nhúng C bình thường em hay ép kiểu con trỏ (`void*`), cấp phát động `malloc` hay dùng bit-shift cho gọn. Sang dự án ô tô bị rule MISRA-C báo đỏ lòm, em giải thích xem MISRA-C sinh ra để chặn cái gì, và nếu bắt buộc phải phạm rule (ví dụ viết driver thanh ghi) thì xử lý sao?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Ngôn ngữ C có rất nhiều vùng *hành vi không xác định* (Undefined Behavior — ví dụ tràn số nguyên có dấu, dịch bit quá độ rộng, đọc con trỏ chưa khởi tạo) khiến các trình biên dịch khác nhau dịch ra kết quả khác nhau hoặc gây lỗi ngầm lúc chạy lâu. MISRA-C sinh ra để khóa những thói quen nguy hiểm đó lại.
+  * Nếu bắt buộc phải vi phạm để làm việc với phần cứng (như ép địa chỉ số nguyên thành con trỏ thanh ghi trong MCAL), không được tự ý bỏ qua mà phải lập phiếu xin ngoại lệ (*Deviation Record*), giải thích rõ lý do kỹ thuật và chứng minh cách kiểm soát an toàn cho phần code đó.
+
+**Câu 5 (Senior hỏi):** *"Làm dự án bình thường em test bao phủ dòng lệnh (Statement/Branch Coverage) đã thấy kỹ lắm rồi. Sao với các hàm an toàn mức ASIL D người ta lại bắt test tới **MC/DC Coverage**?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Với một câu lệnh `if (A && B)` hoặc `if (A || B)`, Branch Coverage chỉ cần test đủ nhánh đúng và nhánh sai là đạt 100%, nên rất dễ bỏ sót trường hợp một điều kiện con bên trong bị lỗi kẹt cứng.
+  * *MC/DC (Modified Condition/Decision Coverage)* bắt buộc thiết kế test case chứng minh từng điều kiện con (`A`, `B`) đều có khả năng tự mình làm thay đổi kết quả cuối cùng của cả biểu thức `if`, giúp lôi ra hết lỗi logic ẩn hoặc lỗi phần cứng khiến một tín hiệu đầu vào không còn tác dụng.
+
+**Câu 6 (Senior hỏi):** *"Trên mạng CAN trong xe có rất nhiều nhiễu điện từ, làm sao để hai ECU nhận biết được gói tin truyền đi không chỉ bị lật bit (CRC), mà còn bị mất gói, lặp gói cũ (replay) hay bị trễ quá lâu?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Chỉ dùng CRC phần cứng của khung CAN là chưa đủ vì nó chỉ kiểm tra toàn vẹn đường truyền vật lý, không phát hiện được lỗi kẹt dữ liệu ở phần mềm gửi hoặc nhận nhầm gói cũ lặp lại.
+  * Vì vậy AUTOSAR dùng thư viện **E2E Protection** kẹp thêm vào payload dữ liệu ứng dụng: một bộ đếm tăng dần (*Counter*) để bắt lỗi mất gói hoặc lặp gói, một mã *CRC* tính trên toàn bộ dữ liệu + Data ID để bắt lỗi sai dữ liệu hoặc nhầm loại bản tin. Tầng nhận kiểm tra khớp hết mới đưa cho thuật toán điều khiển dùng.
+
+---
+
+### Vòng 3: Kiến Trúc Phần Cứng & Phản Ứng Khi Đụng Lỗi Thật
+
+**Câu 7 (Senior hỏi):** *"Nghe nói chip ô tô hay có nhân **Lockstep** và **ECC RAM**. Với góc nhìn dân nhúng, em hiểu hai thứ đó giúp gì cho code mình chạy?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khi xe chạy ngoài trời, nhiễu điện từ mạnh hoặc tia bức xạ có thể làm lật bit trong RAM hoặc khiến nhân CPU tính sai một phép tính.
+  * **Lockstep CPU** là cặp 2 nhân chạy song song cùng một luồng lệnh (lệch nhau vài nhịp clock); nếu kết quả đầu ra của hai nhân lệch nhau dù chỉ 1 bit, phần cứng lập tức báo lỗi ngay mà phần mềm không cần tự so sánh.
+  * **ECC RAM** đính kèm các bit sửa lỗi vào mỗi ô nhớ: tự động sửa thầm lặng lỗi lật 1 bit và báo ngắt lỗi phần cứng nếu lật 2 bit, giúp biến điều khiển không bị sai số ngẫu nhiên.
+
+**Câu 8 (Senior hỏi):** *"Nếu công ty giao cho em dùng một thư viện xử lý có sẵn (hoặc driver bên thứ 3 không làm theo quy trình an toàn) đưa vào hệ thống cần đạt ASIL B, em đề xuất phương án gì để sếp và khách hàng chấp nhận?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Cách thực tế và ít tốn kém nhất là **cách ly nó vào phân vùng QM** (dùng MPU bảo vệ vùng nhớ và `WdgM` canh thời gian), sau đó đặt một lớp kiểm tra tính hợp lý (*Plausibility Check*) viết theo chuẩn ASIL B ở đầu ra để kiểm chứng kết quả trước khi dùng.
+  * Nếu thư viện đó bắt buộc phải nằm trực tiếp trên luồng an toàn ASIL B thì không có đường tắt: phải thực hiện đánh giá bổ sung (*Software Qualification* hoặc quy trình *SEooC*) để chứng minh nó đủ tin cậy qua kiểm thử và rà soát mã nguồn.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Phân Tích Rủi Ro, Phân Rã ASIL & Chứng Minh An Toàn
+
+**Câu 9 (Senior hỏi):** *"Khi đánh giá mức độ nguy hiểm HARA dựa trên 3 yếu tố Severity (mức độ nặng), Exposure (tần suất gặp) và Controllability (khả năng người lái kiểm soát). Tại sao cùng một lỗi mất trợ lực lái, khi đỗ xe lại khác với khi chạy 120 km/h?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khả năng kiểm soát của tài xế (**Controllability**) và mức độ va chạm (**Severity**) khác hẳn nhau. Ở tốc độ chậm khi đỗ xe, mất trợ lực chỉ làm vô lăng nặng hơn nhưng tài xế dễ dàng đạp phanh dừng lại ngay. Ở 120 km/h trên cao tốc, đánh lái lệch nhẹ hoặc mất kiểm soát đột ngột có thể gây lật xe hoặc đâm liên hoàn, đẩy mức ASIL lên rất cao.
+
+**Câu 10 (Senior hỏi):** *"Nghe nói kỹ thuật **ASIL Decomposition** có thể tách một bài toán ASIL D thành hai nhánh `ASIL B + ASIL B` cho đỡ tốn công làm từng phần. Vậy tách như thế thì mức độ nguy hiểm của tai nạn có giảm xuống còn B không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Không hề giảm mức nguy hiểm gốc** — tai nạn vẫn nghiêm trọng ở mức D. Ta chỉ phân bổ gánh nặng phát triển sang 2 thành phần **độc lập nhau hoàn toàn** (ví dụ 2 cảm biến khác loại, 2 thuật toán hoặc 2 kênh phần cứng riêng biệt).
+  * Điều kiện sống còn để hợp lệ là phải chứng minh **không có lỗi chung nguồn gốc (Common Cause / Dependent Failure)** — ví dụ hai nhánh không được dùng chung 1 nguồn cấp hay 1 chân ADC mà lỗi một điểm làm chết cả hai cùng lúc.
+
+**Câu 11 (Senior hỏi):** *"Trong dự án an toàn hay nghe nhắc hai phương pháp phân tích lỗi là **FMEA** và **FTA**. Dưới góc nhìn kỹ sư viết phần mềm, hai cái này nhìn lỗi theo hướng ngược nhau thế nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **FMEA (Bottom-up — từ dưới lên):** Bắt đầu từ từng linh kiện hoặc từng hàm/module nhỏ (ví dụ: *"Nếu chân ADC này chập nguồn 5V hoặc biến đếm này bị tràn thì hệ thống bị sao?"*) để rà soát xem nó có gây nguy hiểm ở cấp xe không.
+  * **FTA (Top-down — từ trên xuống):** Bắt đầu từ một tai nạn cụ thể ở cấp xe (ví dụ: *"Xe tự tăng tốc ngoài ý muốn"*), rồi vẽ cây logic `AND`/`OR` phân rã ngược xuống để tìm ra mọi tổ hợp nguyên nhân phần cứng/phần mềm có thể dẫn tới tai nạn đó.
+
+**Câu 12 (Senior hỏi):** *"Ở dự án Linux/nhúng thường em tải GCC về cài là code chạy luôn. Tại sao làm ECU đạt ASIL D người ta lại phải tốn tiền mua bản compiler đã qua **Tool Qualification**?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Nếu chính trình biên dịch sinh sai mã máy (ví dụ tối ưu hóa làm mất một câu lệnh kiểm tra an toàn `if`), thì dù code C viết chuẩn đến đâu sản phẩm vẫn có lỗi ngầm.
+  * Theo ISO 26262 Part 8, với các công cụ có ảnh hưởng trực tiếp tới mã thực thi mà lỗi của nó khó bị phát hiện hết ở bước test, đội ngũ phát triển bắt buộc phải chứng minh độ tin cậy của công cụ (**Tool Qualification**) thông qua bộ kiểm thử chuyên dụng hoặc chạy quy trình kiểm chứng bổ sung.
+
+**Câu 13 (Senior hỏi):** *"Làm sao để chứng minh với khách hàng là cơ chế bảo vệ bộ nhớ **MPU** hay **Watchdog** em cấu hình thực sự chạy đúng chứ không chỉ là 'có bật trên giấy'?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Phải thực hiện **Fault Injection Testing (Kiểm thử tiêm lỗi)**: chủ động tạo ra một kịch bản lỗi giả lập lúc chạy (như ép một Task QM cố tình ghi đè vào địa chỉ RAM của Task ASIL D, hoặc cố tình cho một Task lặp chậm quá hạn deadline) và ghi log chứng minh hệ thống phát hiện đúng lỗi, kích hoạt Hook bảo vệ và đưa ECU về trạng thái an toàn đúng thời gian quy định.
+
+**Câu 14 (Senior hỏi):** *"Với xe tự hành hay ADAS, một camera hoàn toàn không hỏng phần cứng, code chạy không bug, nhưng trời sương mù trắng xóa nên không nhận ra xe phía trước. Cái đó ISO 26262 có xử lý hết không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không. ISO 26262 tập trung vào lỗi hỏng hóc phần cứng hoặc lỗi phần mềm (*malfunctioning behavior*). Tình huống hệ thống hoạt động đúng thiết kế nhưng vẫn gây nguy hiểm do giới hạn công nghệ cảm biến hoặc thuật toán AI thuộc phạm vi của chuẩn **SOTIF (ISO 21448 — Safety of the Intended Functionality)**, bổ sung trực tiếp cho ISO 26262 trên các dòng xe thông minh.
 
 ## 13. Hands-on Exercise
 

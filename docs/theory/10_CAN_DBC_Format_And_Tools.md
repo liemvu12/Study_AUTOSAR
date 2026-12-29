@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Newbie đến Senior Automotive Network Engineer)  
 > **Tiêu chuẩn tham chiếu:** Vector DBC Specification, AUTOSAR System Template (SystemExtract / Communication Matrix)  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as)  
-> **Vị trí tài liệu:** [`docs/theory/10_CAN_DBC_Format_And_Tools.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/10_CAN_DBC_Format_And_Tools.md)  
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](../../as)  
+> **Vị trí tài liệu:** [`docs/theory/10_CAN_DBC_Format_And_Tools.md`](../../docs/theory/10_CAN_DBC_Format_And_Tools.md)  
 
 ---
 
@@ -19,7 +19,7 @@
 7. [So Sánh Toàn Diện: DBC vs ARXML](#7-dbc-vs-arxml)
    - [7.1 Quy Trình Tự Động Hóa Chuyển Đổi DBC Sang AUTOSAR ARXML (DBC to SystemExtract Workflow)](#71-quy-trình-tự-động-hóa-chuyển-đổi-dbc-sang-autosar-arxml-dbc-to-systemextract-workflow)
 8. [Tạo Mock DBC File Cho Hệ Thống BMS — VCU](#8-tạo-mock-dbc-file-cho-bms-vcu-system)
-9. [Bộ 15 Câu Hỏi Phỏng Vấn Thực Chiến Về CAN & DBC](#9-interview-qa--15-câu-hỏi-về-can--dbc)
+9. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về CAN & DBC (Góc Nhìn Senior VN Hỏi Dân Nhúng / Linux Chuyển Sang)](#9-bộ-câu-hỏi-phỏng-vấn-thực-chiến-về-can--dbc-góc-nhìn-senior-vn-hỏi-dân-nhúng--linux-chuyển-sang)
 10. [Phân Tích Ma Trận Gói Tin CAN Trong Dự Án Mã Nguồn Gốc as (Case Study Thực Tế)](#10-phân-tích-ma-trận-gói-tin-can-trong-dự-án-mã-nguồn-gốc-as-case-study-thực-tế)
 
 ---
@@ -131,7 +131,7 @@ BO_ 384 BMS_Status: 8 BMS
 
 > [!NOTE]
 > **`[CODEBASE REALITY trong repo as]` — Công thức Bitmask Intel vs Motorola thật trong AUTOSAR COM (`Com_misc.c`):**
-> Để thấy rõ vì sao tài liệu DBC nhấn mạnh sự khác biệt giữa `@1` và `@0`, dưới đây là mã nguồn thật của hàm đọc/ghi signal từ `IPduBuffer` 8 byte trong [`Com_misc.c: L46-L72`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L46-L72) và [`Com_misc.c: L151-L210`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L151-L210):
+> Để thấy rõ vì sao tài liệu DBC nhấn mạnh sự khác biệt giữa `@1` và `@0`, dưới đây là mã nguồn thật của hàm đọc/ghi signal từ `IPduBuffer` 8 byte trong [`Com_misc.c: L46-L72`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L46-L72) và [`Com_misc.c: L151-L210`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L151-L210):
 > - Nếu `endian == COM_BIG_ENDIAN` (Motorola): COM phải quy đổi `bitPosition` sang chỉ số LSB bằng phép XOR `((bitPosition ^ 0x7) + bitSize - 1) ^ 7` rồi ghép 4 byte theo chiều xuôi Big Endian.
 > - Nếu `endian == COM_LITTLE_ENDIAN` (Intel): `lsbIndex = bitPosition`, ghép 4 byte từ `pduDataPtr[3]` ngược về `pduDataPtr[0]`.
 
@@ -325,11 +325,11 @@ Trong chuỗi cung ứng kỹ nghệ ô tô tiêu chuẩn, quy trình bàn giao 
 
 > 🛠️ **Công Cụ DBC Có Sẵn Ngay Trong Repo `as` (`[CODEBASE REALITY]` vs Toolchain Tham Khảo `cantools`):**
 > Ngoài thư viện phổ biến `cantools` trong hệ sinh thái Python, chính codebase `as` đã tích hợp sẵn bộ công cụ import/export DBC trực tiếp từ ARXML:
-> 1. **CLI DBC Parser ([`ascc.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/py.can.database.access/ascc/ascc.py#L1-L27)):** Phân tích cú pháp file `.dbc` thành cấu trúc Python dict (`boList` $\rightarrow$ `sgList`).
-> 2. **Studio Plugin Import DBC ([`ImportDBC.py: L181-L196`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L181-L196)):** Tự động nạp `.dbc` và cập nhật đồng loạt 4 module ARXML: `modifyEcuCbyCANDBC()` $\rightarrow$ `modifyCanIfbyCANDBC()` $\rightarrow$ `modifyPduRbyCANDBC()` $\rightarrow$ `modifyCombyCANDBC()`. Lưu ý giới hạn hiện tại ở dòng 145: plugin này mặc định ép `Endianess = 'BIG_ENDIAN'` khi sinh thẻ `<Signal>`.
-> 3. **Studio Plugin Export DBC ([`ExportDBC.py: L71-L97`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ExportDBC.py#L71-L97)):** Duyệt `<CanIf>` + `<Com>` từ file cấu hình sạch (như [`config/autosar.arxml: L144-L175`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175)) để xuất ngược ra file `.dbc` chuẩn `BO_ ...` / `SG_ ...`.
+> 1. **CLI DBC Parser ([`ascc.py`](../../as/com/as.tool/py.can.database.access/ascc/ascc.py#L1-L27)):** Phân tích cú pháp file `.dbc` thành cấu trúc Python dict (`boList` $\rightarrow$ `sgList`).
+> 2. **Studio Plugin Import DBC ([`ImportDBC.py: L181-L196`](../../as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L181-L196)):** Tự động nạp `.dbc` và cập nhật đồng loạt 4 module ARXML: `modifyEcuCbyCANDBC()` $\rightarrow$ `modifyCanIfbyCANDBC()` $\rightarrow$ `modifyPduRbyCANDBC()` $\rightarrow$ `modifyCombyCANDBC()`. Lưu ý giới hạn hiện tại ở dòng 145: plugin này mặc định ép `Endianess` bằng `'BIG_ENDIAN'` khi sinh thẻ `<Signal>`.
+> 3. **Studio Plugin Export DBC ([`ExportDBC.py: L71-L97`](../../as/com/as.tool/config.infrastructure.system/plugin/ExportDBC.py#L71-L97)):** Duyệt `<CanIf>` + `<Com>` từ file cấu hình sạch (như [`config/autosar.arxml: L144-L175`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175)) để xuất ngược ra file `.dbc` chuẩn `BO_ ...` / `SG_ ...`.
 >
-> *Trích dẫn nguyên văn logic sinh ARXML từ DBC trong [`ImportDBC.py: L145-L162`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L145-L162):*
+> *Trích dẫn nguyên văn logic sinh ARXML từ DBC trong [`ImportDBC.py: L145-L162`](../../as/com/as.tool/config.infrastructure.system/plugin/ImportDBC.py#L145-L162):*
 >
 > ```python
 >         print('WARNING: This plugin only support BIG_ENDIAN(Motorola) Format signals')
@@ -416,45 +416,98 @@ VAL_ 513 Contactor_State 0 "Open" 1 "Precharge" 2 "Closed" 3 "Error";
 
 ---
 
-## 9. Interview Q&A — 15 câu hỏi về CAN & DBC
+## 9. Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về CAN & DBC (Góc Nhìn Senior VN Hỏi Dân Nhúng / Linux Chuyển Sang)
 
-1. **Câu 1: Mục đích chính của file DBC là gì?**
-   *Đáp:* Lưu trữ định nghĩa giao thức CAN (Nodes, Msg, Signals, Scaling factor) để các thiết bị và phần mềm có thể tự động hiểu cách encode/decode raw bytes thành giá trị vật lý.
-2. **Câu 2: Offset và Factor trong DBC dùng để làm gì?**
-   *Đáp:* Dùng để quy đổi dữ liệu: `Physical = Raw * Factor + Offset`. Nó giúp truyền các giá trị thập phân (như 12.5V) bằng số nguyên (Raw=125, Factor=0.1) trên mạng CAN để tiết kiệm băng thông.
-3. **Câu 3: Giải thích Byte Order: Intel và Motorola?**
-   *Đáp:* Intel (Little Endian): Byte thấp gửi trước, bit ghép từ thấp lên cao. Motorola (Big Endian): Byte cao gửi trước, hướng ghép bit ngược lại. Rất quan trọng khi cấu hình signal vắt qua nhiều byte.
-4. **Câu 4: Ký hiệu `@1+` và `@0-` trong cấu trúc SG_ nghĩa là gì?**
-   *Đáp:* `@1+`: Intel, Unsigned. `@0-`: Motorola, Signed (Có dấu).
-5. **Câu 5: Nếu độ phân giải (Factor) là 0.1, giá trị Min là 0, Max là 25, ta cần bao nhiêu bit để truyền tín hiệu này?**
-   *Đáp:* Max physical = 25 -> Max raw = (25-0)/0.1 = 250. Số 250 nhỏ hơn 255 (2^8 - 1), nên cần 8 bits (1 byte).
-6. **Câu 6: Sự khác nhau giữa thư viện `python-can` và `cantools`?**
-   *Đáp:* `python-can` xử lý ở tầng Data Link Layer (gửi/nhận raw CAN frame với hardware/virtual bus). `cantools` xử lý ở tầng Application (Parse DBC, encode/decode payload bytes thành Dictionary các giá trị vật lý).
-7. **Câu 7: DBC có chứa định nghĩa cấu trúc dữ liệu của chẩn đoán (UDS/OBD) không?**
-   *Đáp:* Thường là không. UDS/OBD sử dụng giao thức gửi nhận payload linh hoạt, nhiều frames (Transport Protocol). DBC chỉ định nghĩa 2 Msg ID cho Diagnostic (VD: ID `0x7E0` Tx, `0x7E8` Rx) với data là mảng 8 bytes thô (Payload), còn chi tiết bên trong do file định nghĩa chẩn đoán (ODX/CDD) quản lý.
-8. **Câu 8: Một Msg CAN chuẩn 2.0A chứa tối đa bao nhiêu signals?**
-   *Đáp:* DLC tối đa là 8 bytes = 64 bits. Số lượng signal phụ thuộc vào chiều dài của từng signal, nhưng tổng chiều dài không được vượt quá 64 bits. VD: Chứa được 64 signals 1-bit, hoặc 4 signals 16-bits.
-9. **Câu 9: `VAL_` trong DBC có chức năng gì?**
-   *Đáp:* Khai báo Enumeration (Bảng giá trị ánh xạ). Giúp biến các con số khô khan thành string có nghĩa (VD: 0=Off, 1=On) trên các phần mềm như CANoe.
-10. **Câu 10: Node (BU_) trong mạng CAN được hiểu thế nào trong file DBC?**
-    *Đáp:* Node đại diện cho một ECU vật lý. Mỗi bản tin (Msg) sẽ do 1 Node phát (Transmitter) và tín hiệu (Signal) trong đó sẽ có 1 hoặc nhiều Node nhận (Receivers).
-11. **Câu 11: Làm sao để định nghĩa tín hiệu nhiệt độ từ -40 đến 150 độ C với độ phân giải 1 độ C?**
-    *Đáp:* Offset = -40, Factor = 1. Raw_value = Physical - Offset = Physical - (-40) = Physical + 40. Dải Raw sẽ chạy từ 0 đến 190. Ta cần 8 bits. Định nghĩa: `SG_ Temp: 0|8@1+ (1,-40) [-40|150] "C"`.
-12. **Câu 12: Mạng CAN FD có dùng file DBC được không?**
-    *Đáp:* Có. DBC hỗ trợ DLC lớn hơn (lên tới 64 bytes) cho CAN FD, mặc dù định dạng ARXML hiện nay được ưu tiên hơn cho mạng hiện đại.
-13. **Câu 13: Khi một node nhận được bản tin không có định nghĩa trong DBC, nó sẽ xử lý thế nào?**
-    *Đáp:* Phần mềm BSW/CAN driver của node sẽ filter ở hardware hoặc ở mức Basic Software, bản tin đó sẽ bị loại bỏ (Dropped) mà không đi lên tầng Application (RTE).
-14. **Câu 14: ARXML và DBC, định dạng nào bảo mật hơn?**
-    *Đáp:* Cả hai đều là plain text, không có mã hóa bản thân định dạng. Bảo mật (SecOC, mã hóa payload) nằm ở tầng phần mềm thực thi, không nằm ở bản thân file DBC/ARXML. Tuy nhiên ARXML chứa full architecture nên nếu lộ sẽ rủi ro lộ IP cao hơn.
-15. **Câu 15: Bạn có gặp lỗi khi Decode file DBC bằng Python không và nguyên nhân thường là gì?**
-    *Đáp:* Có. Thường là do Key Error (Msg ID nhận được không có trong database), hoặc lỗi do tín hiệu Multiplexing (tín hiệu lồng nhau - MUX), hoặc do file DBC chưa cập nhật đúng phiên bản với firmware đang chạy trên ECU.
+> **Bối cảnh buổi phỏng vấn:** Bạn xuất thân làm Bare-metal / RTOS / Embedded Linux (có thể đã từng dùng `candump` hay SocketCAN, hoặc tự đóng gói mảng 8 byte UART/SPI/CAN bằng tay). Anh Senior sẽ hỏi những tình huống hay vấp nhất khi làm việc với file **DBC** và ma trận tín hiệu CAN trên xe thật.
+
+---
+
+### Vòng 1: Giải Mã Dữ Liệu Thô Sang Vật Lý (Bit-Packing & DBC)
+
+**Câu 1 (Senior hỏi):** *"Làm nhúng bình thường hay định nghĩa `struct` C hoặc dịch bit bằng tay để gửi 8 byte CAN giữa hai bo mạch của mình. Sao sang dự án ô tô lại bắt dùng file **DBC**, nó giải quyết vấn đề gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khi chỉ có 1–2 người viết code cho hai đầu mạch thì tự quy ước `struct` rất nhanh, nhưng trên một chiếc xe có hàng chục ECU do nhiều hãng (Tier-1) khác nhau làm, mỗi bản tin chứa nhiều tín hiệu lẻ (ví dụ 11 bit tốc độ, 5 bit trạng thái, 10 bit góc lái). Nếu không có chuẩn chung, chỉ cần lệch 1 bit hoặc khác compiler padding là giải mã sai hết.
+  * File **DBC** đóng vai trò "từ điển hợp đồng chung" mô tả chính xác từng tín hiệu nằm từ bit nào, dài bao nhiêu bit, thứ tự byte ra sao, nhân chia hệ số thế nào. Cả bộ sinh mã BSW trên ECU lẫn công cụ đo kiểm như CANoe hoặc script Python (`cantools`) đều đọc chung 1 file DBC nên không bao giờ lệch pha.
+
+**Câu 2 (Senior hỏi):** *"Gửi số thực như điện áp `12.5V` hay nhiệt độ âm `-15°C` qua CAN, dân nhúng hay nghĩ tới ép kiểu `float` 4 byte cho lẹ. Tại sao DBC lại dùng **Factor** và **Offset** thay cho `float`?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Gửi `float` 32-bit vừa tốn băng thông (mất ngay 4 trong 8 byte của một khung CAN), vừa tốn CPU tính toán trên MCU nhỏ không có FPU, lại dễ lệch chuẩn endian/IEEE-754 giữa các dòng chip.
+  * Dùng **Factor** và **Offset** theo công thức `Physical` bằng `Raw * Factor + Offset`: ví dụ nhiệt độ từ `-40°C` đến `150°C` độ phân giải `1°C` chỉ cần lưu số nguyên không dấu 8-bit (`0..190`) với `Offset` là `-40` và `Factor` là `1`, tiết kiệm được tới 3 byte cho tín hiệu khác trong cùng khung tin.
+
+**Câu 3 (Senior hỏi):** *"Trong DBC hay thấy ký hiệu **Intel (`@1+`)** và **Motorola (`@0-`)**. Thực tế khi ghép một tín hiệu 12-bit nằm vắt ngang qua 2 byte, em phân biệt hai kiểu này thế nào để khỏi đọc nhầm giá trị?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Intel (Little Endian, `@1`):** Byte thấp đi trước, bit đếm tăng dần từ bit thấp lên cao một cách tự nhiên như bộ nhớ ARM/x86.
+  * **Motorola (Big Endian, `@0`):** Byte cao (chứa bit có trọng số lớn MSB) đứng trước, bit đếm ngược qua các byte; rất dễ đặt nhầm vị trí *Start Bit* giữa quy ước của Vector CANdb++ (tính theo bit LSB hay MSB). Ký hiệu `+` là số không dấu (*Unsigned*), `-` là số có dấu bù 2 (*Signed*). Khi review cấu hình COM/DBC thực tế, nếu thấy giá trị nhảy loạn lúc vượt ngưỡng 255 thì 90% là do cấu hình ngược Intel/Motorola.
+
+---
+
+### Vòng 2: Chẩn Đoán, CAN FD & Phối Hợp Công Cụ (Python / BSW)
+
+**Câu 4 (Senior hỏi):** *"Em từng dùng `candump` trên Linux SocketCAN hay thư viện `python-can` để log bus. Trong quy trình test tự động bằng Python, `python-can` khác gì `cantools`?"*
+* **Gợi ý trả lời ghi điểm:**
+  * `python-can` làm việc ở tầng thấp (Data Link): mở cổng USB-CAN hoặc SocketCAN, nhận/gửi khung CAN thô gồm `CAN ID` và mảng byte `0x11 0x22...`.
+  * `cantools` nằm ở tầng trên: đọc file DBC, tự động tách/ghép bit, nhân Factor/Offset để biến mảng byte thô thành tên tín hiệu và giá trị vật lý có ý nghĩa (ví dụ `EngineSpeed: 2450 rpm`), hoặc làm điều ngược lại trước khi đẩy cho `python-can` bắn ra bus.
+
+**Câu 5 (Senior hỏi):** *"Trong file DBC có thấy cả định nghĩa gói tin chẩn đoán như `0x7E0` / `0x7E8`, nhưng sao mở ra chỉ thấy một cục 8 byte thô chứ không thấy từng tín hiệu chi tiết bên trong như tốc độ xe hay điện áp?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Vì dữ liệu chẩn đoán UDS/OBD chạy theo cơ chế yêu cầu/phản hồi động (dài ngắn tùy dịch vụ, có thể cắt nhiều khung qua `CanTp`), không cố định vị trí bit như tín hiệu phát định kỳ.
+  * Do đó DBC chỉ khai báo khung đường ống 8 byte (`0x7E0` chiều hỏi, `0x7E8` chiều trả lời) để phần mềm biết ID và định tuyến đúng qua `CanIf` -> `CanTp`; còn cấu trúc bên trong từng dịch vụ UDS do file chẩn đoán chuyên biệt (**ODX** hoặc **CDD**) quản lý.
+
+**Câu 6 (Senior hỏi):** *"Trên xe đời mới chuyển dần sang **CAN FD** (khung dài tối đa 64 byte thay vì 8 byte) và dùng **ARXML** thay dần cho DBC. Theo em khi chuyển từ DBC sang ARXML thì kỹ sư mạng và BSW được lợi thêm gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * DBC chỉ mô tả được ma trận gói tin CAN thuần túy (Node, Message, Signal, bảng giá trị `VAL_`).
+  * **ARXML** là định dạng XML chuẩn của AUTOSAR mô tả cả hệ thống từ đầu tới cuối: không chỉ có CAN/CAN-FD mà còn chứa cấu hình định thời, bảo vệ gói tin E2E, bản đồ kết nối Port của SWC, cấu hình Task OS và các tầng BSW (`Com`, `PduR`, `CanIf`). DBC vẫn dùng phổ biến để nhanh gọn khi trao đổi ma trận CAN hoặc nạp vào tool đo, sau đó thường được chuyển đổi nhập vào hệ thống ARXML để sinh code ECU.
+
+---
+
+### Vòng 3: Bẫy Thực Chiến Khi Tích Hợp & Debug Trên Xe
+
+**Câu 7 (Senior hỏi):** *"Nếu một ECU lạ trên bus phát ra một CAN ID không nằm trong file DBC của hộp mình, tầng BSW xử lý thế nào — nó có đẩy lên làm nặng CPU phần mềm ứng dụng không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không đẩy lên ứng dụng. Ngay ở tầng MCAL (`Can` driver) có bộ lọc phần cứng (**Hardware Acceptance Filter** trên bộ điều khiển CAN) hoặc ở tầng `CanIf` có bảng tra ID hợp lệ (`CanIf_RxPduConfig`). Những gói tin không có tên trong cấu hình được loại bỏ ngay ở tầng thấp trước khi đi lên `PduR` / `Com` / `RTE`.
+
+**Câu 8 (Senior hỏi):** *"Khi test thực tế em dùng Python/CANoe giải mã gói tin từ ECU thật gửi ra mà bị báo lỗi (KeyError hoặc giá trị sai bét), em kiểm tra theo thứ tự nào để tìm ra thủ phạm?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Kiểm tra theo 3 điểm hay gặp nhất:
+    1. **Lệch phiên bản DBC vs Firmware:** ECU vừa sửa hoặc thêm bản tin mà file DBC ở máy test chưa cập nhật (gây `KeyError` khi gặp ID lạ).
+    2. **Tín hiệu ghép kênh (Multiplexing — MUX):** Một CAN ID dùng 1 tín hiệu selector để đổi nghĩa các byte còn lại theo từng chu kỳ; nếu tool decode không hiểu MUX hoặc đọc nhầm nhánh sẽ ra số sai.
+    3. **Lệch Byte Order / Bit Start:** Kiểm tra lại Intel vs Motorola và kiểu dữ liệu có dấu/không dấu giữa người cấu hình DBC và người tích hợp `Com`.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Tính Toán Thiết Kế DBC, Trọng Tài Bus & Phục Hồi Lỗi
+
+**Câu 9 (Senior hỏi):** *"Cho bài toán nhỏ: thiết kế một tín hiệu nhiệt độ pin từ `-40°C` đến `150°C`, độ phân giải `0.5°C`. Em chọn Offset, Factor và số bit tối thiểu là bao nhiêu?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Lấy `Offset` là `-40`, `Factor` là `0.5`. Giá trị thô lớn nhất cần truyền là `(150 - (-40)) / 0.5` bằng `380`.
+  * Vì 8 bit chỉ biểu diễn tối đa `255` (không đủ chứa `380`), nên bắt buộc phải cấp tối thiểu **9 bit** (hoặc làm tròn thành 10/16 bit tùy quy hoạch byte). Đây là cách phỏng vấn kiểm tra kỹ năng tính biên bit để không bị tràn số khi thiết kế DBC.
+
+**Câu 10 (Senior hỏi):** *"Trong file DBC hay thấy từ khóa `VAL_` đi kèm các cặp số và chữ (như `0 "OFF" 1 "ON"`). Cái đó có sinh ra chuỗi ký tự `OFF`/`ON` nhét vào code C của ECU làm tốn ROM không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không tốn byte ROM nào của ECU. Trên đường truyền CAN và trong code C của ECU vẫn chỉ chạy các con số nguyên `0`, `1`, `2`. Từ khóa `VAL_` chỉ phục vụ công cụ phân tích trên PC (CANoe, `cantools`, SavvyCAN) hiển thị tên trạng thái dễ đọc cho kỹ sư thay vì phải ngồi tra bảng giấy.
+
+**Câu 11 (Senior hỏi):** *"Một khung CAN chuẩn chỉ có tối đa 64 bit, nhưng một hộp cần gửi tới 20 thông số cấu hình ít thay đổi trên cùng 1 CAN ID cho gọn. File DBC giải quyết bằng kỹ thuật gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Dùng **Multiplexing (`M` / `m0`, `m1`...)**: dành riêng vài bit đầu làm tín hiệu chọn kênh (*Multiplexor Switch*), các bit còn lại trong cùng khung 8 byte sẽ thay đổi ý nghĩa tùy theo giá trị của tín hiệu chọn kênh ở từng chu kỳ phát (giống `union` trong C).
+
+**Câu 12 (Senior hỏi):** *"Nếu một mạng CAN bị đẩy tải (Bus Load) lên tới 85–90%, chuyện gì xảy ra với các gói tin ưu tiên thấp, và khi chọn CAN ID cho bản tin điều khiển phanh vs bản tin nhiệt độ cabin thì đặt sao?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Theo cơ chế phân xử bit (*Arbitration*) của CAN, **CAN ID càng nhỏ thì độ ưu tiên càng cao** (bit trội `0` thắng bit lặn `1`). Nếu Bus Load cao (thường khuyến cáo giữ dưới 50–70%), các gói tin ID lớn (ưu tiên thấp) sẽ liên tục thua phân xử và bị trễ hoặc mất hẳn. Do đó tín hiệu an toàn thời gian thực (phanh, mô-tơ, túi khí) luôn được gán CAN ID nhỏ nhất.
+
+**Câu 13 (Senior hỏi):** *"Khi bus CAN bị chập dây hoặc một node phát lỗi liên tục làm bộ đếm lỗi `TEC` vượt quá `255`, bộ điều khiển CAN tự rơi vào trạng thái **Bus-Off**. Tầng BSW nào đứng ra xử lý phục hồi?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Khi vào `Bus-Off`, phần cứng CAN ngắt hoàn toàn khỏi bus để không phá mạng của các ECU khác. Tầng **`CanSM` (CAN State Manager)** nhận thông báo từ `CanIf`, ra lệnh dừng phát ở `Com`, rồi thực hiện chiến lược phục hồi theo chuẩn OEM: thử bật lại nhanh vài lần đầu (*Fast Recovery*, ví dụ mỗi 50ms); nếu vẫn lỗi thì giãn thời gian chờ ra (*Slow Recovery*, ví dụ 1000ms) và ghi mã lỗi mạng vào `DEM`.
+
+**Câu 14 (Senior hỏi):** *"Chưa có xe thật hay hộp ECU thật trên bàn, làm sao dân nhúng/Linux có thể kiểm chứng file DBC và kịch bản gửi nhận gói tin CAN trước?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Trên Linux dùng giao diện mạng ảo **SocketCAN (`vcan0`)** kết hợp `cantools` + `python-can` để giả lập các ECU bắn nhận bản tin theo đúng chu kỳ DBC và kiểm tra giải mã. Trên Windows/môi trường ô tô có thể dùng bus ảo của CANoe hoặc mô phỏng vECU chạy chung trên một bus ảo để test trước khi có phần cứng thật.
 
 
 ---
 
 ## 10. Phân Tích Ma Trận Gói Tin CAN Trong Dự Án Mã Nguồn Gốc `as` (Case Study Thực Tế)
 
-Trong dự án mã nguồn AUTOSAR mở `as` (target `BOARD="lm3s6965evb"`, `RELEASE="ascore"`), toàn bộ mạng truyền thông CAN được định nghĩa trong file cấu hình sinh tự động [`CanIf_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L123-L315), [`Com_PbCfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L415) và file ARXML sạch sau tiền xử lý [`config/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175) (lưu ý file gốc [`common/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L352-L387) là C-preprocessor template chứa `#ifdef`).
+Trong dự án mã nguồn AUTOSAR mở `as` (target `BOARD="lm3s6965evb"`, `RELEASE="ascore"`), toàn bộ mạng truyền thông CAN được định nghĩa trong file cấu hình sinh tự động [`CanIf_Cfg.c`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L123-L315), [`Com_PbCfg.c`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L415) và file ARXML sạch sau tiền xử lý [`config/autosar.arxml`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L144-L175) (lưu ý file gốc [`common/autosar.arxml`](../../as/com/as.application/common/autosar.arxml#L352-L387) là C-preprocessor template chứa `#ifdef`).
 
 Dưới đây là ma trận phân tích các gói tin CAN có mặt trong target `lm3s6965evb/ascore` và lý do kỹ thuật vì sao có gói tự động phát ra bus, có gói lại ở trạng thái chờ kích hoạt:
 
@@ -482,12 +535,12 @@ Dưới đây là ma trận phân tích các gói tin CAN có mặt trong target
 
 #### 🅰️ Nhóm 1: Gói Tin Ứng Dụng Tầng COM (`TxMsgTime`, `TxMsgBmsStatus`, `RxMsgAbsInfo`)
 1. **`TxMsgTime` (CAN ID `0x101` — TX) & `TxMsgBmsStatus` (CAN ID `0x200` — TX):**
-   * **Trong ARXML sạch ([`lm3s6965evb/ascore/config/autosar.arxml: L145-L165`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L145-L165)):**
+   * **Trong ARXML sạch ([`lm3s6965evb/ascore/config/autosar.arxml: L145-L165`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L145-L165)):**
      * `MsgTime` mang Group Signal `SystemTime` (`year`, `month`, `day`, `hour`, `minute`, `second`, `BIG_ENDIAN`), `TxMode="PERIODIC"`, `TimePeriodFactor="100"`.
      * `BmsStatus` mang 3 signal `LITTLE_ENDIAN` (`BatterySoc` 8-bit tại bit 0, `BatteryVoltage` 16-bit tại bit 8, `BatteryCurrent` 16-bit tại bit 24), `TimePeriodFactor="20"`.
-   * **Cơ chế kích hoạt ([`SchM.c: L441`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L441)):** Khi hệ thống khởi động, `SchM.c` gọi `Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP,True);` kích hoạt `PduGroup1`.
+   * **Cơ chế kích hoạt ([`SchM.c: L441`](../../as/com/as.infrastructure/system/SchM/SchM.c#L441)):** Khi hệ thống khởi động, `SchM.c` gọi `Com_IpduGroupStart(COM_DEFAULT_IPDU_GROUP,True);` kích hoạt `PduGroup1`.
 
-   *Trích dẫn nguyên văn ARXML sạch ([`config/autosar.arxml: L159-L165`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L159-L165)):*
+   *Trích dẫn nguyên văn ARXML sạch ([`config/autosar.arxml: L159-L165`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L159-L165)):*
 
 ```xml
 <IPdu Callout="NULL" Comment="*" DefaultValueForUnusedArea="0x5A" Direction="SEND" Name="BmsStatus" NumberOfRepetions="0" PduGroupRef="PduGroup1" PduRef="TxMsgBmsStatus" PduSize="8" RepetionsPeriodFactor="10" RxSignalProcessing="DEFERRED" TimeOffsetFactor="0" TimePeriodFactor="20" TxMinimumDelayFactor="1" TxMode="PERIODIC">
@@ -499,7 +552,7 @@ Dưới đây là ma trận phân tích các gói tin CAN có mặt trong target
 </IPdu>
 ```
 
-   *Mã C được sinh tự động tương ứng trong [`CanIf_Cfg.c: L182-L194`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L182-L194) và [`Com_PbCfg.c: L333-L358`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L358):*
+   *Mã C được sinh tự động tương ứng trong [`CanIf_Cfg.c: L182-L194`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L182-L194) và [`Com_PbCfg.c: L333-L358`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L333-L358):*
 
 ```c
     {
@@ -547,29 +600,29 @@ Dưới đây là ma trận phân tích các gói tin CAN có mặt trong target
 ```
 
 2. **`RxMsgAbsInfo` (CAN ID `0x102` — RX):**
-   * **Nội dung ([`config/autosar.arxml: L166-L174`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L166-L174)):** `VehicleSpeed` (16-bit), `TachoSpeed` (16-bit), `Led1Sts` (2-bit), `Led2Sts` (2-bit), `Led3Sts` (2-bit), tất cả đều cấu hình `BIG_ENDIAN` (Motorola).
-   * **Lý do không tự phát:** Đây là **PDU Chiều Nhận (Rx PDU)**. Bản demo `ascore` đóng vai trò là **ECU Đồng Hồ Táp-Lô (Cluster ECU)** chờ nhận tín hiệu tốc độ từ bên ngoài qua `CanIfRxPduConfigData[]` ([`CanIf_Cfg.c: L268-L285`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L268-L285)).
+   * **Nội dung ([`config/autosar.arxml: L166-L174`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L166-L174)):** `VehicleSpeed` (16-bit), `TachoSpeed` (16-bit), `Led1Sts` (2-bit), `Led2Sts` (2-bit), `Led3Sts` (2-bit), tất cả đều cấu hình `BIG_ENDIAN` (Motorola).
+   * **Lý do không tự phát:** Đây là **PDU Chiều Nhận (Rx PDU)**. Bản demo `ascore` đóng vai trò là **ECU Đồng Hồ Táp-Lô (Cluster ECU)** chờ nhận tín hiệu tốc độ từ bên ngoài qua `CanIfRxPduConfigData[]` ([`CanIf_Cfg.c: L268-L285`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L268-L285)).
 
 ---
 
 #### 🅱️ Nhóm 2: Quản Trị Mạng Xe Tự Động (`0x401` & `0x502` — TX NATIVE)
 1. **`OSEK_NM_TX` (CAN ID `0x401` — TX):**
    * **Nội dung:** Token quản trị mạng dạng vòng Ring của tiêu chuẩn OSEK NM (Node ID = 1).
-   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L455`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L455) gọi `StartNM(i)`, nhân OSEK NM thông qua [`OsekNm_Cfg.c: L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/OsekNm_Cfg.c#L71) gọi `CanIf_Transmit(CANIF_ID_OSEK_NM_TX,&pdu);` để phát gói `0x401`.
+   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L455`](../../as/com/as.infrastructure/system/SchM/SchM.c#L455) gọi `StartNM(i)`, nhân OSEK NM thông qua [`OsekNm_Cfg.c: L71`](../../as/com/as.application/common/config/OsekNm_Cfg.c#L71) gọi `CanIf_Transmit(CANIF_ID_OSEK_NM_TX,&pdu);` để phát gói `0x401`.
 2. **`LS_NM_TX` (CAN ID `0x502` — TX):**
    * **Nội dung:** Gói tin quản trị mạng theo tiêu chuẩn AUTOSAR CAN NM.
-   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L448`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L448) gọi `Nm_NetworkRequest(i)`, module `CanNm` trong [`CanNm.c: L524`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanNm/CanNm.c#L524) gọi `CanIf_Transmit(ChannelConf->CanIfPduId, &pdu);` phát chu kỳ `0x502`.
+   * **Lý do tự động phát trong mã nguồn gốc:** Khi [`SchM.c: L448`](../../as/com/as.infrastructure/system/SchM/SchM.c#L448) gọi `Nm_NetworkRequest(i)`, module `CanNm` trong [`CanNm.c: L524`](../../as/com/as.infrastructure/communication/CanNm/CanNm.c#L524) gọi `CanIf_Transmit(ChannelConf->CanIfPduId, &pdu);` phát chu kỳ `0x502`.
 
 ---
 
 #### 🅲 Nhóm 3: Gói Tin Chẩn Đoán UDS / Diagnostic Stack (`0x731 / 0x732` & `0x743 / 0x744`)
-1. **`TxDiagP2P` (CAN ID `0x732` — TX):** Khung phản hồi chẩn đoán Physical 1:1 từ CanTp/DCM (`CanIfTxPduConfigData[0]` tại [`CanIf_Cfg.c: L126-L138`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L126-L138)). Chỉ phát khi nhận Request `0x731`.
+1. **`TxDiagP2P` (CAN ID `0x732` — TX):** Khung phản hồi chẩn đoán Physical 1:1 từ CanTp/DCM (`CanIfTxPduConfigData[0]` tại [`CanIf_Cfg.c: L126-L138`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L126-L138)). Chỉ phát khi nhận Request `0x731`.
 2. **`TxDiagP2A` (CAN ID `0x744` — TX):** Khung phản hồi Functional Broadcast. Chỉ gửi khi có Functional Request `0x743`.
 
 ---
 
 #### 🅳 Nhóm 4: Gói Tin Hiệu Chỉnh Thông Số XCP on CAN (`0x554 / 0x555`)
-1. **`XCP_TX` (CAN ID `0x555` — TX):** Khung dữ liệu phản hồi XCP Response / DAQ DTO (`CanIfTxPduConfigData[6]` tại [`CanIf_Cfg.c: L210-L222`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L210-L222)). Chỉ truyền khi Master gửi lệnh qua `XCP_RX` (`0x554`, DLC=1 theo [`CanIf_Cfg.c: L309`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L309)).
+1. **`XCP_TX` (CAN ID `0x555` — TX):** Khung dữ liệu phản hồi XCP Response / DAQ DTO (`CanIfTxPduConfigData[6]` tại [`CanIf_Cfg.c: L210-L222`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L210-L222)). Chỉ truyền khi Master gửi lệnh qua `XCP_RX` (`0x554`, DLC=1 theo [`CanIf_Cfg.c: L309`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L309)).
 
 ---
 

@@ -4,7 +4,7 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Newbie đến Expert)
 > **Tiêu chuẩn tham chiếu:** ISO 14229-1 (UDS), ISO 15031 (OBD), AUTOSAR DCM SWS, AUTOSAR DEM SWS, AUTOSAR NvM SWS, AUTOSAR Fee SWS  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/diagnostic/`, `com/as.infrastructure/memory/`)  
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](../../as) (`com/as.infrastructure/diagnostic/`, `com/as.infrastructure/memory/`)  
 
 ---
 
@@ -48,16 +48,18 @@
    - [2.4 Dịch Vụ 0x19 & 0x14: Read & Clear DTC Information](#24-dịch-vụ-0x19--0x14-read--clear-dtc-information)
    - [2.5 Cấu Trúc Khung Phản Hồi Âm (Negative Response - NRC)](#25-cấu-trúc-khung-phản-hồi-âm-negative-response---nrc)
 3. [Module DCM (Diagnostic Communication Manager: DSL, DSD, DSP)](#3-module-dcm-diagnostic-communication-manager-dsl-dsd-dsp)
-4. [Module DEM (Diagnostic Event Manager) & Cấu Trúc Mã Lỗi DTC](#4-module-dem-diagnostic-event-manager--cấu-trúc-mã-lỗi-dtc)
-   - [4.1 Cấu Trúc Mã Lỗi DTC 3-Byte & Mã Kiểu Lỗi (Fault Type Byte - FTB)](#41-cấu-trúc-mã-lỗi-dtc-3-byte--mã-kiểu-lỗi-fault-type-byte---ftb)
-   - [4.2 Giải Mã Chi Tiết 8-Bit Của DTC Status Byte](#42-giải-mã-chi-tiết-8-bit-của-dtc-status-byte)
-   - [4.3 Thuật Toán Lọc Rung Lỗi (Debounce Algorithms: Counter-Based vs Time-Based)](#43-thuật-toán-lọc-rung-lỗi-debounce-algorithms-counter-based-vs-time-based)
-   - [4.4 Khung Dữ Liệu Đóng Băng (Freeze Frame) & Extended Data Records](#44-khung-dữ-liệu-đóng-băng-freeze-frame--extended-data-records)
-5. [Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)](#5-ngăn-xếp-bộ-nhớ-phi-bốc-hơi-memory-stack-nvm-memif-fee-fls)
-   - [5.1 Kiến Trúc 4 Tầng Của Memory Stack](#51-kiến-trúc-4-tầng-của-memory-stack)
-   - [5.2 3 Loại Khối Bộ Nhớ NVRAM Block Types (Native, Redundant, Dataset)](#52-3-loại-khối-bộ-nhớ-nvram-block-types-native-redundant-dataset)
-   - [5.3 Chu Trình Đọc/Ghi Bất Đồng Bộ (NvM_WriteBlock)](#53-chu-trình-đọcghi-bất-đồng-bộ-nvm_readall-nvm_writeall-nvm_writeblock)
-   - [5.4 Cơ Chế Giả Lập Flash EEPROM (Fee: Virtual Sectors, Wear Leveling, Garbage Collection)](#54-cơ-chế-giả-lập-flash-eeprom-fee-virtual-sectors-wear-leveling-garbage-collection)
+4. [Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)](#4-ngăn-xếp-bộ-nhớ-phi-bốc-hơi-memory-stack-nvm-memif-fee-fls)
+   - [4.1 Kiến Trúc 4 Tầng Của Memory Stack](#41-kiến-trúc-4-tầng-của-memory-stack)
+   - [4.2 3 Loại Khối Bộ Nhớ NVRAM Block Types (Native, Redundant, Dataset)](#42-3-loại-khối-bộ-nhớ-nvram-block-types-native-redundant-dataset)
+   - [4.3 Chu Trình Đọc/Ghi Bất Đồng Bộ (`NvM_ReadAll`, `NvM_WriteAll`, `NvM_WriteBlock`)](#43-chu-trình-đọcghi-bất-đồng-bộ-nvm_readall-nvm_writeall-nvm_writeblock)
+   - [4.4 Cơ Chế Giả Lập Flash EEPROM (Fee: Virtual Sectors, Wear Leveling, Garbage Collection)](#44-cơ-chế-giả-lập-flash-eeprom-fee-virtual-sectors-wear-leveling-garbage-collection)
+5. [Module DEM (Diagnostic Event Manager) & Cấu Trúc Quản Lý Mã Lỗi DTC](#5-module-dem-diagnostic-event-manager--cấu-trúc-mã-lỗi-dtc)
+   - [5.1 Tổng Quan Kiến Trúc 5 Phân Hệ Cốt Lõi Của Module DEM](#51-tổng-quan-kiến-trúc-5-phân-hệ-cốt-lõi-của-module-dem)
+   - [5.2 Cấu Trúc Mã Lỗi DTC 3-Byte & Máy Trạng Thái Byte Trạng Thái 8-Bit (DTC Status Byte)](#52-cấu-trúc-mã-lỗi-dtc-3-byte--máy-trạng-thái-byte-trạng-thái-8-bit-dtc-status-byte)
+   - [5.3 Thuật Toán Lọc Rung Lỗi Debounce (Counter-Based vs Time-Based)](#53-thuật-toán-lọc-rung-lỗi-debounce-counter-based-vs-time-based)
+   - [5.4 Khung Dữ Liệu Đóng Băng (Freeze Frame Snapshot) & Extended Data Records](#54-khung-dữ-liệu-đóng-băng-freeze-frame-snapshot--extended-data-records)
+   - [5.5 Chu Trình Thực Thi Function-Call-Function Chi Tiết Trong Codebase](#55-chu-trình-thực-thi-function-call-function-chi-tiết-trong-codebase)
+   - [5.6 Bản Đồ Liên Kết Cấu Hình ARXML & Mã Nguồn Sinh Ra Cho Phân Hệ DEM (1:1 Mapping)](#56-bản-đồ-liên-kết-cấu-hình-arxml--mã-nguồn-sinh-ra-cho-phân-hệ-dem-11-mapping)
 6. [Kiến Trúc Bootloader Ô Tô (asboot), Ứng Dụng Chính (ascore) & Vùng Lưu Trữ Firmware Dự Phòng (FOTA / Anti-Brick)](#6-kiến-trúc-bootloader-ô-tô-asboot-ứng-dụng-chính-ascore--vùng-lưu-trữ-firmware-dự-phòng-fota--anti-brick)
    - [6.0 Bản Chất Kỹ Nghệ: Nạp Bàn Thí Nghiệm (JTAG/SWD/QEMU) vs Nạp Xe Thật (UDS Bootloader) & Bản Chất Việc Sửa Linker Script](#60-bản-chất-kỹ-nghệ-nạp-bàn-thí-nghiệm-jtagswdqemu-vs-nạp-xe-thật-uds-bootloader--bản-chất-việc-sửa-linker-script)
    - [6.1 So Sánh Bản Chất Kỹ Nghệ: asboot vs ascore vs Vùng Lưu Trữ Dự Phòng](#61-so-sánh-bản-chất-kỹ-nghệ-asboot-vs-ascore-vs-vùng-lưu-trữ-dự-phòng)
@@ -76,9 +78,9 @@
 > **Bản Đồ Tra Cứu Nhanh 3 Chuỗi *Function-Call-Function* Trong Tài Liệu:**
 > | Chuỗi | Vị trí | Chức năng chính |
 > | :--- | :--- | :--- |
-> | **1. Giao tiếp UDS (`DCM`)** | [Mục 3 (`L417`)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L417) | Nhận yêu cầu UDS (`SID 0x10`) từ CAN bus $\rightarrow$ `CanIf` $\rightarrow$ `CanTp` $\rightarrow$ `PduR` $\rightarrow$ `DCM` $\rightarrow$ phát hồi đáp `[0x50, 0x01]` ra CAN bus. |
-> | **2. Quản lý lỗi DTC (`DEM`)** | [Mục 4.5 (`L1278`)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1278) | SWC báo lỗi `AIRBAG_FAILED` $\rightarrow$ `Dem_SetEventStatus` $\rightarrow$ lọc Debounce $\rightarrow$ lưu Freeze Frame vào `NvM` $\rightarrow$ Tester đọc/xóa DTC qua UDS (`0x19`, `0x14`). |
-> | **3. Ghi bộ nhớ Flash (`Memory Stack`)** | [Mục 5.3 (`L2110`)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L2110) | SWC gọi `NvM_WriteBlock()` $\rightarrow$ hàng đợi `NvM_MainFunction()` $\rightarrow$ `MemIf` $\rightarrow$ `Fee` $\rightarrow$ `MCAL Fls` (`.ramtext` & FPEC) ghi xuống Flash vật lý. |
+> | **1. Giao tiếp UDS (`DCM`)** | [Mục 3 (`L419`)](../../docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L419) | Nhận yêu cầu UDS (`SID 0x10`) từ CAN bus $\rightarrow$ `CanIf` $\rightarrow$ `CanTp` $\rightarrow$ `PduR` $\rightarrow$ `DCM` $\rightarrow$ phát hồi đáp `[0x50, 0x01]` ra CAN bus. |
+> | **2. Ghi bộ nhớ Flash (`Memory Stack`)** | [Mục 4.3 (`L1199`)](../../docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1199) | SWC gọi `NvM_WriteBlock` $\rightarrow$ hàng đợi `NvM_MainFunction()` $\rightarrow$ `MemIf` $\rightarrow$ `Fee` $\rightarrow$ `MCAL Fls` (`.ramtext` & FPEC) ghi xuống Flash vật lý. |
+> | **3. Quản lý lỗi DTC (`DEM`)** | [Mục 5.5 (`L1918`)](../../docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#L1918) | SWC báo lỗi `AIRBAG_FAILED` $\rightarrow$ `Dem_SetEventStatus` $\rightarrow$ lọc Debounce $\rightarrow$ lưu Freeze Frame vào `NvM` $\rightarrow$ Tester đọc/xóa DTC qua UDS (`0x19`, `0x14`). |
 
 ---
 
@@ -143,7 +145,7 @@ Mỗi ECU luôn khởi động ở chế độ mặc định (**Default Session*
 * `0x02` — **Programming Session:** Phiên nạp Flash Bootloader (vô hiệu hóa các ứng dụng thông thường).
 * `0x03` — **Extended Diagnostic Session:** Cho phép điều khiển cơ cấu chấp hành và cấu hình thông số.
 
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L470-L481`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L470-L481)
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L470-L481`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L470-L481)
 ```xml
     <SessionList Max="TBD">
       <SHORT-NAME>SessionList</SHORT-NAME>
@@ -159,7 +161,7 @@ Mỗi ECU luôn khởi động ở chế độ mặc định (**Default Session*
     </SessionList>
 ```
 
-> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127)
+> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127)
 ```c
 /* Generator tự động ánh xạ thuộc tính XML sang mảng struct Dcm_DspSessionRowType */
 static const Dcm_DspSessionRowType DspSessionList[] = {
@@ -191,7 +193,7 @@ static const Dcm_DspSessionRowType DspSessionList[] = {
 
 Quy trình bắt tay bảo mật 2 bước để ngăn chặn truy cập trái phép vào ECU (ví dụ ngăn chặn Odometer tampering - tua công tơ mét).
 
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L482-L493`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L482-L493)
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L482-L493`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L482-L493)
 ```xml
     <SecurityList Max="TBD">
       <SHORT-NAME>SecurityList</SHORT-NAME>
@@ -207,7 +209,7 @@ Quy trình bắt tay bảo mật 2 bước để ngăn chặn truy cập trái p
     </SecurityList>
 ```
 
-> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L56-L99`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L56-L99)
+> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L56-L99`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L56-L99)
 ```c
 /* Generator tự động liên kết các hàm callback được khai báo trong ARXML */
 extern Std_ReturnType Diag_GetSeedEXTDS (uint8 *securityAccessDataRecord, uint8 *seed, Dcm_NegativeResponseCodeType *errorCode);
@@ -271,8 +273,8 @@ sequenceDiagram
 ```
 
 > 📁 **Mã nguồn thực tế trong dự án đối chiếu:**  
-> - BSW DCM Security Dispatcher: [`as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c: L1705-L1743`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L1705-L1743) (`DspUdsSecurityAccess`)  
-> - Bootloader Seed/Key Callback: [`as/com/as.infrastructure/boot/common/bl_sessec.c: L29-L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_sessec.c#L29-L65) (`BL_GetProgramSessionSeed` & `BL_CompareProgramSessionKey`)
+> - BSW DCM Security Dispatcher: [`as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c: L1705-L1743`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L1705-L1743) (`DspUdsSecurityAccess`)  
+> - Bootloader Seed/Key Callback: [`as/com/as.infrastructure/boot/common/bl_sessec.c: L29-L65`](../../as/com/as.infrastructure/boot/common/bl_sessec.c#L29-L65) (`BL_GetProgramSessionSeed` & `BL_CompareProgramSessionKey`)
 
 🔧 **Code C Minh Họa Nguyên Lý: Thuật toán f(Seed, Key) và Pitfall Attempt Counter**
 ```c
@@ -361,11 +363,11 @@ Khi một yêu cầu không hợp lệ hoặc bị từ chối, ECU trả về k
 > * **DSP (Diagnostic Service Processing):** Tầng Hiện thực hóa & Xử lý Nghiệp vụ Dịch vụ (thực thi logic chi tiết của từng SID cụ thể như 0x10, 0x22, 0x2E, 0x27, 0x19... và tương tác với DEM/NvM).  
 > ⚠️ *Lưu ý thuật ngữ:* Trong kiến trúc chuẩn AUTOSAR DCM, phân hệ thứ ba luôn là **DSP** (*Processing*), không phải **DCP**. (Nếu gặp chữ *DCP* trong một số câu hỏi hoặc tài liệu ngoài lề, đó thường là gõ nhầm từ DSP, hoặc là viết tắt của *Diagnostic Communication Protocol* / *Data Collection Point*, hoàn toàn không thuộc cấu trúc 3 tầng con nội bộ của AUTOSAR DCM).
 
-Trong mã nguồn thực tế của dự án, module DCM được phân chia thành các tệp chuyên biệt tại thư mục [`as/com/as.infrastructure/diagnostic/Dcm/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/):
-- [`Dcm.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c): Bộ điều phối chu kỳ hoạt động chung ([`Dcm_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L97)).
-- [`Dcm_Dsl.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c) (**DSL**): Quản trị phiên chẩn đoán, P2/P2*/S3 timer, cấp phát bộ đệm và giao tiếp với PduR.
-- [`Dcm_Dsd.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c) (**DSD**): Giải mã Service Identifier (SID), thẩm tra quyền Session/Security, điều phối dịch vụ.
-- [`Dcm_Dsp.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c) (**DSP**): Hiện thực hóa từng dịch vụ UDS cụ thể (0x10, 0x22, 0x2E, 0x27, 0x19...).
+Trong mã nguồn thực tế của dự án, module DCM được phân chia thành các tệp chuyên biệt tại thư mục [`as/com/as.infrastructure/diagnostic/Dcm/`](../../as/com/as.infrastructure/diagnostic/Dcm/):
+- [`Dcm.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c): Bộ điều phối chu kỳ hoạt động chung ([`Dcm_MainFunction()`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L97)).
+- [`Dcm_Dsl.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c) (**DSL**): Quản trị phiên chẩn đoán, P2/P2*/S3 timer, cấp phát bộ đệm và giao tiếp với PduR.
+- [`Dcm_Dsd.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c) (**DSD**): Giải mã Service Identifier (SID), thẩm tra quyền Session/Security, điều phối dịch vụ.
+- [`Dcm_Dsp.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c) (**DSP**): Hiện thực hóa từng dịch vụ UDS cụ thể (0x10, 0x22, 0x2E, 0x27, 0x19...).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -418,6 +420,33 @@ Trong mã nguồn thực tế của dự án, module DCM được phân chia th�
 
 Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai chiều (Chiều gọi hàm `──► Gọi:` và Chiều hoàn tất trả về `◄── Trả về (Return):`) khi Tester phát một yêu cầu chẩn đoán UDS (ví dụ: chuyển phiên chẩn đoán SID 0x10 DiagnosticSessionControl hoặc đọc dữ liệu SID 0x22 ReadDataByIdentifier) từ bus mạng CAN tới DCM và phát hồi đáp ra mạng, được đối chiếu chi tiết theo từng Target Build:
 
+> 📁 **File tham chiếu trong luồng:** [`CanIf.c`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c) | [`CanTp.c`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c) | [`PduR_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h) | [`Dcm.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c) | [`Dcm_Dsl.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c) | [`Dcm_Lcfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c) | [`Dcm_Dsd.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c) | [`SchM.c`](../../as/com/as.infrastructure/system/SchM/SchM.c) | [`Dcm_Dsp.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c) | [`Os_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c) | [`Can.c`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   TỔNG QUAN ZOOM-OUT: LUỒNG CHẨN ĐOÁN UDS (CAN RX ISR -> DCM DSL/DSD/DSP -> CANTP -> CAN TX ISR) │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / ISR (CALL #)          │ FLOW TỔNG QUAN & CHUYỂN ĐỔI TRẠNG THÁI                            │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ CAN1_RX0 ISR2 (Async Event)  │ Can_1_RxIsr -> CanIf_RxIndication -> CanTp_RxIndication (SF)      │
+│   [Giai đoạn 1 — Ngắt Rx]    │   ├─► PduR -> DslProvideRxBufferToPdur() cấp Buffer1 (Zero-Copy)  │
+│                              │   ├─► Ghi payload [0x10, 0x01] thẳng vào Buffer1                  │
+│                              │   └─► DslRxIndicationFromPduR -> DsdDslDataIndication = TRUE      │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ SchM_BswService (Call #1)    │ CanTp_MainFunction() [chạy trước, rỗng] -> Dcm_MainFunction()     │
+│   [Giai đoạn 2 & 3a — 10ms]  │   ├─► DsdMain -> DspUdsDiagnosticSessionControl() -> Buffer2 (6B) │
+│                              │   ├─► DslDsdProcessingDone() -> DSD_PENDING_RESPONSE_SIGNALED     │
+│                              │   └─► DslMain -> CanTp_Transmit() dựng state = TX_WAIT_TRANSMIT   │
+│                              │                                                                   │
+│ SchM_BswService (Call #2)    │ CanTp_MainFunction() [chạy trước Dcm_Main trong SchM.c:L524]      │
+│   [Giai đoạn 3b — 10ms]      │   ├─► sendNextTxFrame -> Dcm_ProvideTxBuffer (lấy Buffer2)        │
+│                              │   └─► CanIf_Transmit -> Can_Write() -> state = TX_WAIT_TX_CONF    │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ CAN1_TX ISR2 (Async Event)   │ Can_1_TxIsr -> CanIf_TxConfirmation -> CanTp_TxConfirmation       │
+│   [Giai đoạn 4 — Ngắt Tx]    │   └─► Dcm_TxConfirmation -> DslTxConfirmation() giải phóng đệm ✔  │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
+```
+
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
 │  🌐 CHUỖI GỌI HÀM XỬ LÝ YÊU CẦU CHẨN ĐOÁN UDS: TỪ CAN BUS ĐẾN DCM VÀ PHÁT HỒI ĐÁP            │
@@ -427,6 +456,8 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
 ==================================================================================================
   GIAI ĐOẠN 1: TIẾP NHẬN BẢN TIN TỪ CAN BUS VÀO DCM (Rx Call & Return Chain - Ngắt Đồng Bộ)
 ==================================================================================================
+
+─── [CONTEXT: CAN1_RX0 ISR2 (Async) | Chạy trong ngữ cảnh ngắt -> Cấp Buffer1 & dựng cờ DSD] ────
 
 1. [TẦNG 0: KHỐI PHẦN CỨNG CAN CONTROLLER & BỘ THU PHÁT VẬT LÝ]
    • Thiết bị chẩn đoán ngoại vi (Diagnostic Tester) phát khung tin CAN ID 0x731 chứa payload UDS Session Control [0x02, 0x10, 0x01, ...].
@@ -452,42 +483,42 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
          │
          ▼
 3. [TẦNG 2: GIAO DIỆN CAN TRUNG GIAN (CanIf.c & CanIf_Cfg.c)]
-   a) [`CanIf_RxIndication(Hrh, CanId, CanDlc, CanSduPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1145):
+   a) CanIf_RxIndication(Hrh, CanId, CanDlc, CanSduPtr) (CanIf.c:L1145):
       - Nhiệm vụ: Xác thực khởi tạo `CanIf_Global.initRun` và dữ liệu hợp lệ.
-      ──► Gọi: `scheduleRxIndication(Hrh, CanId, CanDlc, CanSduPtr);` ([`CanIf.c: L317`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L317))
+      ──► Gọi: `scheduleRxIndication(Hrh, CanId, CanDlc, CanSduPtr);` (CanIf.c:L317)
 
-   b) [`scheduleRxIndication(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L317-L430):
-      - Nhiệm vụ: Lọc CAN ID `0x731`, nhận diện `entry->CanIfRxUserType == CANIF_USER_TYPE_CAN_TP` ([`CanIf.c: L409`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L409)).
-      - Đóng gói: `CanTpRxPdu.SduLength = CanDlc; CanTpRxPdu.SduDataPtr = (uint8*)CanSduPtr;`.
-      ──► Gọi: `CanTp_RxIndication(entry->CanIfCanRxPduId, &CanTpRxPdu);` ([`CanIf.c: L415`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L415))
+   b) scheduleRxIndication(...) (CanIf.c:L317-L430):
+      - Nhiệm vụ: Lọc CAN ID `0x731`, nhận diện `entry->CanIfRxUserType` bằng `CANIF_USER_TYPE_CAN_TP` (CanIf.c:L409).
+      - Đóng gói: gán `CanTpRxPdu.SduLength` bằng `CanDlc` và `CanTpRxPdu.SduDataPtr` bằng `(uint8*)CanSduPtr`.
+      ──► Gọi: `CanTp_RxIndication(entry->CanIfCanRxPduId, &CanTpRxPdu);` (CanIf.c:L415)
          │
          ▼
 4. [TẦNG 3: TẦNG VẬN CHUYỂN CANTP & ĐỊNH TUYẾN PDUR (CanTp.c & PduR_Cfg.h)]
-   a) [`CanTp_RxIndication(CanTpRxPduId, &CanTpRxPdu)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1128-L1235):
-      - Nhiệm vụ: Giải mã loại khung qua PCI Byte: `frameType = getFrameType(...)`.
-      - Phân nhánh `switch (frameType)` ([`CanTp.c: L1190`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1190)): nhận diện `SINGLE_FRAME`.
-      ──► Gọi: `handleSingleFrame(rxConfigParams, runtimeParams, CanTpRxPduPtr);` ([`CanTp.c: L1194`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1194))
+   a) CanTp_RxIndication(CanTpRxPduId, &CanTpRxPdu) (CanTp.c:L1128-L1235):
+      - Nhiệm vụ: Giải mã loại khung qua PCI Byte: gán `frameType` từ kết quả gọi `getFrameType(...)`.
+      - Phân nhánh `switch (frameType)` (CanTp.c:L1190): nhận diện `SINGLE_FRAME`.
+      ──► Gọi: `handleSingleFrame(rxConfigParams, runtimeParams, CanTpRxPduPtr);` (CanTp.c:L1194)
 
-   b) [`handleSingleFrame(rxConfig, rxRuntime, rxPduData)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L775-L838):
-      - Nhiệm vụ: Trích xuất `pduLength = 2`, đặt `rxRuntime->transferTotal = pduLength;`.
-      ──► Gọi: `copySegmentToPduRRxBuffer(rxConfig, rxRuntime, data, pduLength, &bytesWrittenToSduRBuffer);` ([`CanTp.c: L823`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L823))
+   b) handleSingleFrame(rxConfig, rxRuntime, rxPduData) (CanTp.c:L775-L838):
+      - Nhiệm vụ: Trích xuất `pduLength` bằng `2`, đặt `rxRuntime->transferTotal = pduLength;`.
+      ──► Gọi: `copySegmentToPduRRxBuffer(rxConfig, rxRuntime, data, pduLength, &bytesWrittenToSduRBuffer);` (CanTp.c:L823)
 
-   c) [`copySegmentToPduRRxBuffer()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L343-L379) - Pha 1: Xin Cấp Đệm:
-      - Nhiệm vụ: Do đệm nhận chưa được cấp (`rxRuntime->pdurBuffer == NULL`), gọi lên PduR xin bộ đệm:
-      ──► Gọi: `PduR_CanTpProvideRxBuffer(rxConfig->PduR_PduId, rxRuntime->transferTotal, &rxRuntime->pdurBuffer);` ([`CanTp.c: L361`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L361))
+   c) copySegmentToPduRRxBuffer() (CanTp.c:L343-L379) - Pha 1: Xin Cấp Đệm:
+      - Nhiệm vụ: Do đệm nhận chưa được cấp (`rxRuntime->pdurBuffer` bằng `NULL`), gọi lên PduR xin bộ đệm:
+      ──► Gọi: `PduR_CanTpProvideRxBuffer(rxConfig->PduR_PduId, rxRuntime->transferTotal, &rxRuntime->pdurBuffer);` (CanTp.c:L361)
 
-   d) Ánh xạ Zero-Cost Routing trong [`PduR_Cfg.h: L111`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L111):
+   d) Ánh xạ Zero-Cost Routing trong PduR_Cfg.h:L111:
       ```c
       #define PduR_CanTpProvideRxBuffer Dcm_ProvideRxBuffer
       ```
-      ──► Gọi: [`Dcm_ProvideRxBuffer(dcmRxPduId, tpSduLength, pduInfoPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L110-L122)
-      ──► Gọi: `DslProvideRxBufferToPdur(dcmRxPduId, tpSduLength, (const PduInfoType**)pduInfoPtr);` ([`Dcm_Dsl.c: L698`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L698))
+      ──► Gọi: Dcm_ProvideRxBuffer(dcmRxPduId, tpSduLength, pduInfoPtr) (Dcm.c:L110-L122)
+      ──► Gọi: `DslProvideRxBufferToPdur(dcmRxPduId, tpSduLength, (const PduInfoType**)pduInfoPtr);` (Dcm_Dsl.c:L698)
 
-   e) [`DslProvideRxBufferToPdur(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L698-L750) — **Đoạn Cấp Phát Bộ Đệm Nhận (Zero-Copy Buffer Provisioning):**
+   e) DslProvideRxBufferToPdur(...) (Dcm_Dsl.c:L698-L750) — **Đoạn Cấp Phát Bộ Đệm Nhận (Zero-Copy Buffer Provisioning):**
       - **Bản chất:** Đây chính là bước `CanTp` (qua `PduR`) đi **"xin/mượn" địa chỉ vùng nhớ RAM của `DCM`**. `CanTp` truyền vào con trỏ 2 cấp `pduInfoPtr` (trỏ tới `rxRuntime->pdurBuffer` đang `NULL`), còn `DCM` điền địa chỉ vùng RAM `Buffer1` của mình vào đó để `CanTp` ghi thẳng payload UDS mà không cần copy trung gian.
       - **Chi tiết từng bước thực thi:**
         1. **Bảo vệ vùng găng (`L707`):** Gọi `Irq_Save(state);` tạm khóa ngắt cục bộ để tránh xung đột trạng thái bộ đệm.
-        2. **Tra cứu cấu hình & bộ đệm (`L708-L709`):** Gọi `findRxPduIdParentConfigurationLeafs(dcmRxPduId, ...)` dò ngược từ `dcmRxPduId` lên `protocolRow` và `runtime`, lấy `externalRxBuffer = protocolRow->DslProtocolRxBufferID` (trỏ tới `Buffer1` kích thước 512 bytes tại [`Dcm_Lcfg.c: L368-L376, L566`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L368-L376)).
+        2. **Tra cứu cấu hình & bộ đệm (`L708-L709`):** Gọi `findRxPduIdParentConfigurationLeafs(dcmRxPduId, ...)` dò ngược từ `dcmRxPduId` lên `protocolRow` và `runtime`, lấy `externalRxBuffer = protocolRow->DslProtocolRxBufferID` (trỏ tới `Buffer1` kích thước 512 bytes tại Dcm_Lcfg.c:L368-L376).
         3. **Kiểm tra sức chứa (`L710, L741-L743`):** Kiểm tra `externalRxBuffer->pduInfo.SduLength >= tpSduLength` (`512 >= tpSduLength`). Nếu bản tin Tester vượt quá 512 bytes, trả về `BUFREQ_OVFL` (Buffer Overflow).
         4. **Kiểm tra rảnh & Cấp phát bộ đệm theo 3 kịch bản (`L711-L740`):**
            * *Kịch bản chính — `Buffer1` rảnh (`L711-L719`):* Khi `runtime->externalRxBufferStatus == NOT_IN_USE` và `externalRxBuffer->externalBufferRuntimeData->status == BUFFER_AVAILABLE`:
@@ -504,36 +535,36 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
       ◄── Trả về (Return): Dcm_ProvideRxBuffer trả về BUFREQ_OK cho PduR_CanTpProvideRxBuffer.
       ◄── Trả về (Return): PduR_CanTpProvideRxBuffer trả về BUFREQ_OK cho copySegmentToPduRRxBuffer (tại dòng CanTp.c: L361).
 
-   g) [`copySegmentToPduRRxBuffer()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L354-L356) - Pha 2: Ghi Trực Tiếp RAM:
+   g) copySegmentToPduRRxBuffer() (CanTp.c:L354-L356) - Pha 2: Ghi Trực Tiếp RAM:
       - Nhận được `ret == BUFREQ_OK`, gán `rxRuntime->pdurBufferCount = 0;`.
       - Vòng lặp `while` quay lại, lúc này `rxRuntime->pdurBuffer != NULL`:
         Ghi trực tiếp payload [0x10, 0x01] từ khung CAN vào mảng RAM Buffer1 của DCM:
         ```c
-        while ((*bytesWrittenSuccessfully < segmentSize) && (rxRuntime->pdurBuffer->SduLength > rxRuntime->pdurBufferCount)) {
+        while ((*bytesWrittenSuccessfully < segmentSize ) && (rxRuntime->pdurBuffer->SduLength > rxRuntime->pdurBufferCount)) {
             rxRuntime->pdurBuffer->SduDataPtr[rxRuntime->pdurBufferCount++] = segment[(*bytesWrittenSuccessfully)++];
         }
         ```
-      - Cập nhật số byte đã nhận: `rxRuntime->transferCount += segmentSize;`.
+      - Cập nhật số byte đã nhận: `rxRuntime->transferCount += segmentSize;` (CanTp.c:L373).
       ◄── Trả về (Return): return BUFREQ_OK; (Báo sao chép xong về cho handleSingleFrame tại CanTp.c: L823)
 
-   h) [`handleSingleFrame()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L825-L828) - Báo Nhận Hoàn Tất:
+   h) handleSingleFrame() (CanTp.c:L825-L828) - Báo Nhận Hoàn Tất:
       - Nhận `ret == BUFREQ_OK`, CanTp xác nhận đã nhận trọn vẹn bản tin UDS Single Frame:
-      ──► Gọi: `PduR_CanTpRxIndication(rxConfig->PduR_PduId, NTFRSLT_OK);` ([`CanTp.c: L826`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L826))
+      ──► Gọi: `PduR_CanTpRxIndication(rxConfig->PduR_PduId, NTFRSLT_OK);` (CanTp.c:L826)
 
-   i) Ánh xạ Zero-Cost Routing trong [`PduR_Cfg.h: L112`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L112):
+   i) Ánh xạ Zero-Cost Routing trong PduR_Cfg.h:L112:
       ```c
       #define PduR_CanTpRxIndication Dcm_RxIndication
       ```
-      ──► Gọi: [`Dcm_RxIndication(dcmRxPduId, result)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L125-L131)
-      ──► Gọi: `DslRxIndicationFromPduR(dcmRxPduId, result);` ([`Dcm_Dsl.c: L759`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L759))
+      ──► Gọi: Dcm_RxIndication(dcmRxPduId, result) (Dcm.c:L125-L131)
+      ──► Gọi: `DslRxIndicationFromPduR(dcmRxPduId, result);` (Dcm_Dsl.c:L759)
 
-   j) [`DslRxIndicationFromPduR(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L759-L879):
-      - Cài đặt timer phản hồi $P_2\_Server$: `runtime->stateTimeoutCount = DCM_CONVERT_MS_TO_MAIN_CYCLES(...);`.
-      - Chuyển quyền quản lý đệm sang DSD: `runtime->externalRxBufferStatus = PROVIDED_TO_DSD;`.
-      ──► Gọi: `DsdDslDataIndication(&(runtime->diagnosticRequestFromTester), ..., dcmRxPduId);` ([`Dcm_Dsd.c: L391`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L391))
+   j) DslRxIndicationFromPduR(...) (Dcm_Dsl.c:L759-L903):
+      - Cài đặt timer phản hồi $P_2\_Server$: `runtime->stateTimeoutCount = DCM_CONVERT_MS_TO_MAIN_CYCLES(sessionRow->DspSessionP2ServerMax);` (Dcm_Dsl.c:L856).
+      - Chuyển quyền quản lý đệm sang DSD: `runtime->externalRxBufferStatus = PROVIDED_TO_DSD;` (Dcm_Dsl.c:L857).
+      ──► Gọi: `DsdDslDataIndication(&(runtime->diagnosticRequestFromTester), protocolRow->DslProtocolSIDTable, protocolRx->DslProtocolAddrType, mainConnection->DslProtocolTx->DcmDslProtocolTxPduId, &(runtime->diagnosticResponseFromDsd), dcmRxPduId);` (Dcm_Dsl.c:L870-L876 -> Dcm_Dsd.c:L391)
 
-   k) [`DsdDslDataIndication(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L391-L401):
-      - Ghi nhận dữ liệu vào struct nội bộ `msgData`, bật cờ xử lý: `dsdDslDataIndication = TRUE;` ([`Dcm_Dsd.c: L400`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L400)).
+   k) DsdDslDataIndication(...) (Dcm_Dsd.c:L391-L401):
+      - Ghi nhận dữ liệu vào struct nội bộ `msgData`, bật cờ xử lý: `dsdDslDataIndication = TRUE;` (Dcm_Dsd.c:L400).
       ◄── Trả về (Return): return; (void)
 
    l) Chuỗi Unwind kết thúc Ngắt tiếp nhận:
@@ -544,38 +575,40 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
   GIAI ĐOẠN 2: ĐIỀU PHỐI DỊCH VỤ DSD & XỬ LÝ DSP (Task Execution & Service Dispatching)
 ==================================================================================================
 
+─── [CONTEXT: SchM_BswService — Call #1 (10ms) | Dcm_MainFunction() -> DSD -> DSP] ───────────────
+
 5. [TẦNG 4: ĐIỀU PHỐI DỊCH VỤ DSD & THẨM TRA QUYỀN (Dcm_Dsd.c & Dcm.c)]
-   a) Hệ điều hành OSEK RTOS kích hoạt Task định kỳ [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521):
-      ──► Gọi: [`Dcm_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L97-L104)
-      ──► Gọi: `DsdMain();` ([`Dcm_Dsd.c: L291`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L291))
+   a) Hệ điều hành OSEK RTOS kích hoạt Task định kỳ TASK(SchM_BswService) (SchM.c:L491-L555, gọi `SCHM_MAINFUNCTION_DCM();` tại L526):
+      ──► Gọi: Dcm_MainFunction() (Dcm.c:L97-L104)
+      ──► Gọi: `DsdMain();` (Dcm_Dsd.c:L291)
 
-   b) [`DsdMain()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L291-L297):
-      - Kiểm tra cờ: Phát hiện `dsdDslDataIndication == TRUE` -> hạ cờ `dsdDslDataIndication = FALSE;`.
-      ──► Gọi: `DsdHandleRequest();` ([`Dcm_Dsd.c: L300`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L300))
+   b) DsdMain() (Dcm_Dsd.c:L291-L297):
+      - Kiểm tra cờ: Phát hiện `dsdDslDataIndication` bằng `TRUE` -> hạ cờ `dsdDslDataIndication = FALSE;`.
+      ──► Gọi: `DsdHandleRequest();` (Dcm_Dsd.c:L300)
 
-   c) [`DsdHandleRequest()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L300-L360):
+   c) DsdHandleRequest() (Dcm_Dsd.c:L300-L360):
       - Trích xuất SID: `currentSid = msgData.pduRxData->SduDataPtr[0];` (giá trị 0x10).
       - Thẩm định quyền: Tra cứu `lookupSid()`, thẩm tra session qua `DspCheckSessionLevel()`, thẩm tra bảo mật qua `DspCheckSecurityLevel()`.
       - Mọi điều kiện hợp lệ, DSD điều hướng sang DSP:
-      ──► Gọi: `selectServiceFunction(currentSid);` ([`Dcm_Dsd.c: L332`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L332))
+      ──► Gọi: `selectServiceFunction(currentSid);` (Dcm_Dsd.c:L332)
          │
          ▼
 6. [TẦNG 5: HIỆN THỰC HÓA DỊCH VỤ DSP & ĐÓNG GÓI PHẢN HỒI (Dcm_Dsp.c)]
-   a) [`selectServiceFunction(sid)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L89-L257):
+   a) selectServiceFunction(sid) (Dcm_Dsd.c:L89-L257):
       - Phân nhánh switch-case: Với SID 0x10:
-      ──► Gọi: [`DspUdsDiagnosticSessionControl(pduRxData, txPduId, pduTxData);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L551)
+      ──► Gọi: DspUdsDiagnosticSessionControl(pduRxData, txPduId, pduTxData); (Dcm_Dsp.c:L551)
 
-   b) [`DspUdsDiagnosticSessionControl(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L551):
-      - Thực hiện chuyển phiên trong cấu trúc runtime.
-      - Đóng gói dữ liệu phản hồi tích cực vào `pduTxData` (mảng `Buffer2` trên RAM).
-      ──► Gọi: `DsdDspProcessingDone(DCM_E_POSITIVE_RESPONSE);` ([`Dcm_Dsd.c: L364`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L364))
+   b) DspUdsDiagnosticSessionControl(...) (Dcm_Dsp.c:L551-L595):
+      - Thực hiện chuyển phiên qua `DslSetSesCtrlType(reqSessionType);` (Dcm_Dsp.c:L568).
+      - Với `DCM_UDS_ON_CAN`, đóng gói 6 byte phản hồi vào `pduTxData` (mảng `Buffer2` trên RAM): `[SID_placeholder, 0x01, 0x13, 0x88, 0x00, 0x32]` (`P2=5000ms`, `P2*/10ms=50`, `pduTxData->SduLength = 6;` tại Dcm_Dsp.c:L577-L584).
+      ──► Gọi: `DsdDspProcessingDone(DCM_E_POSITIVE_RESPONSE);` (Dcm_Dsp.c:L593 -> Dcm_Dsd.c:L364)
 
-   c) [`DsdDspProcessingDone(responseCode)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L364-L380):
+   c) DsdDspProcessingDone(responseCode) (Dcm_Dsd.c:L364-L380):
       - Tự động nạp byte Positive Response SID:
         `msgData.pduTxData->SduDataPtr[0] = currentSid | SID_RESPONSE_BIT;` (0x10 | 0x40 = 0x50).
-      ──► Gọi: `DslDsdProcessingDone(msgData.rxPduId, DSD_TX_RESPONSE_READY);` ([`Dcm_Dsl.c: L358`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L358))
+      ──► Gọi: `DslDsdProcessingDone(msgData.rxPduId, DSD_TX_RESPONSE_READY);` (Dcm_Dsl.c:L358)
 
-   d) [`DslDsdProcessingDone(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L358-L385):
+   d) DslDsdProcessingDone(...) (Dcm_Dsl.c:L358-L385):
       - Chuyển trạng thái đệm phát: `runtime->externalTxBufferStatus = DSD_PENDING_RESPONSE_SIGNALED;`.
       ◄── Trả về (Return): return; (void)
 
@@ -587,90 +620,96 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
   GIAI ĐOẠN 3: PHÁT BẢN TIN HỒI ĐÁP RA CAN BUS (Tx Transmission Call & Return Chain)
 ==================================================================================================
 
-7. [TẦNG 6: PHÁT BẢN TIN HỒI ĐÁP QUA DSL, PDUR, CANTP & CANIF (Response Transmission)]
-   a) Trong [`DslMain()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L527-L630):
-      - Nhận diện cờ: `runtime->externalTxBufferStatus == DSD_PENDING_RESPONSE_SIGNALED` ([`Dcm_Dsl.c: L593`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L593)).
-      - Chuyển trạng thái: `runtime->externalTxBufferStatus = DCM_TRANSMIT_SIGNALED;`.
-      ──► Gọi: `PduR_DcmTransmit(txPduId, &runtime->diagnosticResponseFromDsd);` ([`Dcm_Dsl.c: L610`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L610))
+─── [CONTEXT: SchM_BswService — Call #1 (tiếp Dcm_MainFunction) | DslMain -> CanTp_Transmit] ────
 
-   b) Ánh xạ Zero-Cost Routing trong [`PduR_Cfg.h: L151`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L151):
+7. [TẦNG 6: PHÁT BẢN TIN HỒI ĐÁP QUA DSL, PDUR, CANTP & CANIF (Response Transmission)]
+   a) Trong DslMain() (Dcm_Dsl.c:L527-L630):
+      - Nhận diện cờ: `runtime->externalTxBufferStatus` bằng `DSD_PENDING_RESPONSE_SIGNALED` (Dcm_Dsl.c:L593).
+      - Chuyển trạng thái: `runtime->externalTxBufferStatus = DCM_TRANSMIT_SIGNALED;`.
+      ──► Gọi: `PduR_DcmTransmit(txPduId, &runtime->diagnosticResponseFromDsd);` (Dcm_Dsl.c:L610)
+
+   b) Ánh xạ Zero-Cost Routing trong PduR_Cfg.h:L151:
       ```c
       #define PduR_DcmTransmit CanTp_Transmit
       ```
-      ──► Gọi: [`CanTp_Transmit(CanTpTxSduId, CanTpTxInfoPtr);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L991)
+      ──► Gọi: CanTp_Transmit(CanTpTxSduId, CanTpTxInfoPtr); (CanTp.c:L991)
 
-   c) [`CanTp_Transmit()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L991-L1044) — **Tiếp Nhận Yêu Cầu & Dựng Cờ State Machine (Chưa gọi `CanIf_Transmit` ngay):**
+   c) CanTp_Transmit() (CanTp.c:L991-L1044) — **Tiếp Nhận Yêu Cầu & Dựng Cờ State Machine (Chưa gọi `CanIf_Transmit` ngay):**
       - Kiểm tra kênh phát đang rảnh (`txRuntime->iso15765.state == IDLE`, `L1014`).
       - Ghi nhận tổng độ dài cần phát: `txRuntime->transferTotal = CanTpTxInfoPtr->SduLength;` (`L1020`, chưa chép payload từ `Buffer2` của DCM).
-      - Kích thước payload `<= 7` bytes $\rightarrow$ nạp byte PCI của Single Frame vào đầu mảng tạm:
-        `txRuntime->canFrameBuffer.data[byteCount++] = ISO15765_TPCI_SF | (uint8)(txRuntime->transferTotal);` (`L1032-L1033`).
-      - Chuyển máy trạng thái sang chờ phát ở chu kỳ Task: **`txRuntime->iso15765.state = TX_WAIT_TRANSMIT;`** (`L1043`).
-      ◄── Trả về (Return): `CanTp_Transmit` trả về `E_OK` (`L1042`) $\rightarrow$ `PduR_DcmTransmit` trả về `E_OK` $\rightarrow$ thoát về `DslMain()`.
+      - Kích thước payload `<= 7` bytes -> nạp byte PCI của Single Frame vào đầu mảng tạm:
+        `txRuntime->canFrameBuffer.data[txRuntime->canFrameBuffer.byteCount++] =` / `ISO15765_TPCI_SF | (uint8)(txRuntime->transferTotal);` (CanTp.c:L1032-L1033).
+      - Chuyển máy trạng thái sang chờ phát ở chu kỳ Task: **`txRuntime->iso15765.state = TX_WAIT_TRANSMIT;`** (CanTp.c:L1043).
+      ◄── Trả về (Return): `CanTp_Transmit` trả về `E_OK` (CanTp.c:L1042) -> `PduR_DcmTransmit` trả về `E_OK` -> thoát về `DslMain()`.
 
-   d) [`CanTp_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1310-L1358) — **Kích Hoạt Phát Thực Sự Trong Chu Kỳ BSW Task:**
-      - Nguồn kích hoạt: Trong [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L525), hệ điều hành gọi `SCHM_MAINFUNCTION_CANTP();` ([`SchM.c: L524`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L524)).
+─── [CONTEXT: SchM_BswService — Call #2 (10ms kế tiếp) | CanTp_MainFunction -> CanIf -> Can_Write] ──
+   d) CanTp_MainFunction() (CanTp.c:L1310-L1358) — **Kích Hoạt Phát Thực Sự Trong Chu Kỳ BSW Task:**
+      - Nguồn kích hoạt: Trong TASK(SchM_BswService) (SchM.c:L491-L555), hệ điều hành gọi `SCHM_MAINFUNCTION_CANTP();` (SchM.c:L524).
       - Quét qua danh sách N-SDU phát, phát hiện `case TX_WAIT_TRANSMIT:` (`CanTp.c: L1336`):
-      ──► Gọi: `sendNextTxFrame(txConfigListItem, txRuntimeListItem);` ([`CanTp.c: L1337`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1337))
+      ──► Gọi: `sendNextTxFrame(txConfigListItem, txRuntimeListItem);` (CanTp.c:L1337)
 
-   e) [`sendNextTxFrame()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L612-L667) & [`canTansmitPaddingHelper()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L425-L450):
-      - Do `txRuntime->pdurBuffer == 0`, CanTp xin con trỏ đệm phát `Buffer2` (chứa `[0x50, 0x01]`) từ DCM:
-      ──► Gọi: `PduR_CanTpProvideTxBuffer(txConfig->PduR_PduId, &txRuntime->pdurBuffer, 0);` ([`CanTp.c: L621`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L621))
-        (Qua [`PduR_Cfg.h: L113`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L113): `#define PduR_CanTpProvideTxBuffer Dcm_ProvideTxBuffer` $\rightarrow$ [`Dcm.c: L175`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L175) $\rightarrow$ `DslProvideTxBuffer` tại [`Dcm_Dsl.c: L915`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L915)).
-      - Vòng lặp `for` (`L618-L640`) chép từng byte payload `[0x50, 0x01]` từ `Buffer2` sang `txRuntime->canFrameBuffer.data[]` (`L633`).
-      ──► Gọi: `canTansmitPaddingHelper(txConfig, txRuntime, &pduInfo);` ([`CanTp.c: L646`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L646))
-      - Bên trong `canTansmitPaddingHelper()`: nếu bật padding (`CANTP_ON`, `L436`), chèn thêm các byte `0x55` cho đủ 8 bytes (`L442-L444`), bật timer `Nas` (`L447-L448`), rồi mới phát xuống tầng dưới:
-      ──► Gọi: `CanIf_Transmit(txConfig->CanIf_PduId, PduInfoPtr);` ([`CanTp.c: L449`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L449) $\rightarrow$ [`CanIf.c: L774`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L774))
+   e) sendNextTxFrame() (CanTp.c:L612-L667) & canTansmitPaddingHelper() (CanTp.c:L425-L450):
+      - Do `txRuntime->pdurBuffer == 0`, CanTp xin con trỏ đệm phát `Buffer2` (chứa `[0x50, 0x01, 0x13, 0x88, 0x00, 0x32]`) từ DCM:
+      ──► Gọi: `PduR_CanTpProvideTxBuffer(txConfig->PduR_PduId, &txRuntime->pdurBuffer, 0);` (CanTp.c:L621)
+        (Qua PduR_Cfg.h:L113: `#define PduR_CanTpProvideTxBuffer Dcm_ProvideTxBuffer` -> Dcm.c:L175 -> `DslProvideTxBuffer` tại Dcm_Dsl.c:L915).
+      - Vòng lặp `for` (`L618-L640`) chép từng byte payload `[0x50, 0x01, 0x13, 0x88, 0x00, 0x32]` từ `Buffer2` sang `txRuntime->canFrameBuffer.data[]` (`L633`).
+      ──► Gọi: `canTansmitPaddingHelper(txConfig, txRuntime, &pduInfo);` (CanTp.c:L646)
+      - Bên trong `canTansmitPaddingHelper()`: nếu bật padding (`CANTP_ON`, `L436`), chèn thêm byte `0x55` cho đủ 8 bytes (`L442-L444`), bật timer `Nas` (`L447-L448`), rồi mới phát xuống tầng dưới:
+      ──► Gọi: `CanIf_Transmit(txConfig->CanIf_PduId, PduInfoPtr);` (CanTp.c:L449 -> CanIf.c:L774)
 
-   f) [`CanIf_Transmit()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L774-L820):
-      - Ánh xạ HTH = 0, gán CAN ID phản hồi `0x739`.
-      ──► Gọi: `Can_Write(Can0Hth, &canPdu);`
+   f) CanIf_Transmit() (CanIf.c:L774-L822):
+      - Tra cứu `txEntry = CanIf_FindTxPduEntry(CanTxPduId);`, lấy `canPdu.id = txEntry->CanIfCanTxPduIdCanId;` (CAN ID `0x739`).
+      ──► Gọi: `rVal = Can_Write(txEntry->CanIfCanTxPduHthRef->CanIfHthIdSymRef, &canPdu);` (CanIf.c:L822)
 
    ┌──────────────────────────────────────────────┬──────────────────────────────────────────────┐
    │ 💻 TARGET A: MÔ PHỎNG QEMU (lm3s6965evb)     │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
    ├──────────────────────────────────────────────┼──────────────────────────────────────────────┤
    │ • Gọi: arch/common/mcal/SCan.c: L83          │ • Gọi: arch/stm32f1/mcal/Can.c: L741         │
-   │ • Mã hóa PDU sang chuỗi SLCAN ASCII:         │ • Tương tác trực tiếp thanh ghi vi điều khiển│
-   │   "t73980250010000000000\r"                  │   sTxMailBox[0].TIR  = (0x739<<21)|CAN_ID_STD│
-   │ • Đẩy chuỗi ký tự ra UART1 ảo của QEMU.      │   sTxMailBox[0].TDTR = 8 (DLC)               │
-   │ ◄── Trả về: return CAN_OK;                   │   sTxMailBox[0].TDLR = *(uint32*)&canPdu.sdu │
-   │                                              │   sTxMailBox[0].TIR |= CAN_TI0R_TXRQ         │
-   │                                              │ ◄── Trả về: return CAN_OK;                   │
+   │ • Mã hóa PDU sang chuỗi SLCAN ASCII:         │ • Đóng gói `CanTxMsg TxMessage;` (`L763-L776`)│
+   │   "t73980650011388003255\r"                  │   rồi gọi `CAN_Transmit(canHw,&TxMessage)`   │
+   │ • Đẩy qua `Can_SendSLCAN()` (`L108`) & lưu   │   (`L779`) để StdPeriph ghi `sTxMailBox[x]`. │
+   │   vào ring buffer `RB_PUSH(canout, ...)`     │ • Bật ngắt TX: `CAN_ITConfig(..., ENABLE)`   │
+   │ ◄── Trả về: return CAN_OK;                   │ ◄── Trả về: return CAN_OK;                   │
    └──────────────────────────────────────────────┴──────────────────────────────────────────────┘
 
    g) Trả về chuỗi phát bản tin:
-      ◄── Trả về (Return): `Can_Write` trả `CAN_OK` $\rightarrow$ `CanIf_Transmit` trả `E_OK` $\rightarrow$ `canTansmitPaddingHelper` trả `E_OK` về `sendNextTxFrame`.
-      - Tại [`CanTp.c: L647-L650`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L647-L650): `sendNextTxFrame` chuyển trạng thái sang **`TX_WAIT_TX_CONFIRMATION`** để chờ ngắt xác nhận phát thành công, trả `BUFREQ_OK` về `CanTp_MainFunction`.
-      - Chu kỳ Task `SchM_BswService` kết thúc trọn vẹn, khung tin UDS Response `[0x02, 0x50, 0x01, 0x55...]` đang được phần cứng phát ra mạng CAN!
+      ◄── Trả về (Return): `Can_Write` trả `CAN_OK` -> `CanIf_Transmit` trả `E_OK` -> `canTansmitPaddingHelper` trả `E_OK` về `sendNextTxFrame`.
+      - Tại CanTp.c:L647-L650: `sendNextTxFrame` chuyển trạng thái sang **`TX_WAIT_TX_CONFIRMATION`** để chờ ngắt xác nhận phát thành công, trả `BUFREQ_OK` về `CanTp_MainFunction`.
+      - Chu kỳ Task `SchM_BswService` kết thúc trọn vẹn, khung tin UDS Response `[0x06, 0x50, 0x01, 0x13, 0x88, 0x00, 0x32, 0x55]` đang được phần cứng phát ra mạng CAN!
 
 ==================================================================================================
   GIAI ĐOẠN 4: VÒNG LẶP PHẢN HỒI XÁC NHẬN & GIẢI PHÓNG ĐỆM (Tx Confirmation Loop)
 ==================================================================================================
 
+─── [CONTEXT: CAN1_TX ISR2 (Async) | Can_1_TxIsr -> CanIf -> CanTp -> Dcm giải phóng Buffer] ───
+
 8. [VÒNG LẶP PHẢN HỒI XÁC NHẬN TRUYỀN THÀNH CÔNG & GIẢI PHÓNG ĐỆM (Tx Confirmation Loop)]
    a) Ngắt phần cứng & MCAL Tx Confirmation:
       - Khi khung tin truyền thành công trên bus, CAN Controller nhận ACK bit từ Tester -> giương cờ ngắt `RQCP0`.
       - Khối NVIC kích hoạt ngắt ngoại vi Vector 19 (`CAN1_TX_IRQn`, Exception 35).
-      - `knl_isr_handler` gọi `tisr_pc[19]()` ([`Os_Cfg.c: L1047`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1047)) -> gọi `Can_1_TxIsr()` ([`Can.c: L225`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L225)) -> gọi `Can_TxIsr(CAN_CTRL_1)`.
-      - `Can_TxIsr()` xóa cờ ngắt `RQCP0` trong thanh ghi `TSR` và gọi ngược lên:
-      ──► Gọi: `CanIf_TxConfirmation(CanTxPduId);` ([`CanIf.c: L1120`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1120))
+      - `knl_isr_handler` gọi `tisr_pc[19]()` (Os_Cfg.c:L1047) -> gọi `Can_1_TxIsr()` (Can.c:L225) -> gọi `Can_TxIsr(CAN_CTRL_1)` (Can.c:L362).
+      - `Can_TxIsr()` gọi callback xác nhận trước (`Can.c:L378`) rồi mới xóa cờ ngắt `CAN_IT_RQCP0/1/2` (`Can.c:L383-L385`):
+      ──► Gọi: `GET_CALLBACKS()->TxConfirmation(canUnit->swPduHandle);` (Can.c:L378 -> `CanIf_TxConfirmation` tại CanIf.c:L1120)
 
-   b) [`CanIf_TxConfirmation(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1120):
-      ──► Gọi: `CanTp_TxConfirmation(CanTpTxPduId);` ([`CanTp.c: L1240`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1240))
+   b) CanIf_TxConfirmation(...) (CanIf.c:L1120-L1143):
+      - Nếu `CANIF_TASK_FIFO_MODE==STD_ON`, đẩy `canTxPduId` vào `canifTxInd` và gọi `OsActivateTask(TaskCanIf);` (CanIf.c:L1128-L1132); ngược lại gọi `scheduleTxConfirmation(canTxPduId);` (CanIf.c:L1140) để chuyển tiếp:
+      ──► Gọi: `CanTp_TxConfirmation(CanTpTxPduId);` (CanTp.c:L1240)
 
-   c) [`CanTp_TxConfirmation(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L683-L688):
-      - Kiểm tra toàn bộ frame đã phát xong: `txRuntime->transferTotal <= txRuntime->transferCount`.
-      ──► Gọi: `PduR_CanTpTxConfirmation(txConfig->PduR_PduId, NTFRSLT_OK);` ([`CanTp.c: L685`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L685))
+   c) CanTp_TxConfirmation(...) (CanTp.c:L1240-L1270) -> handleNextTxFrameSent(...) (CanTp.c:L673-L720):
+      - Khi `txRuntime->iso15765.state == TX_WAIT_TX_CONFIRMATION` (CanTp.c:L1260), gọi `handleNextTxFrameSent(txConfigParams, txRuntime);` (CanTp.c:L1261).
+      - Kiểm tra toàn bộ frame đã phát xong: `if (txRuntime->transferTotal <= txRuntime->transferCount)` (CanTp.c:L683).
+      ──► Gọi: `PduR_CanTpTxConfirmation(txConfig->PduR_PduId, NTFRSLT_OK);` (CanTp.c:L685)
 
-   d) Ánh xạ Zero-Cost Routing trong [`PduR_Cfg.h: L114`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L114):
+   d) Ánh xạ Zero-Cost Routing trong PduR_Cfg.h:L114:
       ```c
       #define PduR_CanTpTxConfirmation Dcm_TxConfirmation
       ```
-      ──► Gọi: [`Dcm_TxConfirmation(dcmTxPduId, result);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L189-L195)
-      ──► Gọi: `DslTxConfirmation(dcmTxPduId, result);` ([`Dcm_Dsl.c: L966`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L966))
+      ──► Gọi: Dcm_TxConfirmation(dcmTxPduId, result); (Dcm.c:L189-L195)
+      ──► Gọi: `DslTxConfirmation(dcmTxPduId, result);` (Dcm_Dsl.c:L966)
 
-   e) [`DslTxConfirmation(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L966-L1005):
+   e) DslTxConfirmation(...) (Dcm_Dsl.c:L966-L1005):
       - Khởi động lại bộ định thời duy trì phiên $S_3$: `startS3SessionTimer(runtime, protocolRow);`.
-      - Thu hồi & giải phóng bộ đệm RAM nhận và phát: gọi `releaseExternalRxTxBuffers(protocolRow, runtime);` ([`Dcm_Dsl.c: L986`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c#L986)), chuyển trạng thái `status` về lại `BUFFER_AVAILABLE`.
+      - Thu hồi & giải phóng bộ đệm RAM nhận và phát: gọi `releaseExternalRxTxBuffers(protocolRow, runtime);` (Dcm_Dsl.c:L986), chuyển trạng thái `status` về lại `BUFFER_AVAILABLE`.
       - Báo DSD hoàn tất: `DsdDataConfirmation(...)`.
       ◄── Trả về (Return): return; (void)
 
@@ -685,7 +724,7 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai 
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Ràng buộc thời gian thực của ngắt (chủ đạo):** Ngắt CAN Rx không thể tự giải mã Session/Security hay xử lý dịch vụ UDS nặng vì sẽ làm trễ các ngắt khác.<br>• **Tiết kiệm RAM & tách lớp:** Không thể cấp phát động hay tạo thêm bản sao trung gian ở `PduR`, và cần tách riêng việc ghép khung (`CanTp`) khỏi logic phiên/dịch vụ (`DSL`/`DSD`/`DSP`). |
+| **1. Nguyên nhân chủ đạo** | • **Ràng buộc thời gian thực của ngắt (chủ đạo):** Ngắt CAN Rx không thể tự giải mã Session/Security hay chạy dịch vụ UDS nặng vì sẽ làm trễ các ngắt khác $\Rightarrow$ trong ISR chỉ nhận dữ liệu thô, đẩy toàn bộ kiểm tra quyền và xử lý sang `Dcm_MainFunction()`.<br>• **Tiết kiệm RAM & tách lớp:** Không thể cấp phát động hay tạo bản sao trung gian ở `PduR` $\Rightarrow$ `CanTp` mượn thẳng `Buffer1` của `DCM` (Zero-Copy) và chỉ mở khóa buffer khi ngắt TX báo `DslTxConfirmation()`. |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 — Nhận gói trong ngắt (`Can_RxIsr` $\rightarrow$ `Buffer1`):** `CanTp` xin con trỏ `*pduInfoPtr` trỏ thẳng vào `Buffer1[512]` (Zero-Copy), chép payload, bật `dsdDslDataIndication = TRUE` rồi thoát ngắt ngay.<br>• **Chặng 2 — Xử lý & chia khung ở nền (`Dcm_MainFunction` $\rightarrow$ `CanTp_MainFunction`):** Trong `TASK(SchM_BswService)`, `DSD` kiểm tra Session/Security (đọc bảng `const` trên Flash), `DSP` ghi phản hồi vào `Buffer2[512]`, còn `CanTp_MainFunction()` tự cắt khung và chèn padding `0x55` gửi xuống `CanIf`/`Can_Write()`.<br>• **Chặng 3 — Giải phóng buffer (`Can_TxIsr` $\rightarrow$ `DslTxConfirmation`):** Suốt lúc phát, `Buffer1`/`Buffer2` bị khóa `BUFFER_BUSY`; chỉ khi ngắt TX báo về `DslTxConfirmation()`, buffer mới về `BUFFER_AVAILABLE` và bật lại $S_3$ timer. |
 | **3. Lợi ích đạt được** | • **Ngắt CAN luôn nhẹ & nhanh:** Mọi tác vụ kiểm tra quyền và đóng gói phản hồi UDS đều chạy ở nền OS Task.<br>• **Không tốn RAM trung gian:** Cơ chế Zero-Copy qua macro `PduR` giúp `CanTp` ghi thẳng vào buffer của `DCM` mà không cần thêm bộ đệm ở `PduR`. |
 
@@ -694,7 +733,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 
 > 📄 **Bản Đồ Liên Kết Cấu Hình ARXML & Mã Nguồn Sinh Ra Cho 3 Phân Hệ DCM (DSL, DSD, DSP & DID):**
 > 
-> Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L444-L717`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L444-L717), toàn bộ các container XML được phân định nhiệm vụ rõ rệt để Generator sinh ra mã nguồn BSW cấu hình tương ứng trong [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c):
+> Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L444-L717`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L444-L717), toàn bộ các container XML được phân định nhiệm vụ rõ rệt để Generator sinh ra mã nguồn BSW cấu hình tương ứng trong [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c):
 > 
 > ```
 > ┌───────────────────────────┬───────────────────────────────────────────┬───────────────────────────────────────────┐
@@ -725,14 +764,14 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > ---
 > 
 > 🔍 **Tra Cứu Vị Trí Mã Nguồn & Lý Do Thiết Kế 3 Cấu Trúc Then Chốt Trong `Dcm_Lcfg.c`:**
-> 1. [`DcmDslBufferList[DCM_DSL_BUFFER_LIST_LENGTH]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L367-L422):
->    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L367-L422`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L367-L422).
+> 1. [`DcmDslBufferList[DCM_DSL_BUFFER_LIST_LENGTH]`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L367-L422):
+>    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L367-L422`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L367-L422).
 >    - *Nhiệm vụ & Lý do thiết kế:* Quản trị tập trung toàn bộ mảng đệm RAM vật lý tĩnh (`Buffer1` đến `Buffer8`, mỗi buffer 512 bytes) kèm cờ trạng thái `.externalBufferRuntimeData` (`rxBufferParams_BufferX`). Khi CanTp gọi `PduR_CanTpProvideRxBuffer()`, DSL tra cứu danh sách này để cấp phát bộ đệm nhận/phát theo cơ chế Zero-Copy và khóa trạng thái `BUFFER_BUSY`, bảo vệ chống tràn bộ nhớ và chống ghi đè dữ liệu RAM của MCU.
-> 2. [`DspSessionList[]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127):
->    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127).
->    - *Nhiệm vụ & Lý do thiết kế:* Bảng cấu hình giới hạn thời gian phản hồi chẩn đoán ISO 14229 cho từng Session (`DS`: 1, `PRGS`: 2, `EXTDS`: 3), gồm thời gian timeout chuẩn `.DspSessionP2ServerMax = 5000` ms và timeout mở rộng `.DspSessionP2StarServerMax = 500` ms. Cung cấp tham số cho máy trạng thái DSL quản lý bộ định thời $P_2$ / $P_2^*$, tự động nạp lại timer khi Tester chuyển phiên (SID `0x10`), đồng thời làm căn cứ để DSD thẩm tra quyền thực thi dịch vụ.
-> 3. [`DcmDslProtocolRxList[]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L447-L475):
->    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L447-L475`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L447-L475).
+> 2. [`DspSessionList[]`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127):
+>    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L105-L127).
+>    - *Nhiệm vụ & Lý do thiết kế:* Bảng cấu hình giới hạn thời gian phản hồi chẩn đoán ISO 14229 cho từng Session (`DS`: 1, `PRGS`: 2, `EXTDS`: 3), gồm thời gian timeout chuẩn `.DspSessionP2ServerMax` (`5000` ms) và timeout mở rộng `.DspSessionP2StarServerMax` (`500` ms). Cung cấp tham số cho máy trạng thái DSL quản lý bộ định thời $P_2$ / $P_2^*$, tự động nạp lại timer khi Tester chuyển phiên (SID `0x10`), đồng thời làm căn cứ để DSD thẩm tra quyền thực thi dịch vụ.
+> 3. [`DcmDslProtocolRxList[]`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L447-L475):
+>    - *Vị trí trong mã nguồn:* [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L447-L475`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L447-L475).
 >    - *Nhiệm vụ & Lý do thiết kế:* Bảng định tuyến đầu vào (Rx PDU table) của tầng DSL. Ánh xạ trực tiếp mã PduId nhận từ PduR (`PDUR_ID_RxDiagP2P`, `PDUR_ID_RxDiagP2A`, `PDUR_ID_J1939TP_RX`) với kiểu địa chỉ (`PHYSICAL` 1-1 hay `FUNCTIONAL` Broadcast) và đối tượng kết nối `DslMainConnectionList`. Giúp DSL phân biệt chính xác gói tin UDS đến từ kênh vật lý riêng (`P2P`), kênh quảng bá toàn xe (`P2A`), hay từ mạng xe tải (`J1939`) để gán đúng vùng đệm RAM và bảng dịch vụ `ServiceTable` tương ứng.
 > 
 > ---
@@ -741,7 +780,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > * Thẻ `<BufferList>` và `<SessionList>` trong ARXML quyết định kích thước bộ nhớ RAM tĩnh và thời gian timeout của máy chủ chẩn đoán.
 > * Thẻ `<ProtocolList>` liên kết giao thức `UDS_ON_CAN` với PDU nhận/phát từ PduR (`RxDiagP2P` và `TxDiagP2P`).
 > 
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L449-L531`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L449-L531)
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L449-L531`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L449-L531)
 > ```xml
 >     <BufferList Max="TBD">
 >       <SHORT-NAME>BufferList</SHORT-NAME>
@@ -787,7 +826,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 >     </ProtocolList>
 > ```
 > 
-> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127 & L337-L483`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L337-L483)
+> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L105-L127 & L337-L483`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L337-L483)
 > ```c
 > /* Cấp phát tĩnh mảng RAM vật lý cho Buffer1 (Rx) và Buffer2 (Tx) */
 > static uint8 Buffer1[512];
@@ -829,7 +868,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > * Thẻ `<ServiceTableList>` định nghĩa bảng dịch vụ `ServiceTableP2P`.
 > * Mỗi thẻ `<Service>` thiết lập chính xác quyền thực thi của từng SID: Dịch vụ đó chỉ được phép chạy khi ECU đang ở trong danh sách `<SessionList>` và `<SecurityList>` được chỉ định. Nếu Tester gọi sai Session $\rightarrow$ DSD lập tức trả về NRC `0x7E` / `0x12`; nếu chưa mở khóa Security $\rightarrow$ DSD trả về NRC `0x33` (`securityAccessDenied`).
 > 
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L575-L685`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L575-L685)
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L575-L685`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L575-L685)
 > ```xml
 >     <ServiceTableList Max="TBD">
 >       <SHORT-NAME>ServiceTableList</SHORT-NAME>
@@ -908,7 +947,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 >           </Service>
 > ```
 > 
-> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L229-L270`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L229-L270)
+> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L229-L270`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L229-L270)
 > ```c
 > /* Ma trận thẩm tra quyền hạn Session & Security của DSD khi tiếp nhận SID */
 > static const Dcm_DsdServiceType ServiceTableP2P_serviceList[] = {
@@ -942,7 +981,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > #### 3. Phân Hệ DSP (Diagnostic Service Processing) & Quản Lý Bảo Mật (SecurityAccess 0x27)
 > * Thẻ `<SecurityList>` trong ARXML định nghĩa các mức bảo mật, kích thước Seed/Key (4 bytes) và khai báo tên các hàm Callback để DSP gọi ra phần mềm ứng dụng khi xử lý dịch vụ 0x27: `Diag_GetSeedEXTDS` và `Diag_CompareKeyEXTDS`.
 > 
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L482-L493`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L482-L493)
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L482-L493`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L482-L493)
 > ```xml
 >     <SecurityList Max="TBD">
 >       <SHORT-NAME>SecurityList</SHORT-NAME>
@@ -958,7 +997,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 >     </SecurityList>
 > ```
 > 
-> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L56-L98`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L56-L98)
+> ⚡ **Mã nguồn C được sinh ra tương ứng:** [`as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c: L56-L98`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L56-L98)
 > ```c
 > /* Khai báo các hàm Callback Seed/Key mà SWC / Bootloader phải hiện thực hóa */
 > extern Std_ReturnType Diag_GetSeedEXTDS (uint8 *securityAccessDataRecord, uint8 *seed, Dcm_NegativeResponseCodeType *errorCode);
@@ -986,7 +1025,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > ---
 > 
 > #### 4. Thực Tế Cấu Hình DID (Data Identifier: 0x22 / 0x2E) Trong Codebase
-> * **Hiện trạng trong file ARXML:** Trong tệp [`autosar_tree.arxml: L494-L502`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L494-L502), các container dành cho DID đang để trống:
+> * **Hiện trạng trong file ARXML:** Trong tệp [`autosar_tree.arxml: L494-L502`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L494-L502), các container dành cho DID đang để trống:
 > ```xml
 >     <DIDControlRecordList Max="TBD">
 >       <SHORT-NAME>DIDControlRecordList</SHORT-NAME>
@@ -998,7 +1037,7 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 >       <SHORT-NAME>DIDList</SHORT-NAME>
 >     </DIDList>
 > ```
-> * **Mã nguồn C tương ứng trong [`Dcm_Lcfg.c: L181-L185`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L181-L185):**
+> * **Mã nguồn C tương ứng trong [`Dcm_Lcfg.c: L181-L185`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_Lcfg.c#L181-L185):**
 > ```c
 > extern const Dcm_DspDidType DspDidList[];
 > const Dcm_DspDidType DspDidList[] = { 
@@ -1007,23 +1046,593 @@ Quản trị tài nguyên đệm trong DCM rất khắt khe. Khi Tester gọi `0
 > };
 > ```
 > * 💡 **Bản chất kỹ nghệ thực tế:**
->   - Do container `<DIDList>` trong ARXML để trống, phần tử đầu tiên của mảng `DspDidList[]` đã được gán cờ kết thúc `Arc_EOL = TRUE`.
->   - Khi Tester gửi yêu cầu đọc DID 0x22, hàm tra cứu [`lookupDid()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L1289-L1304) trong `Dcm_Dsp.c` quét qua mảng `DspDidList`, ngay lập tức gặp cờ `Arc_EOL` nên trả về `FALSE` (báo lỗi NRC `0x31` - `requestOutOfRange` vì DID chưa được cấu hình tĩnh).
+>   - Do container `<DIDList>` trong ARXML để trống, phần tử đầu tiên của mảng `DspDidList[]` đã được gán cờ kết thúc `Arc_EOL` bằng `TRUE`.
+>   - Khi Tester gửi yêu cầu đọc DID 0x22, hàm tra cứu [`lookupDid()`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L1289-L1304) trong `Dcm_Dsp.c` quét qua mảng `DspDidList`, ngay lập tức gặp cờ `Arc_EOL` nên trả về `FALSE` (báo lỗi NRC `0x31` - `requestOutOfRange` vì DID chưa được cấu hình tĩnh).
 >   - Trong một dự án thương mại hoàn chỉnh, khi kỹ sư cấu hình các DID như `0xF190` (VIN) hay `0x0100` (Battery Voltage) trong ARXML, thẻ con `<DID>` sẽ chứa kích thước byte và hàm đọc/ghi `DspDidReadDataLengthFnc`. Khi đó Generator sẽ điền các thông số này vào mảng `DspDidList[]` để tầng DSP tự động định tuyến đọc trực tiếp từ bộ nhớ hoặc từ SWC!
 
 ---
 
-## 4. Module DEM (Diagnostic Event Manager) & Cấu Trúc Quản Lý Mã Lỗi DTC
+## 4. Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)
 
 > 🔧 **Source code đối chiếu tại repo:**  
-> - Core Engine: [`as/com/as.infrastructure/diagnostic/Dem/Dem.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c)  
-> - BSW Interface: [`as/com/as.infrastructure/include/Dem.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/Dem.h) & [`Dem_Types.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/Dem_Types.h)  
-> - Generated Configuration: [`as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c), [`Dem_Cfg.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h), [`Dem_IntErrId.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_IntErrId.h), [`Dem_IntEvtId.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_IntEvtId.h)  
-> - Cấu hình ARXML: [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163)
+> - [`as/com/as.infrastructure/memory/NvM/NvM.c`](../../as/com/as.infrastructure/memory/NvM/NvM.c)  
+> - [`as/com/as.infrastructure/memory/MemIf/MemIf.c`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c)  
+> - [`as/com/as.infrastructure/memory/Fee/Fee.c`](../../as/com/as.infrastructure/memory/Fee/Fee.c)  
+> - [`as/com/as.infrastructure/memory/Ea/Ea.c`](../../as/com/as.infrastructure/memory/Ea/Ea.c)  
+> - [`as/com/as.infrastructure/include/Fls.h`](../../as/com/as.infrastructure/include/Fls.h)  
+> - [`as/com/as.infrastructure/arch/posix/mcal/Eep.c`](../../as/com/as.infrastructure/arch/posix/mcal/Eep.c)
+
+
+### 4.1 Kiến Trúc 4 Tầng Của Memory Stack
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│              VỊ TRÍ CỦA MEMORY STACK TRONG KIẾN TRÚC PHÂN TẦNG CHUẨN MỰC AUTOSAR CLASSIC PLATFORM                       │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                                         │
+│ ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ │
+│  1. APPLICATION LAYER (ASW)                                                                                             │
+│     ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐     │
+│     │ Application SWCs (Seat Control, Airbag SWC, Dashboard, Engine Management, ...)                              │     │
+│     └──────────────────────────────────────────────────────┬──────────────────────────────────────────────────────┘     │
+│                                                            │ Rte_Call_<Port>_WriteBlock / ReadBlock                     │
+│ ═══════════════════════════════════════════════════════════╪═══════════════════════════════════════════════════════════ │
+│  2. RUNTIME ENVIRONMENT (RTE LAYER)                        │                                                            │
+│     ┌──────────────────────────────────────────────────────┴──────────────────────────────────────────────────────┐     │
+│     │ RTE (Vận chuyển lời gọi API Client/Server từ SWC sang BSW Service Port)                                     │     │
+│     └──────────────────────────────────────────────────────┬──────────────────────────────────────────────────────┘     │
+│                                                            │ NvM_WriteBlock / NvM_ReadBlock                             │
+│ ═══════════════════════════════════════════════════════════╪═══════════════════════════════════════════════════════════ │
+│  3. BASIC SOFTWARE (BSW)                                   │                                                            │
+│                                                            │                                                            │
+│  [SERVICES LAYER]                                          │ (Gọi trực tiếp C-API nội bộ BSW)                           │
+│     ┌────────────────────────────────────────────────┐     │ ┌────────────────────────────────────────────────────┐     │
+│     │ DEM (Diagnostic Event Manager)                 ├─────┴─► 1. Module NvM (Non-Volatile Memory Manager)        │     │
+│     │ • Chụp Freeze Frame, gom Odometer qua BSW      │       │    • Quản lý NVRAM Blocks (Native/Redundant/Dataset)│     │
+│     └────────────────────────────────────────────────┘       │    • Quản lý Async Queue, RAM Mirror, CRC16/CRC32   │     │
+│                                                              └─────────────────────────┬──────────────────────────┘     │
+│                                                                                        │ MemIf_Read / Write / Erase     │
+│  [ECU ABSTRACTION LAYER]                                                               ▼                                │
+│     ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐     │
+│     │ 2. Module MemIf (Memory Abstraction Interface)                                                              │     │
+│     │    • Trừu tượng hóa hoàn toàn phần cứng lưu trữ đối với tầng trên NvM (Hardware-Independent Router)          │     │
+│     │    • Dùng DeviceIndex định tuyến cuộc gọi sang nhánh Flash (Fee) hoặc EEPROM (Ea)                           │     │
+│     └──────────────────────────────────────┬──────────────────────────────────────────┬───────────────────────────┘     │
+│                                            │ Fee_Read / Fee_Write                     │ Ea_Read / Ea_Write              │
+│                                            ▼                                          ▼                                 │
+│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
+│     │ 3. Module Fee (Flash EEPROM Emulation)                 │     │ Module Ea (EEPROM Abstraction)               │     │
+│     │    • Giả lập đọc/ghi theo byte trên chip Flash         │     │ • Giao tiếp với chip EEPROM vật lý           │     │
+│     │    • Quản lý Virtual Sectors, Wear Leveling, Swapping  │     │ • Ghi/xóa trực tiếp từng Byte dữ liệu        │     │
+│     └──────────────────────────────────────┬─────────────────┘     └──────────────────┬───────────────────────────┘     │
+│                                            │ Fls_Read / Write / Erase                 │ Eep_Read / Eep_Write            │
+│  [MICROCONTROLLER ABSTRACTION LAYER (MCAL)]▼                                          ▼                                 │
+│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
+│     │ 4. Module MCAL Fls (Flash Driver)                      │     │ Module MCAL Eep (EEPROM Driver)              │     │
+│     │    • Điều khiển thanh ghi MCU, xóa Sector, nạp Page    │     │ • Điều khiển bus vật lý SPI / I2C / On-chip  │     │
+│     └──────────────────────────────────────┬─────────────────┘     └──────────────────┬───────────────────────────┘     │
+│                                            │                                          │                                 │
+│ ═══════════════════════════════════════════╪══════════════════════════════════════════╪════════════════════════════════ │
+│  4. PHYSICAL HARDWARE LAYER (SILICON)      ▼                                          ▼                                 │
+│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
+│     │ CHIP BỘ NHỚ FLASH VẬT LÝ (On-Chip / External NOR Flash)│     │ CHIP BỘ NHỚ EEPROM VẬT LÝ (External SPI/I2C) │     │
+│     └────────────────────────────────────────────────────────┘     └──────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-### 4.1 Tổng Quan Kiến Trúc 5 Phân Hệ Cốt Lõi Của Module DEM
+### 4.2 3 Loại Khối Bộ Nhớ NVRAM Block Types (Native, Redundant, Dataset)
+
+| Loại Khối NVRAM | Cấu Trúc Vật Lý Lưu Trữ | Độ An Toàn & Khả Năng Khôi Phục | Ứng Dụng Thực Tế |
+|---|---|---|---|
+| **Native Block** | 1 bản sao duy nhất trong Flash + 1 mã kiểm tra CRC. | Trung bình: Nếu CRC lỗi $\rightarrow$ Dữ liệu bị hỏng vĩnh viễn, phải nạp lại ROM Default. | Lưu thông số cấu hình thông thường (Cài đặt âm lượng, Độ sáng màn hình, Vị trí ghế lái). |
+| **Redundant Block** | **2 bản sao lưu độc lập (Copy 1 & Copy 2)** + 2 mã CRC riêng biệt. | **Cực cao**: Nếu Copy 1 bị hỏng hoặc mất nguồn giữa lúc đang ghi, NvM tự động khôi phục dữ liệu từ Copy 2. | **Dữ liệu an toàn sống còn**: Odometer (Số km xe đã chạy), Mã lỗi chẩn đoán DTC, Dữ liệu túi khí, Khóa bảo mật. |
+| **Dataset Block** | Mảng gồm **N phần tử dữ liệu con** được đánh chỉ số từ `0` đến `N-1`. | Linh hoạt: Cho phép ứng dụng chọn lựa phần tử cần đọc/ghi qua hàm `NvM_SetDataIndex()`. | Bảng dữ liệu hiệu chỉnh động cơ theo nhiều chế độ lái (Eco, Sport, Comfort). |
+
+> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar.arxml: L379-L409`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L379-L409)
+```xml
+<Fee>
+<General Comment="*" DevelopmentErrorDetection="ON" NvmJobEndNotification="NULL" NvmJobErrorNotification="NULL" PollingMode="ON" VersionInfoApi="OFF" VirtualPageSize="8" />
+<BlockList Max="TBD">
+<Block ArraySize="2" BlockSize="16" Comment="*" ImmediateData="False" IsArray="False" Name="Time" NumberOfWriteCycles="0xFFFFFFFF" />
+<Block ArraySize="2" BlockSize="264" Comment="*" ImmediateData="False" IsArray="False" Name="Config" NumberOfWriteCycles="0xFFFFFFFF" />
+<Block ArraySize="2" BlockSize="36" Comment="*" ImmediateData="False" IsArray="False" Name="Finger_Print" NumberOfWriteCycles="0xFFFFFFFF" />
+<Block ArraySize="2" BlockSize="68" Comment="*" ImmediateData="False" IsArray="False" Name="DemHealing" NumberOfWriteCycles="0xFFFFFFFF" />
+<Block ArraySize="2" BlockSize="104" Comment="*" ImmediateData="False" IsArray="False" Name="DemEvent" NumberOfWriteCycles="0xFFFFFFFF" />
+<Block ArraySize="5" BlockSize="28" Comment="ArraySize must be the size value of DemFreezeFrame" ImmediateData="False" IsArray="True" Name="Dem_DemFreezeFrame" NumberOfWriteCycles="0xFFFFFFFF" />
+</BlockList>
+</Fee>
+```
+```xml
+<NvM>
+<General Comment="*" ConfigClass="CLASS_2" DevelopmentErrorDetection="ON" ImmediateJobQueueSize="8" MultiBlockCallback="NULL" PollingMode="OFF" RamBlockStatusApi="OFF" StandardJobQueueSize="8" VersionInfoApi="OFF" />
+<BlockList Max="TBD">
+<Block ArraySize="2" BlockCRCType="Crc16" BlockManagementType="NATIVE" BlockNumRef0="Time" BlockNumRef1="TBD" BlockUseCrc="True" Comment="*" InitBlockCallback="NULL" IsArray="False" Name="Time" NvramDeviceId="Fee" SelectBlockForReadall="True">
+<DataList Max="TBD">
+<Data ArraySize="2" Comment="*" DefaultValue="2015" IsArray="False" Name="Year" Type="uint16" />
+<Data ArraySize="2" Comment="*" DefaultValue="12" IsArray="False" Name="Month" Type="uint8" />
+<Data ArraySize="2" Comment="*" DefaultValue="3" IsArray="False" Name="Day" Type="uint8" />
+<Data ArraySize="2" Comment="*" DefaultValue="21" IsArray="False" Name="Hour" Type="uint8" />
+<Data ArraySize="2" Comment="*" DefaultValue="49" IsArray="False" Name="Minute" Type="uint8" />
+<Data ArraySize="2" Comment="*" DefaultValue="7" IsArray="False" Name="Second" Type="uint8" />
+</DataList>
+</Block>
+```
+
+> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`Fee_Cfg.c: L18-L29`](../../as/build/nt/stm32f107vc/ascore/config/Fee_Cfg.c#L18-L29) & [`NvM_Cfg.c: L122-L138`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L122-L138)
+```c
+static const Fee_BlockConfigType BlockConfigList[] = {
+	{    /* Time */
+		.DeviceIndex = FEE_INDEX,
+		.BlockNumber = FEE_BLOCK_NUM_Time,
+		#ifdef USE_NVM
+		.BlockSize  =  NVM_FEE_BLOCK_SIZE_Time,
+		#else
+		.BlockSize  =  16,
+		#endif
+		.ImmediateData = FALSE,
+		.NumberOfWriteCycles = 0xFFFFFFFF
+	},
+```
+```c
+const NvM_BlockDescriptorType BlockDescriptorList[] = {
+
+    {
+        .BlockManagementType = NVM_BLOCK_NATIVE,
+        .SelectBlockForReadall = True,
+        .SingleBlockCallback = NULL,
+        .NvBlockLength        = sizeof(NvM_Block_Time_DataGroupType),
+        .BlockUseCrc  = TRUE,
+        .BlockCRCType =NVM_CRC16,
+        .RamBlockDataAddress = (uint8*)&NvM_Block_Time_DataGroup_RAM,
+        .CalcRamBlockCrc = FALSE, // TODO
+        .NvBlockNum = FEE_BLOCK_NUM_Time,
+        .NvramDeviceId = FEE_INDEX,
+        .NvBlockBaseNumber = FEE_BLOCK_NUM_Time,
+        .InitBlockCallback = NULL,
+        .RomBlockDataAdress = (uint8*)&NvM_Block_Time_DataGroup_ROM,
+    },
+```
+
+### NÂNG CAO
+### 4.3 Chu Trình Đọc/Ghi Bất Đồng Bộ (`NvM_ReadAll`, `NvM_WriteAll`, `NvM_WriteBlock`)
+
+Quá trình ghi Flash mất rất nhiều thời gian (vài mili-giây đến vài giây tùy kích thước block). Do đó, NvM hoạt động theo cơ chế **Bất Đồng Bộ (Asynchronous Non-Blocking)**:
+
+1. **Giai đoạn Khởi động xe (`NvM_ReadAll`):**
+   * Hàm `EcuM` gọi `NvM_ReadAll()` lúc hệ thống boot.
+   * NvM tự động nạp toàn bộ các block dữ liệu từ Flash vào các vùng nhớ RAM tương ứng (*RAM Mirror Buffers*) và kiểm tra mã CRC. Nếu sai, nạp Default ROM.
+2. **Giai đoạn Hoạt động bình thường Lúc Xe Chạy:**
+   * Ứng dụng chỉ việc đọc/ghi trực tiếp trên RAM Mirror Buffer $\rightarrow$ Tốc độ tức thì (0 ns).
+   * Khi muốn lưu vĩnh viễn xuống Flash, ứng dụng gọi `NvM_WriteBlock(BlockId, NULL)` $\rightarrow$ Lệnh được đẩy vào hàng đợi *NvM Queue*. Hàm nền `NvM_MainFunction()` chạy định kỳ để âm thầm thực thi tác vụ từ hàng đợi, nhường CPU cho các task khác chạy song song.
+3. **Giai đoạn Tắt máy (`NvM_WriteAll`):**
+   * Khi tài xế tắt chìa khóa xe (Key-Off), `EcuM` gọi `NvM_WriteAll()`.
+   * NvM quét toàn bộ các RAM Mirror có cờ đánh dấu đã thay đổi (*Block Changed*) và ghi đồng loạt xuống Flash trước khi ngắt nguồn ECU hoàn toàn (đòi hỏi Mạch duy trì nguồn - Power Hold Circuit).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor SWC as Application SWC
+    participant NVM as Module NvM
+    participant QUEUE as NvM Job Queue
+    participant MAIN as NvM_MainFunction
+    participant FEE as Module Fee
+    participant FLS as Module Fls
+
+    SWC->>NVM: NvM_WriteBlock(BlockId)
+    NVM->>QUEUE: Đẩy Job vào Queue
+    NVM-->>SWC: Trả về E_OK (Đã nhận yêu cầu)
+    Note over SWC,NVM: Trả về ngay lập tức (Non-blocking)
+    
+    loop Chu kỳ (VD: 10ms)
+        MAIN->>QUEUE: Lấy Job ra xử lý
+        MAIN->>FEE: Fee_Write()
+        FEE->>FLS: Fls_Write() (Giao tiếp phần cứng)
+    end
+    
+    Note over MAIN,FLS: Quá trình vật lý tốn phần cứng có thể mất hàng chục ms
+    FLS-->>FEE: Callback(Job End)
+    FEE-->>MAIN: Fee Job Done
+    MAIN-->>SWC: Gọi Callback NvM_JobFinished()
+```
+
+---
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   TỔNG QUAN ZOOM-OUT: GHI BỘ NHỚ BẤT ĐỒNG BỘ (SWC -> NVM -> MEMIF -> FEE -> FLS -> FLASH)        │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / ISR (CALL #)          │ FLOW TỔNG QUAN & CHUYỂN ĐỔI TRẠNG THÁI                            │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TaskApp (App SWC Context)    │ Rte_NvmWriteBlock(Config) -> NvM_WriteBlock(3, RAM)               │
+│   [Giai đoạn 1 — Enqueue]    │   └─► Đẩy vào nvmQueue; BlockState = CALC_CRC_WRITE -> trả E_OK ✔ │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ SchM_BswService (Call #1)    │ SCHM_MAINFUNCTION_NVM(): CirqBuffPop() -> DriveBlock()            │
+│   [Giai đoạn 2 — CRC16]      │   └─► Crc_CalculateCRC16() -> BlockState = BLOCK_STATE_MEMIF_REQ  │
+│                              │                                                                   │
+│ SchM_BswService (Call #2)    │ runMemory() [cùng 1 nhịp 10ms]: NVM -> MemIf -> Fee_Write (cờ)    │
+│   [Giai đoạn 3a — Khởi phát] │   └─► FEE (WriteAdminData -> Fls_Write) -> FLS ghi Chunk #1 (8B)  │
+│                              │                                                                   │
+│ SchM_BswService (Call #3..K) │ runMemory() [10ms/lần]: NVM polling -> FEE (3 pha) -> FLS 8B      │
+│   [Giai đoạn 3b — Chunking]  │   └─► WriteAdminData -> WriteData -> WriteAdminId (SRAM .ramtext) │
+│                              │                                                                   │
+│ SchM_BswService (#N..#N+2)   │ #N: FLS xong mảnh cuối -> #N+1: FEE WriteAdminIdWait -> FinishJob │
+│   [GĐ 4 — Chốt Job 3 nhịp]   │ #N+2: NVM thấy MEMIF_JOB_OK -> NVM_REQ_OK -> Callback -> NVM_IDLE │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
+```
+
+> [!NOTE]
+> **📌 Đối Chiếu Kiến Trúc Thực Chiến: Vì Sao AUTOSAR Phải Cắt Thành `Call #1 -> #2 -> #3..N -> #N+1` So Với RTOS & Linux?**
+> - **Gốc lập lịch (RTOS vs Linux):** **AUTOSAR Classic OS (`OSEK`) thực chất là một RTOS siết chặt**, cùng họ **Real-Time xác định** với **FreeRTOS / Zephyr** (lập lịch theo mức ưu tiên cứng `Fixed-Priority` + tick thời gian rõ ràng như chu kỳ 10ms) — khác với **Linux (GPOS)** thiên về hướng sự kiện/công bằng (`CFS`). Vì cùng thuộc họ RTOS, tư duy **cắt nhỏ thao tác ghi Flash chậm thành từng chunk theo từng mốc thời gian (timeline)** để không chiếm dụng CPU quá lâu (bảo vệ deadline các task phanh, động cơ, CAN) là kế thừa trực tiếp từ thiết kế hệ thống thời gian thực.
+> - **Điểm rẽ nhánh giữa AUTOSAR Classic (`SchM_BswService`) và RTOS (FreeRTOS):**
+>   - **Trên RTOS truyền thống (FreeRTOS):** Mỗi Task có **Stack riêng tồn tại suốt vòng đời**, nên lập trình viên có thể viết vòng `for` ghi tuần tự một mạch, ghi xong 1 chunk thì gọi `vTaskDelay` / `xSemaphoreTake` để **ngủ ngay giữa hàm** nhường CPU; lúc tỉnh dậy Stack vẫn giữ nguyên vị trí dòng code và biến đếm.
+>   - **Trên AUTOSAR Classic:** Toàn bộ ~25 module BSW (`NvM`, `Fee`, `Fls`, `Can`, `Com`, `Dcm`, `Dem`...) chạy nối tiếp trong **cùng một Basic Task `SchM_BswService`** (`SchM.c:L491-L555`), chạy một lượt tới `OsTerminateTask(SchM_BswService);` (`SchM.c:L552`) là thoát sạch ngữ cảnh ngăn xếp, **cấm ngủ giữa chừng** (nếu dừng chờ Flash thì cả `CAN`, `Dcm`, `WdgM` đều bị treo theo). Do đó BSW buộc phải biến vòng `for` thành **máy trạng thái (`switch (State)`)** tự lưu tiến độ vào biến toàn cục (`Fls_Global`, `AdminFls.State`) qua từng nhịp 10ms.
+> - **So với Linux (DMA + IRQ + Page Cache):** Trong Linux, **CPU không bao giờ đứng chờ đọc/ghi bộ nhớ ngoài** — lệnh `write` thường chỉ chép dữ liệu vào **Page Cache (RAM)** rồi trả về ngay; ngay cả khi ép ghi vật lý (`fsync` / `O_DIRECT`), driver chỉ cấu hình cho **DMA** tự truyền dữ liệu và đưa riêng Thread đó vào trạng thái ngủ (`SLEEP` qua `wait_event`), hoàn toàn không tốn chu kỳ CPU cho tới khi DMA bắn ngắt IRQ báo xong. Ngược lại trên **STM32F107VC**, Flash nội bộ không dùng DMA cho FPEC và CPU lại chạy lệnh ngay trên chính bank Flash đó, nên CPU buộc phải nhảy lên SRAM tự ghi tay từng 16-bit (`while ((FLASH->SR & FLASH_SR_BSY) != 0) { }`) — vì vậy mới phải băm nhỏ xuống **8 bytes / 10ms** để không khóa CPU.
+
+Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai chiều (Chiều gọi hàm `──► Gọi:` và Chiều hoàn tất trả về `◄── Trả về (Return):`) khi Application SWC yêu cầu ghi dữ liệu khối bộ nhớ (ví dụ: khối cấu hình `NvM_Block_Config_DataGroup` hoặc thông tin thời gian `Time`) xuống Flash bất đồng bộ qua `NvM_WriteBlock`, được đối chiếu chi tiết theo từng Target Build:
+
+> 📁 **File tham chiếu trong luồng:** [`NvM_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.h) | [`NvM.c`](../../as/com/as.infrastructure/memory/NvM/NvM.c) | [`SchM.c`](../../as/com/as.infrastructure/system/SchM/SchM.c) | [`MemIf.c`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c) | [`Fee_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/Fee_Cfg.h) | [`Fee.c`](../../as/com/as.infrastructure/memory/Fee/Fee.c) | [`Fls.c`](../../as/com/as.infrastructure/arch/posix/mcal/Fls.c) | [`SchM_Fls.h`](../../as/com/as.infrastructure/system/SchM/SchM_Fls.h) | [`Fls_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Fls_Cfg.c) | [`linker-app.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds) | [`stm32f107vc.map`](../../as/build/nt/stm32f107vc/ascore/stm32f107vc.map)
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+│  💾 CHUỖI GỌI HÀM GHI BỘ NHỚ BẤT ĐỒNG BỘ: TỪ APPLICATION SWC ĐẾN CHIP FLASH VẬT LÝ            │
+│  [TARGET A: BOARD="lm3s6965evb" (QEMU Emulation) | TARGET B: BOARD="stm32f107vc" (Silicon Flash)]│
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+==================================================================================================
+  GIAI ĐOẠN 1: TIẾP NHẬN YÊU CẦU BẤT ĐỒNG BỘ & NẠP HÀNG ĐỢI (Asynchronous Enqueueing - Non-Blocking)
+==================================================================================================
+
+─── [CONTEXT: TaskApp (App SWC) | Đẩy vào nvmQueue & trả E_OK ngay, không chờ Flash] ─────────────
+
+1. [TẦNG 6: TẦNG ỨNG DỤNG SWC & MÔI TRƯỜNG THỰC THI RTE (Rte_NvM.h & NvM_Cfg.h)]
+   • Trong Application SWC hoặc BSW module, khi có nhu cầu lưu dữ liệu cấu hình xuống bộ nhớ vĩnh cửu:
+     - SWC gọi API RTE sinh tự động trong NvM_Cfg.h:L149:
+       ```c
+       #define Rte_NvmWriteBlock(GroupName) NvM_WriteBlock(NVM_BLOCK_ID_##GroupName,(uint8*)&NvM_Block_##GroupName##_DataGroup_RAM)
+       ```
+     - Với khối Config (`NVM_BLOCK_ID_Config` bằng `3`), macro ánh xạ tới lệnh gọi hàm trực tiếp:
+       `(void)Rte_NvmWriteBlock(Config);`
+       ──► Gọi: `NvM_WriteBlock(NVM_BLOCK_ID_Config, (uint8*)&NvM_Block_Config_DataGroup_RAM);`
+         │
+         ▼
+2. [TẦNG 5: TẦNG QUẢN LÝ BỘ NHỚ PHI BỐC HƠI NVM (NvM.c, NvM_Cfg.h & NvM_Cfg.c)]
+   a) NvM_WriteBlock(blockId, NvM_SrcPtr) (NvM.c:L1747-L1794):
+      - Nhiệm vụ: Tiếp nhận yêu cầu ghi khối từ SWC/RTE (`blockId` bằng `3`).
+      - Xác thực hợp lệ: Kiểm tra `blockId <= NVM_NUM_OF_NVRAM_BLOCKS` (NvM.c:L1759).
+      - Kiểm tra tương tranh: kiểm tra `admPtr->ErrorStatus` khác `NVM_REQ_PENDING` qua `DET_VALIDATE_RV` để tránh ghi đè tác vụ đang dở.
+      - Đóng gói cấu trúc hàng đợi `qEntry`:
+        * `qEntry.blockId` gán bằng `blockId` (`3`)
+        * `qEntry.op` gán bằng `NVM_WRITE_BLOCK`
+        * `qEntry.dataPtr` trỏ tới `(uint8_t*)NvM_SrcPtr` (mảng RAM `NvM_Block_Config_DataGroup_RAM`)
+        * `qEntry.serviceId = NVM_WRITE_BLOCK_ID;`
+      - Đẩy tác vụ vào hàng đợi xoay vòng: `rv = CirqBuffPush(&nvmQueue,&qEntry);` (NvM.c:L1776).
+      - Đánh dấu trạng thái đang chờ: `admPtr->ErrorStatus = NVM_REQ_PENDING;`.
+      - Cập nhật trạng thái máy trạng thái khối `admPtr->BlockState`: nếu `bPtr->BlockUseCrc` bật thì chuyển sang `BLOCK_STATE_CALC_CRC_WRITE`, ngược lại sang `BLOCK_STATE_MEMIF_REQ`.
+      ◄── Trả về (Return): return E_OK; (Std_ReturnType)
+
+   b) Hành vi của Application SWC sau Return:
+      - Nhận giá trị `E_OK` ngay lập tức (trong vòng vài micro-giây), SWC giải phóng Call Stack và tiếp tục thực thi các thuật toán điều khiển khác mà hoàn toàn không bị chặn (Non-blocking Asynchronous Execution).
+      - Quá trình ghi Flash vật lý tốn hàng chục mili-giây được bàn giao cho OS Task chạy nền trong Giai đoạn 2!
+
+==================================================================================================
+  GIAI ĐOẠN 2: CHU KỲ OS TASK QUÉT HÀNG ĐỢI & ĐIỀU PHỐI MEMIF (Cyclic Task Execution & DriveBlock)
+==================================================================================================
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #1 (t = 10ms) | runMemory(): NVM -> FEE -> FLS] ───────
+
+3. [NHỊP `Call #1` (`t = 10ms`) — `runMemory()` (`SchM.c:L389-L396`)]
+   - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390` -> `NvM_MainFunction()` tại `NvM.c:L1887-L1963`):**
+     - Kiểm tra máy trạng thái toàn cục rảnh: `if( nvmState == NVM_IDLE )` (`NvM.c:L1897`) -> Thỏa mãn (`nvmState` đang bằng `NVM_IDLE`).
+     - Rút tác vụ khỏi hàng đợi FIFO:
+       ──► Gọi: `rv = CirqBuffPop( &nvmQueue, &qEntry );` (`NvM.c:L1899`)
+     - Trích xuất thông số: đặt `nvmState = qEntry.op;` (`NVM_WRITE_BLOCK`), `nvmBlock = &bList[qEntry.blockId-1];` (`L1903`), `admBlock = &AdminBlock[qEntry.blockId-1];` (`L1904`), `admBlock->ErrorStatus = NVM_REQ_PENDING;` (`L1906`).
+     - Rẽ nhánh `switch (nvmState)` vào `case NVM_WRITE_BLOCK:` (`NvM.c:L1960`):
+       ──► Gọi: `DriveBlock(nvmBlock,admBlock, qEntry.dataPtr, true /*write*/, false , false );` (`NvM.c:L1961` -> `NvM.c:L696-L1043`)
+           - Khớp `case BLOCK_STATE_CALC_CRC_WRITE:` (`NvM.c:L1007-L1043`):
+           ──► Gọi: `crc16 = Crc_CalculateCRC16(ramData,bPtr->NvBlockLength,0xffff);` (`NvM.c:L1024`)
+           - Lưu `admPtr->RamCrc.crc16 = crc16;` (`L1028`), chuyển `admPtr->BlockState = BLOCK_STATE_MEMIF_REQ;` (`L1040`).
+           ◄── Trả về (Return): `return;` (`void` — thoát `DriveBlock` -> thoát `NvM_MainFunction()` về `runMemory()`).
+     - *(Ở Call #1, NvM chỉ mới tính xong CRC16, CHƯA gọi `MemIf_Write`.)*
+   - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392` -> `Fee_MainFunction()` tại `Fee.c:L1640`):** `AdminFls.State` đang ở `FEE_IDLE`, chưa có `PENDING_WRITE_JOB` -> thoát ngay.
+   - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394` -> `Fls_MainFunction()`):** `Fls_Global.status` đang ở `MEMIF_IDLE` -> thoát ngay, kết thúc `Call #1`.
+
+==================================================================================================
+  GIAI ĐOẠN 3: KHỞI PHÁT & GHI NỀN SONG SONG TRONG `runMemory()` (`Call #2` -> `Call #3..#K`)
+==================================================================================================
+
+*(Lưu ý nhịp thời gian thực: bên trong `runMemory()` tại `SchM.c:L389-L396`, **cùng 1 nhịp `TASK(SchM_BswService)` luôn gọi nối tiếp cả 3 hàm `SCHM_MAINFUNCTION_NVM()` -> `SCHM_MAINFUNCTION_FEE()` -> `SCHM_MAINFUNCTION_FLS()`** trước khi thoát Task.)*
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #2 (t = 20ms) | runMemory(): NVM -> FEE -> FLS Chunk #1] ───
+
+4. [NHỊP `Call #2` (`t = 20ms`) — Khởi phát `NvM -> Fee_Write` -> `Fee -> Fls_Write` -> `Fls` ghi Chunk #1]
+   - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390` -> `NvM_MainFunction()` tại `NvM.c:L1887-L1963`):**
+     - `if( nvmState == NVM_IDLE )` -> SAI (đang bằng `NVM_WRITE_BLOCK`), nhảy thẳng vào `case NVM_WRITE_BLOCK:`:
+     ──► Gọi: `DriveBlock(nvmBlock,admBlock, qEntry.dataPtr, true /*write*/, false , false );` (`NvM.c:L1961`)
+         - Khớp `case BLOCK_STATE_MEMIF_REQ:` (`NvM.c:L710-L765`): chép RAM mirror `memcpy( Nvm_WorkBuffer, ramData, bPtr->NvBlockLength );` (`L724`), nạp CRC `writeCrcToBuffer(Nvm_WorkBuffer, bPtr, admPtr );` (`L726`), đặt `SetMemifJobBusy();` (`L733-L735`), khóa ngắt `Irq_Save(state);`:
+         ──► Gọi: `MemIf_Write(bPtr->NvramDeviceId, BLOCK_BASE_AND_SET_TO_BLOCKNR(bPtr->NvBlockBaseNumber, admPtr->DataIndex), Nvm_WorkBuffer);` (`NvM.c:L739` -> `MemIf.c:L53-L72`)
+             - Với `DeviceIndex` bằng `FEE_INDEX` (`0xFE`, `Fee_Cfg.h:L27`), chuyển thẳng con trỏ `Nvm_WorkBuffer` (Zero-Copy) *(nếu `EA_INDEX` thì gọi `Ea_Write`)*:
+             ──► Gọi: `Fee_Write(BlockNumber, DataBufferPtr);` (`MemIf.c:L58` -> `Fee.c:L1518-L1544`)
+                 - Xác thực `ModuleStatus` bằng `MEMIF_IDLE`, tra `blockIndex = GetBlockIdxFromBlockNumber(blockNumber);` (`L1530`), đặt `SET_FEE_STATUS(MEMIF_BUSY);`, `SET_FEE_JOBRESULT(MEMIF_JOB_PENDING);`, lưu `CurrentJob.Write.BlockIdx = blockIndex;` và `CurrentJob.Write.DataPtr = dataBufferPtr;` (`L1538-L1539`), bật `AdminFls.pendingJob |= PENDING_WRITE_JOB;` (`L1541`).
+                 ◄── Trả về (Return): `E_OK` về `MemIf_Write` -> về `DriveBlock` (`NvM.c:L739`).
+         - `DriveBlock` mở ngắt `Irq_Restore(state);`, chuyển `admPtr->BlockState = BLOCK_STATE_MEMIF_PROCESS;` (`NvM.c:L843`).
+     ◄── Trả về (Return): `void` (`DriveBlock` -> `NvM_MainFunction()` -> về `runMemory()` tại `SchM.c:L390`).
+
+   - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392` -> `Fee_MainFunction()` tại `Fee.c:L1640-L1772`):**
+     - Chạy nối tiếp ngay sau khi `NvM_MainFunction()` thoát ra trong cùng `runMemory()`.
+     - `switch (AdminFls.State)` khớp `case FEE_IDLE:`, gọi `Idle()` (`Fee.c:L1319-L1361`) thấy cờ `PENDING_WRITE_JOB` -> kiểm tra chỗ trống Virtual Sector (nếu đầy Bank thì kích hoạt Garbage Collection đảo Virtual Sector), đặt `AdminFls.State = FEE_WRITE;`:
+     ──► Gọi: `WriteStartJob()` (`Fee.c:L914-L927`) -> đóng gói Admin Header vào `RWBuffer`, đặt `AdminFls.State = FEE_WRITE_ADMIN_DATA;` (`L925`):
+         ──► Gọi: `WriteAdminData()` (`Fee.c:L890-L907`)
+             - Khóa ngắt `Irq_Save(state);`, kiểm tra `if(Fls_GetStatus() == MEMIF_IDLE)` (`L893`), gọi `SetFlsJobBusy();` (`L894`):
+             ──► Gọi: `FLS_WRITE(AdminFls.Write.NewBlockAdminAddress, RWBuffer.BlockCtrl.DataPage.Byte, BLOCK_CTRL_DATA_PAGE_SIZE);` (`Fee.c:L899` -> ánh xạ tới MCAL `Fls_Write`)
+                 - **`Fls_Write` CHƯA ghi phần cứng Flash** — chỉ kiểm tra căn chỉnh `TargetAddress % FLASH_PAGE_SIZE == 0` (8 bytes), đặt `Fls_Global.jobResultType` bằng `MEMIF_JOB_PENDING`, `Fls_Global.status` bằng `MEMIF_BUSY`, `Fls_Global.jobType` bằng `FLS_JOB_WRITE`:
+                   * **Target A (`posix/mcal/Fls.c:L512-L577`):** Nạp `Fls_Global.flashWriteInfo` (`source`, `dest`, `left`, `chunkSize` tại `L543-L550`).
+                   * **Target B (`stm32f1/mcal/Fls.c:L281-L304`):** Nạp `Fls_Global.flashPhysicalAddr`, `Fls_Global.writeSourcePtr`, `Fls_Global.remainingBytes`, `Fls_Global.chunkSize` (`L294-L299`).
+                 ◄── Trả về (Return): `return E_OK;` về `WriteAdminData` (`Fee.c:L899`).
+             - Caller nhận `ret == E_OK`: thực thi `AdminFls.State++;` (`Fee.c:L901`). *(Lưu ý `Ctrl + Shift + F`: `Fee.c` không có lệnh gán tường minh `FEE_WRITE_ADMIN_DATA_WAIT` — do `WriteStartJob()` tại `L925` đã đặt `AdminFls.State = FEE_WRITE_ADMIN_DATA;`, lệnh `AdminFls.State++;` tại `L901` tự động nhảy sang phần tử enum kế tiếp `FEE_WRITE_ADMIN_DATA_WAIT` trong `CurrentJobStateType` tại `Fee.c:L302-L303`.)*
+     ◄── Trả về (Return): `void` (`WriteAdminData` -> `WriteStartJob` -> `Idle` -> `Fee_MainFunction()` -> về `runMemory()` tại `SchM.c:L392`).
+
+   - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394` -> `Fls_MainFunction()` tại `posix/mcal/Fls.c:L601` | `stm32f1/mcal/Fls.c:L419`):**
+     - Chạy cuối cùng trong cùng `runMemory()` tại `t = 20ms`: thấy `Fls_Global.status` bằng `MEMIF_BUSY` và `Fls_Global.jobType` bằng `FLS_JOB_WRITE` -> **thực sự mở khóa FPEC / file ảnh Flash và ghi Chunk #1 (tối đa 8 bytes)** xuống Flash, khóa lại rồi kết thúc `Call #2`.
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #3..#K (10ms/lần) | runMemory(): NVM -> FEE -> FLS 8B] ───
+
+5. [NHỊP `Call #3..#K` (10ms/lần) — Chuỗi lặp: `NvM` hỏi nhanh, `Fee` chuyển 3 pha & `Fls` ghi Chunk 8B]
+   - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390` -> `NvM_MainFunction()` tại `NvM.c:L1887-L1963`):**
+     - `DriveBlock` (`NvM.c:L1961`) vào `case BLOCK_STATE_MEMIF_PROCESS:` (`NvM.c:L847`):
+     ──► Gọi: `jobResult = MemIf_GetJobResult(bPtr->NvramDeviceId);` (`NvM.c:L850` -> `Fee_GetJobResult`)
+     - Do tầng dưới đang bận ghi Flash, hàm trả về `MEMIF_JOB_PENDING` (`if( MEMIF_JOB_PENDING == jobResult )` tại `NvM.c:L852`).
+     - `DriveBlock` thoát ngay sau vài lệnh kiểm tra RAM để nhường lượt trong cùng nhịp 10ms cho `Fee` và `Fls`.
+     ◄── Trả về (Return): `void` về `runMemory()` (`SchM.c:L390`).
+
+   - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392` -> `Fee_MainFunction()` tại `Fee.c:L1640-L1772`):**
+     - Mỗi khi `Fls` hoàn tất 1 chặng nhỏ (`Fls_GetJobResult()` trả `MEMIF_JOB_OK`), `Fee_MainFunction()` tự động đẩy tiếp đủ 3 pha ghi vật lý của 1 block trước khi báo xong cho `NvM`:
+       1. **Pha 1 (`WriteAdminData`):** Ghi Admin Header (`Fee.c:L899`) -> chờ xong ở `FEE_WRITE_ADMIN_DATA_WAIT`.
+       2. **Pha 2 (`WriteData` tại `Fee.c:L929-L942`):** Kiểm tra `Fls_GetStatus() == MEMIF_IDLE`, gọi `FLS_WRITE(AdminFls.Write.NewBlockDataAddress, CurrentJob.Write.DataPtr, PAGE_ALIGN(Fee_Config.BlockConfig[CurrentJob.Write.BlockIdx].BlockSize));` (`Fee.c:L934` -> `Fls_Write`), rồi đặt `AdminFls.State = FEE_WRITE_DATA_WAIT;` (`Fee.c:L936`).
+       3. **Pha 3 (`WriteAdminId` tại `Fee.c:L944-L957`):** Khi `WriteDataWait()` (`Fee.c:L959-L974`) thấy `WriteData` xong, đặt `AdminFls.State = FEE_WRITE_ADMIN_ID;` (`Fee.c:L968`) và gọi `WriteAdminId()` (`Fee.c:L969` -> `FLS_WRITE` tại `L949`), rồi tăng ngầm `AdminFls.State++;` (`Fee.c:L951`) sang `FEE_WRITE_ADMIN_ID_WAIT` (`Fee.c:L306-L307`).
+     ◄── Trả về (Return): `void` về `runMemory()` (`SchM.c:L392`).
+
+   - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394` -> `SCHM_MAINFUNCTION_FLS();` tại `SchM_Fls.h:L21`):**
+     ──► Gọi: `Fls_MainFunction()` (Target A: `posix/mcal/Fls.c:L601` | Target B: `stm32f1/mcal/Fls.c:L419`)
+
+      - Kiểm tra tiền điều kiện & Rẽ nhánh máy trạng thái Fls:
+        * Xác thực trạng thái module: POSIX kiểm tra `VALIDATE_NO_RV(Fls_Global.status != MEMIF_UNINIT,FLS_MAIN_FUNCTION_ID, FLS_E_UNINIT );` (posix/mcal/Fls.c:L632) và `if ( Fls_Global.jobResultType == MEMIF_JOB_PENDING)` (`L635`); STM32F1 kiểm tra `if (Fls_Global.status != MEMIF_BUSY)` (stm32f1/mcal/Fls.c:L421).
+        * Rẽ nhánh theo loại tác vụ: `switch (Fls_Global.jobType)` nhảy vào `case FLS_JOB_WRITE:` (posix/mcal/Fls.c:L764 | stm32f1/mcal/Fls.c:L497).
+
+      - Cơ chế phân mảnh không khóa (Non-blocking Chunking Mechanism):
+        * MCAL `Fls` chỉ ghi từng mảnh (Chunk) tối đa `8` bytes mỗi nhịp 10ms để tránh treo CPU / lỡ deadline các ngắt khẩn cấp (CAN, Motor, Timer):
+          - POSIX: `int32_t chunkSize = MIN(Fls_Global.flashWriteInfo.chunkSize, Fls_Global.flashWriteInfo.left);` (`posix/mcal/Fls.c:L785`)
+          - STM32F1: `uint32_t currentChunk = Fls_Global.chunkSize;` giới hạn bởi `Fls_Global.remainingBytes` (`stm32f1/mcal/Fls.c:L499-L503`, mặc định `chunkSize` bằng `8` bytes).
+
+      - Quá trình ghi vật lý phân nhánh theo Target Build *(chi tiết 4 tuyến phòng thủ silicon STM32F1, `.ramtext` trên SRAM và giải mã thanh ghi FPEC xem ngay bên dưới Flow)*:
+   ┌──────────────────────────────────────────────┬──────────────────────────────────────────────┐
+   │ 💻 TARGET A: MÔ PHỎNG QEMU (lm3s6965evb)     │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
+   ├──────────────────────────────────────────────┼──────────────────────────────────────────────┤
+   │ • Gọi MCAL ảo: arch/posix/mcal/Fls.c: L807   │ • Gọi MCAL thật: arch/stm32f1/mcal/Fls.c:    │
+   │ • Mở tệp nhị phân ảo đóng vai trò ROM Flash: │   [Tuyến 2: Hardware Lock Window - L508]     │
+   │   fp = vfs_fopen("flash.img", "rb+");        │   1. Mở khóa FPEC (FLASH_Unlock):            │
+   │ • Định vị tới offset địa chỉ đích:           │      FLASH->KEYR = FLASH_KEY1 (0x45670123);  │
+   │   vfs_fseek(fp, flashWriteInfo.pDest, ...);  │      FLASH->KEYR = FLASH_KEY2 (0xCDEF89AB);  │
+   │ • Ghi 8-byte dữ liệu nhị phân từ buffer RAM: │   [Tuyến 1: RAM Execution (.ramtext) - L178] │
+   │   vfs_fwrite(buffer, chunkSize, 1, fp);      │   2. Nạp half-word 16-bit trong SRAM:        │
+   │ • Đóng tệp bảo toàn dữ liệu:                 │      Fls_LL_ProgramHalfWord_RAM(addr, data)  │
+   │   vfs_fclose(fp);                            │      • Bật bit lập trình: FLASH->CR |= PG    │
+   │                                              │      • Ghi data: *(__IO uint16*)dest = src   │
+   │                                              │      • Chờ cờ FLASH_SR_BSY trong SRAM        │
+   │                                              │   [Tuyến 2: Hardware Lock Window - L533]     │
+   │                                              │   3. Khóa lại ngay lập tức: FLASH_Lock()     │
+   └──────────────────────────────────────────────┴──────────────────────────────────────────────┘
+
+      - Cập nhật tiến độ sau khi hoàn thành từng chunk:
+        * POSIX (`posix/mcal/Fls.c:L818-L820`): `Fls_Global.flashWriteInfo.source += chunkSize;`, `Fls_Global.flashWriteInfo.dest   += chunkSize;`, `Fls_Global.flashWriteInfo.left   -= chunkSize;`.
+        * STM32F1 (`stm32f1/mcal/Fls.c:L537-L539`): `Fls_Global.flashPhysicalAddr += bytesWritten;`, `Fls_Global.writeSourcePtr    += bytesWritten;`, `Fls_Global.remainingBytes    -= bytesWritten;`.
+
+      - Điều phối chu trình & Chốt kết quả (Completion & Loop Termination):
+        * **Nếu còn byte chưa ghi (`left > 0` / `remainingBytes > 0`):**
+          `Fls_MainFunction()` kết thúc chu kỳ quét hiện tại, thoát về `runMemory()` và giải phóng CPU cho các Task khác. Ở chu kỳ Task kế tiếp (10ms sau), `Fls_MainFunction()` sẽ tiếp tục nạp chunk tiếp theo.
+        * **Nếu đã nạp xong toàn bộ (`left == 0` / `remainingBytes == 0`):**
+          - POSIX (`posix/mcal/Fls.c:L793-L796`): `Fls_Global.jobResultType = MEMIF_JOB_OK;`, `Fls_Global.status = MEMIF_IDLE;`, `Fls_Global.jobType = FLS_JOB_NONE;`, rồi gọi `FEE_JOB_END_NOTIFICATION();`.
+          - STM32F1 (`stm32f1/mcal/Fls.c:L544-L550`): `Fls_Global.status        = MEMIF_IDLE;`, `Fls_Global.jobResultType = MEMIF_JOB_OK;`, `Fls_Global.jobType       = FLS_JOB_NONE;`, rồi gọi `Fls_Global.config->FlsJobEndNotification();`.
+          Bàn giao kết quả thành công sang **Giai đoạn 4**!
+      ◄── Trả về (Return): `return;` (`void` — thoát khỏi `Fls_MainFunction()` về `runMemory()` tại `SchM.c:L394`).
+      ◄── Trả về (Return): `return;` (`void` — thoát khỏi `runMemory()` về `TASK(SchM_BswService)`).
+         │
+         ▼
+6. [TẦNG 0: MẢNG VÙNG NHỚ VẬT LÝ EMBEDDED FLASH (NOR FLASH ARRAY)]
+   • Trên Silicon Thật: Các tế bào nhớ Floating-gate MOSFET tích lũy điện tích âm trên oxide gate qua hiện tượng Tunneling,
+     chuyển đổi trạng thái logic từ bit 1 (Erased state 0xFF) thành bit 0 (Programmed state).
+   • Trên QEMU: Các byte nhị phân được ghi bền vững vào tệp nhị phân ảo `flash.img` trên ổ cứng máy chủ.
+
+==================================================================================================
+  GIAI ĐOẠN 4: VÒNG LẶP PHẢN HỒI KẾT THÚC 3 NHỊP TỪ DƯỚI LÊN (`Fls` -> `Fee` -> `NvM` -> `SWC`)
+==================================================================================================
+
+*(Vì `runMemory()` tại `SchM.c:L389-L396` gọi từ trên xuống `SCHM_MAINFUNCTION_NVM()` -> `SCHM_MAINFUNCTION_FEE()` -> `SCHM_MAINFUNCTION_FLS()`, nên thông báo hoàn tất ở cuối pha 3 `WriteAdminId` phải đi ngược từ dưới lên qua **3 nhịp 10ms liên tiếp**:)*
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N | runMemory(): NVM -> FEE -> FLS (Chốt Fls)] ───────
+
+7. [CHUỖI CHỐT JOB 3 NHỊP (`Call #N` -> `Call #N+1` -> `Call #N+2`)]
+   a) **Nhịp `Call #N` (`runMemory()` tại `SchM.c:L389-L396`):**
+      - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`):** Vẫn thấy `Fee` trả `MEMIF_JOB_PENDING` -> thoát sớm.
+      - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`):** Vẫn thấy `Fls` đang ghi mảnh cuối -> thoát sớm.
+      - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`):** `Fls_MainFunction()` ghi xong mảnh cuối của pha 3 `WriteAdminId`, đặt `Fls_Global.jobResultType` bằng `MEMIF_JOB_OK`, `Fls_Global.status` bằng `MEMIF_IDLE`, `Fls_Global.jobType` bằng `FLS_JOB_NONE` (`posix/mcal/Fls.c:L793-L795` | `stm32f1/mcal/Fls.c:L544-L546`).
+        - Nếu dùng chế độ Notification (`FEE_POLLING_MODE == STD_OFF`), `Fls` gọi callback:
+        ──► Gọi: `FEE_JOB_END_NOTIFICATION();` (`posix/mcal/Fls.c:L796`) / `Fls_Global.config->FlsJobEndNotification();` (`stm32f1/mcal/Fls.c:L550`) -> `Fee_JobEndNotification()` (`Fee.c:L1783-L1786`) giương cờ `FlsJobReady = TRUE;`. *(Nếu cấu hình `PollingMode="ON"` như `autosar.arxml:L380`, `Fee_MainFunction()` tự thăm dò `Fls_GetJobResult()` trực tiếp mà không qua `Fee_JobEndNotification()`.)*
+        ◄── Trả về (Return): `void` về `runMemory()`.
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N+1 (+10ms) | runMemory(): NVM -> FEE -> FLS (Chốt Fee)] ───
+
+   b) **Nhịp `Call #N+1` (`runMemory()` tại `SchM.c:L389-L396`):**
+      - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`):** Vẫn thấy `Fee` chưa chốt (`MEMIF_JOB_PENDING`) -> thoát sớm.
+      - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`):** `Fee_MainFunction()` (`Fee.c:L1640`) vào nhánh `case FEE_WRITE_ADMIN_ID_WAIT:` (`Fee.c:L1702-L1704`):
+        ──► Gọi: `WriteAdminIdWait();` (`Fee.c:L1703` -> định nghĩa tại `Fee.c:L1016-L1041`)
+            - Cập nhật bảng ánh xạ địa chỉ block mới (`AdminFls.BlockDescrTbl[CurrentJob.Write.BlockIdx].BlockDataAddress = AdminFls.Write.NewBlockDataAddress;` tại `Fee.c:L1025`), xóa cờ `PENDING_WRITE_JOB` (`L1027`):
+            ──► Gọi: `FinishJob(MEMIF_JOB_OK);` (`Fee.c:L1028` -> định nghĩa tại `Fee.c:L538-L553`), đưa `AdminFls.State = FEE_IDLE;` (`L541`), `SET_FEE_STATUS(MEMIF_IDLE);` (`L542`), `SET_FEE_JOBRESULT(jobResult);` (`L543`).
+            ──► Gọi: `Fee_Config.General.NvmJobEndCallbackNotificationCallback();` (`Fee.c:L546` -> ánh xạ tới `NvM_JobEndNotification` tại `NvM.c:L2073-L2081`)
+                - Với `NVM_POLLING_MODE == STD_OFF` (`autosar.arxml:L398`), `NvM_JobEndNotification` cập nhật:
+                  `MemIfJobAdmin.JobFinished = TRUE;` (`L2077`) | `MemIfJobAdmin.JobStatus = E_OK;` (`L2078`) | `MemIfJobAdmin.JobResult = MemIf_GetJobResult(nvmBlock->NvramDeviceId);` (`L2079`).
+                ◄── Trả về (Return): `return;` (`void` — thoát về `FinishJob` trong `Fee.c`).
+            ◄── Trả về (Return): `void` (`FinishJob` -> `WriteAdminIdWait` -> `Fee_MainFunction()` -> `runMemory()`).
+      - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`):** `Fls_Global.status` đang ở `MEMIF_IDLE` -> thoát ngay.
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N+2 (+20ms) | runMemory(): NVM -> FEE -> FLS (Chốt NvM)] ───
+
+   c) **Nhịp `Call #N+2` (`runMemory()` tại `SchM.c:L389-L396`):**
+      - **1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`):** `NvM_MainFunction()` (`NvM.c:L1887-L1963`) vào `case NVM_WRITE_BLOCK:` -> gọi `DriveBlock(nvmBlock,admBlock, qEntry.dataPtr, true /*write*/, false , false );` (`NvM.c:L1961`):
+        * Kiểm tra: `switch (admPtr->BlockState)` vào `case BLOCK_STATE_MEMIF_PROCESS:` (`NvM.c:L847`).
+        ──► Gọi: `jobResult = MemIf_GetJobResult(bPtr->NvramDeviceId);` (`NvM.c:L850`) -> nhận `MEMIF_JOB_OK` (`} else if( MEMIF_JOB_OK == jobResult )` tại `NvM.c:L854`)!
+        * Xử lý hoàn tất ghi: `admPtr->BlockState = BLOCK_STATE_MEMIF_REQ;` (`L857`), `admPtr->ErrorStatus = NVM_REQ_OK;` (`L858`), `blockDone = 1;` (`L859`).
+        * Thoát switch, chạm `if( blockDone  )` (`NvM.c:L1150-L1188`): xóa `admPtr->BlockChanged = FALSE;` (`L1155`), bật `admPtr->BlockValid = TRUE;` (`L1156`), gọi `bPtr->SingleBlockCallback(serviceId, admPtr->ErrorStatus);` (`L1162`), và đưa `nvmState = NVM_IDLE;` (`L1185`) | `nvmSubState = 0;` (`L1186`).
+        ◄── Trả về (Return): `return;` (`void` — `DriveBlock` thoát về `NvM_MainFunction()` -> `runMemory()`).
+      - **2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`):** `AdminFls.State` đang ở `FEE_IDLE` -> thoát ngay.
+      - **3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`):** `Fls_Global.status` đang ở `MEMIF_IDLE` -> thoát ngay.
+      - Toàn bộ chu trình ghi bộ nhớ Flash bất đồng bộ hai chiều hoàn tất an toàn 100%, bảo vệ dữ liệu chống mất mát khi ECU ngắt nguồn đột ngột!
+```
+
+#### 💡 Tổng Hợp Bản Chất Chu Trình Ghi Bất Đồng Bộ `NvM_WriteBlock` Xuống Flash
+
+> **🎯 Một câu chốt bản chất:** Vì Flash Single-Bank trên STM32 bị khóa đọc lệnh lúc đang nạp và phải xóa cả Sector lớn trước khi ghi, ngăn xếp bộ nhớ **xếp hàng yêu cầu vào `NvM`, ghi nối tiếp chống mòn qua `Fee`, cắt nhỏ thành từng chunk `8 bytes` bởi `Fls` chạy trên SRAM (`.ramtext`)**, và chỉ báo hoàn tất khi chuỗi `JobEndNotification` gọi ngược lên `NvM`.
+
+| Trục Bản Chất | Nội Dung Cốt Lõi |
+|---|---|
+| **1. Nguyên nhân chủ đạo** | • **Giới hạn vật lý Flash (chủ đạo):** NOR Flash Single-Bank khóa mạch đọc lệnh khi đang xóa/nạp (gây RWW Stall nếu chạy từ Flash) và mỗi Sector chịu giới hạn số lần xóa $\Rightarrow$ phải đặt hàm nạp Flash ở `.ramtext` trên SRAM và dùng `Fee` ghi nối tiếp chống mòn.<br>• **Ràng buộc thời gian thực:** Ghi 1 block vài trăm byte một lần sẽ chặn các Task điều khiển $\Rightarrow$ xếp hàng ở `NvM`, cắt nhỏ thành chunk `8 bytes` mỗi chu kỳ `Fls_MainFunction()` và chốt hoàn tất qua `JobEndNotification`. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Xếp hàng & chống mòn (`NvM_WriteBlock` $\rightarrow$ `Fee`):** `NvM` đưa job vào `nvmQueue` và trả `E_OK` ngay; `Fee` ghi nối tiếp bản mới kèm Admin Block giữa 2 Virtual Sectors để tránh xóa Sector liên tục (Wear Leveling).<br>• **Chặng 2 — Cắt nhỏ trên SRAM (`Fls_MainFunction`):** `Fls` chia nhỏ dữ liệu thành từng chunk `8 bytes` mỗi chu kỳ Task; các hàm nạp `Fls_LL_ErasePage_RAM` / `Fls_LL_ProgramHalfWord_RAM` đặt ở `.ramtext` trên SRAM ([`linker-app.lds: L50`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds#L50)) để không treo bus lệnh.<br>• **Chặng 3 — Chốt hoàn tất (`JobEndNotification`):** Chỉ khi chuỗi `FlsJobEndNotification` $\rightarrow$ `Fee_JobEndNotification` $\rightarrow$ `NvM_JobEndNotification` chạy xong, `NvM_MainFunction()` mới hạ `BlockChanged = FALSE` và báo `SingleBlockCallback()`. |
+| **3. Lợi ích đạt được** | • **Không treo CPU & đa nhiệm mượt:** Firmware vẫn chạy ngắt CAN và Task điều khiển bình thường trong lúc Flash nạp dần ở nền.<br>• **Tăng tuổi thọ bộ nhớ:** Cơ chế ghi nối tiếp của `Fee` giúp dàn đều số lần xóa trên toàn bộ vùng Flash thay vì làm hỏng cục bộ 1 Sector. |
+
+#### 🛡️ Phân Tích Chuyên Sâu Target B: 4 Tuyến Phòng Thủ Silicon (`stm32f107vc`) & `.ramtext` Trên SRAM
+
+Vi điều khiển vật lý STM32F107VC (ARM Cortex-M3 Connectivity Line) đòi hỏi kiến trúc điều khiển Flash phần cứng khắt khe do giới hạn vật lý bán dẫn và tiêu chuẩn an toàn ISO 26262 ASIL-D ([`arch/stm32f1/mcal/Fls.c`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c)):
+
+1. **Nguyên Nhân Vật Lý & Nguy Cơ An Toàn Chức Năng (ISO 26262 ASIL-D):**
+   - **Xung đột phần cứng RWW (Read-While-Write Stall Deadlock):** On-chip NOR Flash của STM32F107VC là kiến trúc **Single-Bank Flash** (1 khối 256KB dùng chung Charge Pump và Sense Amplifier). Khi đang xóa trang (20–100ms) hoặc ghi dữ liệu (~50µs mỗi half-word), mạch đọc của toàn bộ khối Flash bị vô hiệu hóa. Nếu CPU tiếp tục nạp lệnh từ ROM Flash qua bus AHB ICode, CPU sẽ bị đóng băng (Deadlock), làm đình trệ ngắt CAN (`Can_1_RxIsr` / `Can_1_TxIsr`), Motor PWM, SysTick và kích nổ Watchdog.
+   - **Lỗi nhảy sai địa chỉ thực thi (Runaway Code / Wild PC Pointer):** Nếu mã máy xóa/ghi Flash nằm công khai trong ROM tĩnh, khi gặp nhiễu ESD/EMC hoặc tràn Stack khiến con trỏ lệnh PC nhảy sai, CPU có thể tự xóa trắng firmware/calibration, gây brick ECU.
+
+2. **Bốn (04) Tuyến Phòng Thủ Kỹ Nghệ Trong `stm32f1/mcal/Fls.c`:**
+   - **Tuyến 1 — Thực thi hoàn toàn từ RAM (`.ramtext` trên SRAM):** Toàn bộ mã máy thao tác trực tiếp thanh ghi FPEC (`Fls_LL_ErasePage_RAM` và `Fls_LL_ProgramHalfWord_RAM`) được cô lập khỏi `.text` ROM bằng macro `#define FLS_RAM_FUNCTION __attribute__((section(".ramtext"), noinline))` (`stm32f1/mcal/Fls.c:L74`). Trong [`linker-app.lds:L45-L53`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds#L45-L53), `.ramtext` được lưu ở Flash (LMA) và copy lên SRAM (VMA) khi khởi động (`reset_handler`):
+     ```ld
+     .data : AT (__etext)
+     {
+         . = ALIGN(4);
+         __data_start__ = .;
+         *(.data*)
+         KEEP(*(.ramtext*))
+         KEEP(*(.ramfunc*))
+         __data_end__ = .;
+     } > RAM
+     ```
+     Bằng chứng liên kết trong [`stm32f107vc.map:L4725-L4730`](../../as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730):
+     ```text
+      *(.ramtext*)
+      .ramtext       0x20000264       0x98 build\nt\stm32f107vc\ascore\com\as.infrastructure\arch\stm32f1\mcal\Fls.o
+                     0x20000264                Fls_LL_ErasePage_RAM
+                     0x200002b4                Fls_LL_ProgramHalfWord_RAM
+     ```
+   - **Tuyến 2 — Cửa sổ mở khóa FPEC siêu hẹp (`FLASH_Unlock()` / `FLASH_Lock()`):** Trong 99.9999% thời gian, FPEC bị khóa cứng bằng `FLASH_Lock();` (`stm32f1/mcal/Fls.c:L250`). Khi bit `LOCK` bật, phần cứng chặn mọi ghi vào `PG`, `PER`, `STRT`. Trong `Fls_MainFunction()`, driver chỉ mở khóa bằng `FLASH_Unlock();` (`L508`), nạp xong 1 chunk 8 bytes trên SRAM rồi khóa cứng lại ngay bằng `FLASH_Lock();` (`L533`).
+   - **Tuyến 3 — Kiểm tra biên địa chỉ (`Fls_IsAddressValid` tại `stm32f1/mcal/Fls.c:L220-L227`):** Mọi yêu cầu `Fls_Write` (`L281`) / `Fls_Erase` (`L257`) vượt ra ngoài phân vùng dữ liệu Fee (8KB cuối Flash: `0x0803E000`–`0x0803FFFF`) đều bị chặn, trả `E_NOT_OK` và báo lỗi DET `FLS_E_PARAM_ADDRESS`.
+   - **Tuyến 4 — Máy trạng thái phân mảnh không khóa (`chunkSize` bằng `8` bytes):** Mỗi nhịp 10ms chỉ ghi 1 chunk (4 half-word 16-bit, ~200µs) rồi thoát ra nhường CPU cho các Task khác.
+
+3. **Mã Nguồn Nguyên Văn `Fls_LL_ProgramHalfWord_RAM` (`stm32f1/mcal/Fls.c:L178-L205`) & Thanh Ghi FPEC:**
+   ```c
+   FLS_RAM_FUNCTION FLASH_Status Fls_LL_ProgramHalfWord_RAM(uint32_t Address, uint16_t Data)
+   {
+       volatile FLASH_Status status = FLASH_COMPLETE;
+
+       /* Chờ giải phóng bit Busy */
+       while ((FLASH->SR & FLASH_SR_BSY) != 0) { }
+
+       /* Bật bit PG (Programming) */
+       FLASH->CR |= FLASH_CR_PG;
+
+       /* Ghi 16-bit dữ liệu vào địa chỉ Flash vật lý */
+       *(__IO uint16_t*)Address = Data;
+
+       /* Vòng lặp chờ ghi hoàn tất (chạy hoàn toàn trong SRAM!) */
+       while ((FLASH->SR & FLASH_SR_BSY) != 0) { }
+
+       /* Kiểm tra cờ lỗi */
+       if ((FLASH->SR & (FLASH_SR_PGERR | FLASH_SR_WRPRTERR)) != 0)
+       {
+           status = FLASH_ERROR_PG;
+           FLASH->SR = (FLASH_SR_PGERR | FLASH_SR_WRPRTERR);
+       }
+
+       /* Tắt bit PG để khóa trạng thái ghi */
+       FLASH->CR &= ~FLASH_CR_PG;
+
+       return status;
+   }
+   ```
+   - `while ((FLASH->SR & FLASH_SR_BSY) != 0) { }` (`L183`, `L192`): Polling bit `BSY` trong `FLASH->SR` hoàn toàn trên bus SRAM, không chạm bus Flash.
+   - `FLASH->CR |= FLASH_CR_PG;` (`L186`) và `*(__IO uint16_t*)Address = Data;` (`L189`): Kích hoạt mạch nạp điện áp cao (~12V) chuyển bit `1` thành `0` trong ô nhớ Floating-Gate (~50µs), sau đó xóa cờ lỗi nếu có (`L195-L199`) và tắt bit `PG` qua `FLASH->CR &= ~FLASH_CR_PG;` (`L202`).
+
+4. **Ví Dụ Tiến Trình Ghi 32 Bytes Qua 4 Nhịp 10ms (`chunkSize` bằng `8` bytes):**
+   - Nhịp 1 (`t = 10ms`): ghi Chunk 1 (Bytes `0..7`), `Fls_Global.remainingBytes` còn `24`.
+   - Nhịp 2 (`t = 20ms`): ghi Chunk 2 (Bytes `8..15`), `Fls_Global.remainingBytes` còn `16`.
+   - Nhịp 3 (`t = 30ms`): ghi Chunk 3 (Bytes `16..23`), `Fls_Global.remainingBytes` còn `8`.
+   - Nhịp 4 (`t = 40ms`): ghi Chunk 4 (Bytes `24..31`), `Fls_Global.remainingBytes` về `0` $\rightarrow$ đặt `MEMIF_IDLE` / `MEMIF_JOB_OK` và gọi `Fee_JobEndNotification()`.
+
+### 4.4 Cơ Chế Giả Lập Flash EEPROM (Fee: Virtual Sectors, Wear Leveling, Garbage Collection)
+
+Bộ nhớ Flash có 2 nhược điểm vật lý cố hữu:
+1. **Phải xóa toàn bộ Sector** lớn (ví dụ: 4KB - 64KB) trước khi ghi.
+2. **Tuổi thọ xóa/ghi có giới hạn** (khoảng 10.000 đến 100.000 lần Erase Cycles); việc xóa/ghi lặp lại vào một sector cố định sẽ gây suy giảm tuổi thọ (wear-out) cục bộ.
+
+Module **`Fee`** giải quyết vấn đề này bằng lớp trừu tượng giả lập EEPROM trên Flash — là một lớp phần mềm thông minh bọc bên trên Flash Driver (`Fls`) để tạo cảm giác cho các tầng trên (`NvM`, `DEM`, `SWC`) như đang làm việc với EEPROM thật *(phần cứng vẫn là Flash phải xóa cả Sector, nhưng `Fee` tự xoay xở ghi nối tiếp + trỏ địa chỉ mới nhất để tầng trên đọc/ghi từng block thoải mái)*:
+* **Virtual Sectors:** Chia Flash thành ít nhất 2 Sector ảo (*Sector 1* và *Sector 2*).
+* **Chunk Allocation:** Khi ứng dụng cập nhật một biến Odometer (12 byte), Fee không xóa Flash. Nó ghi nối tiếp block 12 byte này vào vùng trống (*Appended Chunks*) ngay dưới block cũ, đồng thời đánh dấu block cũ là không còn hiệu lực (Invalidated).
+* **Garbage Collection (Thu gom rác):** Khi Sector 1 gần đầy, Fee tự động kích hoạt tiến trình sao chép các bản dữ liệu *mới nhất và hợp lệ* từ Sector 1 sang Sector 2. Sau khi sao chép xong an toàn, nó mới xóa trắng hoàn toàn Sector 1 để tái sử dụng.
+* Cơ chế này luân phiên sử dụng toàn bộ dung lượng Flash, dàn đều số lần Erase lên khắp bề mặt vật lý, thuật ngữ này gọi là **Wear Leveling**. Tuổi thọ bộ nhớ có thể tăng từ 10.000 lên hàng trăm ngàn vòng đời.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│     CƠ CHẾ GIẢ LẬP EEPROM TRÊN FLASH: QUẢN LÝ VIRTUAL SECTOR & THU GOM RÁC (GARBAGE COLLECTION)   │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                                  │
+│   TRƯỚC KHI THU GOM RÁC (GARBAGE COLLECTION):                                                    │
+│                                                                                                  │
+│   VIRTUAL SECTOR 1 [TRẠNG THÁI: ACTIVE - ĐÃ ĐẦY 100%]                                            │
+│   ┌────────────────┬────────────────┬────────────────┬───────────────────────────┐               │
+│   │ Chunk 1 (Cũ)   │ Chunk 2 (Cũ)   │ Chunk 1 (Mới)  │ Dữ liệu khác...           │               │
+│   │ ODO = 10,000km │ ODO = 10,005km │ ODO = 10,020km │ (Configs, DTCs...)        │               │
+│   │ [RÁC / INVALID]│ [RÁC / INVALID]│ [HỢP LỆ/VALID] │ [HỢP LỆ/VALID]            │               │
+│   └────────────────┴────────────────┴───────┬────────┴─────────────┬─────────────┘               │
+│                                             │                      │                             │
+│   VIRTUAL SECTOR 2 [TRẠNG THÁI: ERASED]     │                      │                             │
+│   ┌─────────────────────────────────────────┼──────────────────────┼─────────────┐               │
+│   │ VÙNG BỘ NHỚ TRỐNG (0xFF...FF)           │                      │             │               │
+│   └─────────────────────────────────────────┼──────────────────────┼─────────────┘               │
+│                                             │                      │                             │
+│ ────────────────────────────────────────────┼──────────────────────┼──────────────────────────── │
+│   TIẾN TRÌNH THU GOM RÁC & HOÁN ĐỔI (GARBAGE COLLECTION & SWAPPING):                             │
+│   1. Fee duyệt qua Virtual Sector 1, lọc bỏ toàn bộ các Chunk đã bị vô hiệu hóa (Rác).           │
+│   2. Chỉ sao chép các Chunk hợp lệ mới nhất (Valid Chunks) sang Virtual Sector 2.                │
+│                                             │                      │                             │
+│                                             ▼                      ▼                             │
+│   VIRTUAL SECTOR 2 [CHUYỂN THÀNH: ACTIVE]                                                        │
+│   ┌────────────────────────────────┬───────────────────────────────┬─────────────┐               │
+│   │ Chunk 1 (Mới): ODO = 10,020km  │ Dữ liệu khác... (Hợp lệ)      │ Vùng Trống  │               │
+│   │ [HỢP LỆ / VALID]               │ [HỢP LỆ / VALID]              │ (Sẵn sàng)  │               │
+│   └────────────────────────────────┴───────────────────────────────┴─────────────┘               │
+│                                                                                                  │
+│   3. Virtual Sector 1 được Fls_Erase() xóa trắng toàn bộ -> Chuyển về trạng thái ERASED.         │
+│   VIRTUAL SECTOR 1 [CHUYỂN THÀNH: ERASED (0xFF...FF)] -> Sẵn sàng cho chu kỳ gom rác tiếp theo. │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 5. Module DEM (Diagnostic Event Manager) & Cấu Trúc Quản Lý Mã Lỗi DTC
+
+> 🔧 **Source code đối chiếu tại repo:**  
+> - Core Engine: [`as/com/as.infrastructure/diagnostic/Dem/Dem.c`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c)  
+> - BSW Interface: [`as/com/as.infrastructure/include/Dem.h`](../../as/com/as.infrastructure/include/Dem.h) & [`Dem_Types.h`](../../as/com/as.infrastructure/include/Dem_Types.h)  
+> - Generated Configuration: [`as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c), [`Dem_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h), [`Dem_IntErrId.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_IntErrId.h), [`Dem_IntEvtId.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_IntEvtId.h)  
+> - Cấu hình ARXML: [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163)
+
+---
+
+### 5.1 Tổng Quan Kiến Trúc 5 Phân Hệ Cốt Lõi Của Module DEM
 
 Trong kiến trúc AUTOSAR Classic, **DEM (Diagnostic Event Manager)** là phân hệ lõi quản lý sự kiện chẩn đoán trên xe (On-Board Diagnostics Core). DEM chịu trách nhiệm tiếp nhận toàn bộ các báo cáo lỗi từ các khối phần mềm ứng dụng (Application SWC) và các module BSW, thực hiện thuật toán lọc rung (Debouncing), đánh giá vòng đời lỗi (Qualification), thu thập dữ liệu ngữ cảnh (Freeze Frame / Extended Data), đồng bộ dữ liệu vào bộ nhớ Flash qua ngăn xếp **NvM (Non-Volatile Memory)** và cung cấp giao diện chuẩn hóa cho **DCM (Diagnostic Communication Manager)** phục vụ các dịch vụ UDS ISO 14229 (đặc biệt là SID 0x19 Read DTC Information và SID 0x14 Clear Diagnostic Information).
 
@@ -1076,12 +1685,12 @@ Trong kiến trúc AUTOSAR Classic, **DEM (Diagnostic Event Manager)** là phân
 > 1. **Flow 1: On-Board Event Logging (Ghi nhận lỗi nội tại khi xe đang chạy trên đường):**
 >    - **Nguồn phát động:** Từ cảm biến / Application SWC (ví dụ: Túi khí Airbag, Pin BMS, Phanh ABS) hoặc các module BSW (như CanNm, Fls) khi phát hiện sự cố bất thường.
 >    - **Đích đến:** Đi qua RTE $\rightarrow$ DEM (chạy Debounce lọc rung $\rightarrow$ Cập nhật cờ máy trạng thái DTC $\rightarrow$ Chụp ảnh Freeze Frame DID & Odometer) $\rightarrow$ Ngăn xếp NvM $\rightarrow$ Lưu trữ vĩnh viễn vào **Flash on-chip** (để tắt máy không bị mất vết).
->    - **Phạm vi chi tiết:** Ứng với **GIAI ĐOẠN 1, GIAI ĐOẠN 2 và GIAI ĐOẠN 3** trong chu trình thực thi tại [Mục 4.5](#45-chu-trình-thực-thi-function-call-function-chi-tiết-trong-codebase).
+>    - **Phạm vi chi tiết:** Ứng với **GIAI ĐOẠN 1, GIAI ĐOẠN 2 và GIAI ĐOẠN 3** trong chu trình thực thi tại [Mục 5.5](#55-chu-trình-thực-thi-function-call-function-chi-tiết-trong-codebase).
 > 
 > 2. **Flow 2: Off-Board Diagnostic Interrogation (Truy vấn / Xóa lỗi từ thiết bị Tester bên ngoài):**
 >    - **Nguồn phát động:** Từ thiết bị chẩn đoán ngoại vi (Diagnostic Tester kết nối qua cổng OBD-II) gửi bản tin CAN mang dịch vụ UDS ISO 14229.
->    - **Đích đến:** Khung tin CAN đi qua CanIf $\rightarrow$ CanTp $\rightarrow$ PduR $\rightarrow$ DCM (DSL tiếp nhận $\rightarrow$ DSD thẩm tra quyền $\rightarrow$ DSP xử lý nghiệp vụ). **Tầng DSP** gọi trực tiếp tập API của DEM ([`Dem_SetDTCFilter`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2836), [`Dem_GetNextFilteredDTC`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2953), [`Dem_ClearDTC`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3000)) để trích xuất danh sách DTC/Freeze Frame từ RAM/NvM hoặc xóa lịch sử lỗi, rồi đóng gói phản hồi UDS Positive Response (`0x59` / `0x54`) gửi về Tester.
->    - **Phạm vi chi tiết:** Ứng với **GIAI ĐOẠN 4** trong chu trình thực thi tại [Mục 4.5](#45-chu-trình-thực-thi-function-call-function-chi-tiết-trong-codebase).
+>    - **Đích đến:** Khung tin CAN đi qua CanIf $\rightarrow$ CanTp $\rightarrow$ PduR $\rightarrow$ DCM (DSL tiếp nhận $\rightarrow$ DSD thẩm tra quyền $\rightarrow$ DSP xử lý nghiệp vụ). **Tầng DSP** gọi trực tiếp tập API của DEM ([`Dem_SetDTCFilter`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2889), [`Dem_GetNextFilteredDTC`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3006), [`Dem_ClearDTC`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3053)) để trích xuất danh sách DTC/Freeze Frame từ RAM/NvM hoặc xóa lịch sử lỗi, rồi đóng gói phản hồi UDS Positive Response (`0x59` / `0x54`) gửi về Tester.
+>    - **Phạm vi chi tiết:** Ứng với **GIAI ĐOẠN 4** trong chu trình thực thi tại [Mục 5.5](#55-chu-trình-thực-thi-function-call-function-chi-tiết-trong-codebase).
 >
 > **Phân định ranh giới trách nhiệm giữa DEM và DCM (DSP):**
 > - **DEM:** Quản lý vòng đời sự kiện lỗi (Debounce, Status Byte, Snapshot/Extended Data) và đồng bộ lưu trữ không bay hơi (Flash qua NvM).
@@ -1094,7 +1703,7 @@ Trong kiến trúc AUTOSAR Classic, **DEM (Diagnostic Event Manager)** là phân
    - Vận hành máy trạng thái 8-bit theo ISO 14229-1 (gồm 8 cờ bit: `testFailed`, `pendingDTC`, `confirmedDTC`, v.v.).
    - Xử lý các chu kỳ vận hành của xe: `OperationCycle` (Ignition ON/OFF) và chu kỳ phục hồi `HealingCycle`.
 3. **Khối 3: Freeze Frame & Extended Data Acquisition (Thu Thập Ảnh Nhanh & Dữ Liệu Mở Rộng):**
-   - Ngay khi cờ lỗi chuyển sang xác nhận (`confirmedDTC = 1`), DEM tự động kích hoạt cơ chế thu thập dữ liệu:
+   - Ngay khi cờ lỗi chuyển sang xác nhận (`confirmedDTC` bằng `1`), DEM tự động kích hoạt cơ chế thu thập dữ liệu:
      * Chụp **Freeze Frame Snapshot**: Quét danh sách DID/PID cấu hình trong `AirbagFreezeFrameClass`, gọi callback SWC đọc các giá trị cảm biến thời gian thực (điện áp bình, vận tốc, nhiệt độ).
      * Thu thập **Extended Data**: Gọi callback cấu hình `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer()` đọc số km hành trình (Odometer 4 bytes).
 4. **Khối 4: Event Memory Engine (Quản Trị Bộ Nhớ Lỗi Trên RAM):**
@@ -1106,7 +1715,7 @@ Trong kiến trúc AUTOSAR Classic, **DEM (Diagnostic Event Manager)** là phân
 
 ---
 
-### 4.2 Cấu Trúc Mã Lỗi DTC 3-Byte & Máy Trạng Thái Byte Trạng Thái 8-Bit (DTC Status Byte)
+### 5.2 Cấu Trúc Mã Lỗi DTC 3-Byte & Máy Trạng Thái Byte Trạng Thái 8-Bit (DTC Status Byte)
 
 Một mã lỗi **DTC (Diagnostic Trouble Code)** trong AUTOSAR gồm đúng **3 bytes (24 bits)**, định dạng phổ biến nhất theo ISO 15031-6:
 
@@ -1127,7 +1736,7 @@ Một mã lỗi **DTC (Diagnostic Trouble Code)** trong AUTOSAR gồm đúng **3
   * `0x13`: Hở mạch (*Open Circuit*).
   * `0x29`: Tín hiệu không hợp lệ (*Signal Invalid*).
 
-Mỗi mã lỗi trong ECU luôn đi kèm một **Byte Trạng Thái (Status Byte 8-bit)** phản ánh toàn diện vòng đời của lỗi (định nghĩa macro bitmask tại [`Dem_Types.h: L270-L277`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/Dem_Types.h#L270-L277)):
+Mỗi mã lỗi trong ECU luôn đi kèm một **Byte Trạng Thái (Status Byte 8-bit)** phản ánh toàn diện vòng đời của lỗi (định nghĩa macro bitmask tại [`Dem_Types.h: L270-L277`](../../as/com/as.infrastructure/include/Dem_Types.h#L270-L277)):
 
 | Bit | Macro Trong Code (`Dem_Types.h`) & Tên ISO | Giá Trị `1` | Giá Trị `0` | Điều Kiện Chuyển Đổi Trạng Thái |
 |:---:|---|---|---|---|
@@ -1140,47 +1749,67 @@ Mỗi mã lỗi trong ECU luôn đi kèm một **Byte Trạng Thái (Status Byte
 | **Bit 6** | `DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE` (`testNotCompletedThisOperationCycle`) | Trong chu kỳ nổ máy này, thuật toán kiểm tra lỗi chưa hoàn tất chạy. | Thuật toán đã hoàn tất kiểm tra trong chu kỳ này. | Tự động đặt lên `1` mỗi khi bắt đầu một Operation Cycle mới. Về `0` khi monitor chạy xong bài test. |
 | **Bit 7** | `DEM_WARNING_INDICATOR_REQUESTED` (`warningIndicatorRequested`) | Yêu cầu bật đèn cảnh báo lỗi trên đồng hồ taplo (**đèn Check Engine / MIL ON**). | Không yêu cầu bật đèn cảnh báo. | Đặt lên `1` khi lỗi đạt tiêu chí an toàn nghiêm trọng, kích hoạt đèn cảnh báo (MIL / Airbag Warning Lamp) trên bảng đồng hồ. |
 
-#### 4.2.1 Cơ Chế Chu Kỳ Vận Hành (Operation Cycle) & Vòng Đời Tự Phục Hồi (Fault Healing)
+#### 5.2.1 Cơ Chế Chu Kỳ Vận Hành (Operation Cycle) & Vòng Đời Tự Phục Hồi (Fault Healing)
 
 Trong tiêu chuẩn AUTOSAR DEM, sự kiện chẩn đoán (Diagnostic Event) không hoạt động độc lập mà chịu sự kiểm soát nghiêm ngặt của **Chu Kỳ Vận Hành (Operation Cycle)** và **Chu Kỳ Phục Hồi (Healing Cycle)**:
 
 1. **Rào Chắn Kiểm Soát Chu Kỳ (Operation Cycle Gatekeeper):**
-   - Mọi sự kiện đều được gán với một chu kỳ xác định qua tham số cấu hình `.OperationCycleRef = DEM_IGNITION` ([`Dem_Cfg.c: L80`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L80)).
-   - **Vị trí kiểm tra mã nguồn:** Trước khi cho phép xử lý bất kỳ báo cáo lỗi nào, hàm lõi [`handleEvent()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1917) kiểm tra rào chắn:
+   - Mọi sự kiện đều được gán với một chu kỳ xác định qua tham số cấu hình `.OperationCycleRef` bằng `DEM_IGNITION` ([`Dem_Cfg.c: L80`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L80)).
+   - **Vị trí kiểm tra mã nguồn** ([`Dem.c: L1959-L1986`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1959-L1986)):
      ```c
-     /* Trích xuất nguyên văn [`Dem.c: L1917`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1917), L1942-L1944 */
-     if (operationCycleStateList[eventParam->EventClass->OperationCycleRef] == DEM_CYCLE_STATE_START) {
-         updateEventStatusRec(eventParam, eventStatus, TRUE, &eventStatusLocal);
-         ...
-     } else {
-         // Chu kỳ chưa bật -> Từ chối thẳng thừng!
-         returnCode = E_NOT_OK;
-     }
+			if (operationCycleStateList[eventParam->EventClass->OperationCycleRef] == DEM_CYCLE_STATE_START) {
+				if ((!((disableDtcStorage.storageDisabled) && (checkDtcGroup(disableDtcStorage.dtcGroup, eventParam)) && (checkDtcKind(disableDtcStorage.dtcKind, eventParam)))))  {
+					lookupEventStatusRec(eventParam->EventID, &eventStatusBeforeUpdate);
+					bFirstFail = (NULL == eventStatusBeforeUpdate) || !(eventStatusBeforeUpdate->eventStatusExtended & DEM_TEST_FAILED_SINCE_LAST_CLEAR);
+					updateEventStatusRec(eventParam, eventStatus, TRUE, &eventStatusLocal);
+					if (eventStatusLocal.errorStatusChanged) {
+						storeEventEvtMem(eventParam, &eventStatusLocal); /** @req DEM184 */
+						if (eventStatusLocal.eventStatusExtended & DEM_TEST_FAILED) {
+							storeExtendedData(eventParam, bFirstFail);
+						}
+
+						if ((eventStatusTemp == DEM_EVENT_STATUS_PREFAILED)
+								|| (eventStatusLocal.eventStatusExtended & DEM_TEST_FAILED)){
+							getFreezeFrameData(eventParam, &freezeFrameLocal,eventStatus,&eventStatusLocal);
+							if (freezeFrameLocal.eventId != DEM_EVENT_ID_NULL) {
+								storeFreezeFrameDataEvtMem(eventParam, &freezeFrameLocal); /** @req DEM190 */
+							}
+						}
+						else{
+							// do nothing
+						}
+					}
+				}
+			}
+			else {
+				// Operation cycle not started
+				returnCode = E_NOT_OK;
+			}
      ```
    - **Hậu quả nếu vi phạm:** Nếu chu kỳ chưa ở trạng thái `DEM_CYCLE_STATE_START`, hàm lập tức trả về `E_NOT_OK` và âm thầm vứt bỏ sự kiện (Silently Dropped). Toàn bộ chu trình Pre-debounce, chuyển cờ DTC Status Byte, gom Freeze Frame và ghi Flash NvM bị đình chỉ 100%.
 
 2. **Tác Động Trực Tiếp Của Operation Cycle Lên Máy Trạng Thái DTC Status Byte:**
-   Khi phân hệ quản lý chế độ (BswM/EcuM trên xe thật, hoặc harness test) gọi [`Dem_SetOperationCycleState(operationCycleId, cycleState)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2719):
+   Khi phân hệ quản lý chế độ (BswM/EcuM trên xe thật, hoặc harness test) gọi [`Dem_SetOperationCycleState(operationCycleId, cycleState)`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2772):
    - **Pha Bắt Đầu Chu Kỳ (`DEM_CYCLE_STATE_START`):**
-     Hàm [`setOperationCycleState()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2275-L2284) quét mảng `eventStatusBuffer[]`:
-     * **Reset Bit 1:** `eventStatusExtended &= ~DEM_TEST_FAILED_THIS_OPERATION_CYCLE;` (Xóa cờ lỗi của chu kỳ cũ để chuẩn bị ghi nhận chu kỳ mới).
-     * **Đặt Bit 6:** `eventStatusExtended |= DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE;` (Đánh dấu thuật toán kiểm tra lỗi chưa hoàn tất trong chu kỳ này).
+     Hàm [`setOperationCycleState()`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2317-L2326) quét mảng `eventStatusBuffer[]`:
+     * **Reset Bit 1:** xóa bit `DEM_TEST_FAILED_THIS_OPERATION_CYCLE` trong `eventStatusExtended` bằng phép `&=` với `~DEM_TEST_FAILED_THIS_OPERATION_CYCLE` (Xóa cờ lỗi của chu kỳ cũ để chuẩn bị ghi nhận chu kỳ mới).
+     * **Đặt Bit 6:** dựng bit `DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE` trong `eventStatusExtended` bằng phép `|=` với `DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE` (Đánh dấu thuật toán kiểm tra lỗi chưa hoàn tất trong chu kỳ này).
    - **Pha Kết Thúc Chu Kỳ (`DEM_CYCLE_STATE_END`):**
-     Hàm [`setOperationCycleState()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2286-L2297) quét mảng:
+     Hàm [`setOperationCycleState()`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2328-L2339) quét mảng:
      * Nếu sự kiện không bị lỗi (`!DEM_TEST_FAILED_THIS_OPERATION_CYCLE`) và bài kiểm tra đã hoàn tất (`!DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE`):
-       ──► Tự động **xóa Bit 2:** `eventStatusExtended &= ~DEM_PENDING_DTC;` ([`@req DEM379.PendingClear`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2292)) và gọi `storeEventEvtMem()` đồng bộ vào RAM.
+       ──► Tự động **xóa Bit 2:** xóa bit `DEM_PENDING_DTC` trong `eventStatusExtended` bằng phép `&=` với `~DEM_PENDING_DTC` ([`@req DEM379.PendingClear`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2334)) và gọi `storeEventEvtMem()` đồng bộ vào RAM.
 
 3. **Cơ Chế Tự Phục Hồi Lỗi (Fault Healing) & Xóa Đèn Cảnh Báo:**
-   - Cấu hình trong [`Dem_Cfg.c: L80-L84`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L80-L84):
-     `.HealingAllowed = FALSE/TRUE`, `.HealingCycleRef = DEM_IGNITION`, `.HealingCycleCounter = 8`.
+   - Cấu hình trong [`Dem_Cfg.c: L80-L84`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L80-L84):
+     `.HealingAllowed` (`FALSE`/`TRUE`), `.HealingCycleRef` (`DEM_IGNITION`), `.HealingCycleCounter` (`8`).
    - Khi SWC phát hiện trạng thái vật lý trở lại bình thường và báo `DEM_EVENT_STATUS_PASSED`:
      * Bit 0 `testFailed` lập tức bị kéo về `0`.
      * Biến đếm lọc rung Debounce giảm ngược về `-128` (`DEBOUNCE_FDC_TEST_PASSED`).
      * Tuy nhiên, các cờ `confirmedDTC` (Bit 3) và `warningIndicatorRequested` (Bit 7 - Đèn taplo) **chưa bị xóa ngay**.
-     * Hàm [`handleAging()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2200-L2240) theo dõi số chu kỳ nổ máy liên tiếp không xuất hiện lỗi:
+     * Hàm [`handleAging()`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2214-L2286) theo dõi số chu kỳ nổ máy liên tiếp không xuất hiện lỗi:
        Khi `agingCounter >= HealingCycleCounter` (đạt đủ 8 chu kỳ nổ máy không lỗi):
-       ──► Xóa cờ Bit 7: `eventStatusExtended &= ~DEM_WARNING_INDICATOR_REQUESTED;` (Tắt đèn cảnh báo taplo!).
-       ──► Xóa cờ Bit 3: `eventStatusExtended &= ~DEM_CONFIRMED_DTC;`.
+       ──► Xóa cờ Bit 7: xóa bit `DEM_WARNING_INDICATOR_REQUESTED` trong `eventStatusExtended` bằng phép `&=` với `~DEM_WARNING_INDICATOR_REQUESTED` (Tắt đèn cảnh báo taplo!).
+       ──► Xóa cờ Bit 3: xóa bit `DEM_CONFIRMED_DTC` trong `eventStatusExtended` bằng phép `&=` với `~DEM_CONFIRMED_DTC`.
        ──► Đặt `AgingIsModified = TRUE;` kích hoạt `Dem_MainFunction()` ghi đè dữ liệu mới vào Flash NvM để hoàn tất chu trình tự lành lỗi.
 
 4. **Phân Định Trách Nhiệm Kiến Trúc:**
@@ -1189,7 +1818,7 @@ Trong tiêu chuẩn AUTOSAR DEM, sự kiện chẩn đoán (Diagnostic Event) kh
 
 ---
 
-### 4.3 Thuật Toán Lọc Rung Lỗi Debounce (Counter-Based vs Time-Based)
+### 5.3 Thuật Toán Lọc Rung Lỗi Debounce (Counter-Based vs Time-Based)
 
 Để tránh báo lỗi giả do nhiễu điện từ đột biến, DEM cung cấp 2 thuật toán lọc, được định nghĩa trong cấu hình BSW:
 
@@ -1198,16 +1827,15 @@ Trong tiêu chuẩn AUTOSAR DEM, sự kiện chẩn đoán (Diagnostic Event) kh
    - Khi phát hiện lỗi $\rightarrow$ Tăng biến đếm thêm `+CountInStepSize` (ví dụ: +2).
    - Khi không có lỗi $\rightarrow$ Giảm biến đếm `-CountOutStepSize` (ví dụ: -1).
    - Hỗ trợ cơ chế nhảy vọt (`JumpUp`, `JumpDown`) khi trạng thái đảo chiều.
-   - Khi biến đếm chạm ngưỡng **`DEBOUNCE_FDC_TEST_FAILED` (+127)** $\rightarrow$ DEM chính thức xác nhận lỗi (`confirmedDTC = 1`).
+   - Khi biến đếm chạm ngưỡng **`DEBOUNCE_FDC_TEST_FAILED` (+127)** $\rightarrow$ DEM chính thức xác nhận lỗi (`confirmedDTC` bằng `1`).
 2. **Time-Based Debouncing (Bộ đếm thời gian):**
    - Lỗi phải tồn tại liên tục trong một khoảng thời gian cố định (ví dụ: liên tục 500 ms) mới xác nhận lỗi.
 
-> 📁 **Mã nguồn BSW DEM thực tế trong codebase:** [`as/com/as.infrastructure/diagnostic/Dem/Dem.c: L482-L540`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L482-L540)  
-> Hàm [`preDebounceCounterBased()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L482) sử dụng cấu trúc `Dem_PreDebounceCounterBasedType` (`CountInStepSize`, `CountOutStepSize`, `JumpUp`, `JumpDown`) và 2 mốc chặn chuẩn công nghiệp:  
+> 📁 **Mã nguồn BSW DEM thực tế trong codebase:** [`as/com/as.infrastructure/diagnostic/Dem/Dem.c: L494-L557`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L494-L557)  
+> Hàm [`preDebounceCounterBased()`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L494) sử dụng cấu trúc `Dem_PreDebounceCounterBasedType` (`CountInStepSize`, `CountOutStepSize`, `JumpUp`, `JumpDown`) và 2 mốc chặn chuẩn công nghiệp:  
 > `#define DEBOUNCE_FDC_TEST_FAILED 127` & `#define DEBOUNCE_FDC_TEST_PASSED -128`.
 
 ```c
-/* Trích dẫn nguyên văn từ Dem.c: L482-L540 */
 static Dem_EventStatusType preDebounceCounterBased(Dem_EventStatusType reportedStatus, EventStatusRecType* statusRecord) {
 	Dem_EventStatusType returnCode;
 	const Dem_PreDebounceCounterBasedType* pdVars = statusRecord->eventParamRef->EventClass->PreDebounceAlgorithmClass->PreDebounceAlgorithm.PreDebounceCounterBased;
@@ -1242,16 +1870,17 @@ static Dem_EventStatusType preDebounceCounterBased(Dem_EventStatusType reportedS
 		break;
 
 	case DEM_EVENT_STATUS_FAILED:
-		statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_FAILED;
+		statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_FAILED; /** @req DEM091.CounterFailed */
 		break;
 
 	case DEM_EVENT_STATUS_PASSED:
-		statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_PASSED;
+		statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_PASSED; /** @req DEM091.CounterPassed */
 		break;
 
 	default:
 		DET_REPORTERROR(MODULE_ID_DEM, 0, DEM_PREDEBOUNCE_COUNTER_BASED_ID, DEM_E_PARAM_DATA);
 		break;
+
 	}
 
 	switch (statusRecord->faultDetectionCounter) {
@@ -1268,67 +1897,67 @@ static Dem_EventStatusType preDebounceCounterBased(Dem_EventStatusType reportedS
 		break;
 	}
 
+	statusRecord->maxFaultDetectionCounter = MAX(statusRecord->maxFaultDetectionCounter, statusRecord->faultDetectionCounter);
 	return returnCode;
 }
 ```
 
 ---
 
-### 4.4 Khung Dữ Liệu Đóng Băng (Freeze Frame Snapshot) & Extended Data Records
+### 5.4 Khung Dữ Liệu Đóng Băng (Freeze Frame Snapshot) & Extended Data Records
 
 1. **Freeze Frame (Snapshot Data):**
-   - Ngay tại thời điểm mã lỗi được xác nhận (`confirmedDTC = 1`), DEM lập tức chụp lại toàn bộ bức ảnh tham số vận hành của xe tại đúng thời điểm xảy ra sự cố (Tốc độ xe, Điện áp ắc quy, Nhiệt độ nước làm mát, Vị trí bàn đạp ga) và lưu vĩnh viễn vào Flash qua ngăn xếp NvM.
-   - Trong codebase, cấu hình Freeze Frame được khai báo qua thẻ `<FreezeFrameClass>` gắn với `<FFIdClass>` (chứa DID/PID tương ứng). Khi ghi nhận lỗi, hàm [`getFreezeFrameData()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1820) gọi callback đọc dữ liệu từ Application SWC và nạp vào mảng RAM `priMemFreezeFrameBuffer[]`.
+   - Ngay tại thời điểm mã lỗi được xác nhận (`confirmedDTC` bằng `1`), DEM lập tức chụp lại toàn bộ bức ảnh tham số vận hành của xe tại đúng thời điểm xảy ra sự cố (Tốc độ xe, Điện áp ắc quy, Nhiệt độ nước làm mát, Vị trí bàn đạp ga) và lưu vĩnh viễn vào Flash qua ngăn xếp NvM.
+   - Trong codebase, cấu hình Freeze Frame được khai báo qua thẻ `<FreezeFrameClass>` gắn với `<FFIdClass>` (chứa DID/PID tương ứng). Khi ghi nhận lỗi, hàm [`getFreezeFrameData()`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1010) gọi callback đọc dữ liệu từ Application SWC và nạp vào mảng RAM `priMemFreezeFrameBuffer[]`.
 2. **Extended Data Records:**
    - Lưu trữ các bản ghi thống kê bổ trợ như: Số lần lỗi lặp lại (*Fault Occurrence Counter*), Số chu kỳ nổ máy kể từ lần lỗi cuối, hoặc chỉ số đồng hồ công-tơ-mét (*Odometer Record*).
    - Trong cấu hình dự án, thẻ `<ExtendedDataRecordClass>` khai báo `ExtendedDataRecordClass_Odometer` với kích thước 4 bytes và cơ chế cập nhật `VOLATILE`. Callback `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer()` được gọi để lấy dữ liệu km trực tiếp từ SWC.
 
 ---
 
-### 4.5 Chu Trình Thực Thi Function-Call-Function Chi Tiết Trong Codebase
+### 5.5 Chu Trình Thực Thi Function-Call-Function Chi Tiết Trong Codebase
 
 > [!NOTE] **Căn Cứ Kỹ Thuật Lựa Chọn Ca Kiểm Thử & Ranh Giới Kiến Trúc:**
-> - **Vì sao chọn `AIRBAG_FAILED` (qua `Dem_Test`)?** Trong cấu hình [`Dem_Cfg.c: L127-L252`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L127-L252), toàn bộ 11 sự kiện BSW nội bộ khác (như `FLS_E_ERASE_FAILED`, `NVM_E_INTEGRITY_FAILED`) đều để trống mã DTC (`.DTCClassRef = NULL`) và không có Freeze Frame (`.FreezeFrameClassRef = NULL`). `DEM_EVENT_ID_AIRBAG_FAILED` là **sự kiện duy nhất** có đủ mã DTC UDS (`0x180001`), chụp Snapshot DID `0xFFFF`, gom Odometer và ghi bền vững xuống Flash NvM.
-> - **Ranh giới BSW chuẩn mực vs Bản test:** Toàn bộ **BSW DEM Core (Tầng 1 đến Tầng 5 & UDS DCM) là mã nguồn sản xuất thật 100%**. Yếu tố "test/mock" chỉ nằm ở bộ phát sự kiện mẫu ([`nvm_test.c: L212`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L212)) và các hàm stub dữ liệu xe ([`diag_app.c: L105-L134`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/diag_app.c#L105-L134)) do hệ thống chạy mô phỏng trên kit thí nghiệm thay vì xe thương mại thật.
+> - **Vì sao chọn `AIRBAG_FAILED` (qua `Dem_Test`)?** Trong cấu hình [`Dem_Cfg.c: L127-L252`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L127-L252), toàn bộ 11 sự kiện BSW nội bộ khác (như `FLS_E_ERASE_FAILED`, `NVM_E_INTEGRITY_FAILED`) đều để trống mã DTC (`.DTCClassRef` bằng `NULL`) và không có Freeze Frame (`.FreezeFrameClassRef` bằng `NULL`). `DEM_EVENT_ID_AIRBAG_FAILED` là **sự kiện duy nhất** có đủ mã DTC UDS (`0x180001`), chụp Snapshot DID `0xFFFF`, gom Odometer và ghi bền vững xuống Flash NvM.
+> - **Ranh giới BSW chuẩn mực vs Bản test:** Toàn bộ **BSW DEM Core (Tầng 1 đến Tầng 5 & UDS DCM) là mã nguồn sản xuất thật 100%**. Yếu tố "test/mock" chỉ nằm ở bộ phát sự kiện mẫu ([`nvm_test.c: L212`](../../as/com/as.application/common/test/nvm_test.c#L212)) và các hàm stub dữ liệu xe ([`diag_app.c: L105-L134`](../../as/release/ascore/app/diag_app.c#L105-L134)) do hệ thống chạy mô phỏng trên kit thí nghiệm thay vì xe thương mại thật.
 
-#### 4.5.0 Chu Trình Khởi Tạo & Biến Đổi Vùng Nhớ RAM Của DEM (Memory-Centric Initialization Flow)
+#### 5.5.0 Chu Trình Khởi Tạo & Biến Đổi Vùng Nhớ RAM Của DEM (Memory-Centric Initialization Flow)
 
 Để giải quyết triệt để câu hỏi *"Dữ liệu trong `eventStatusBuffer[]` từ đâu ra mà `Dem_GetEventStatus()` có thể đọc được ngay tại Tầng 0?"*, toàn bộ chu trình khởi động của DEM tập trung xoay quanh **4 vùng nhớ RAM cốt lõi** (sắp xếp theo đúng dòng chảy dữ liệu từ Flash lên Runtime `1 -> 2/3 -> 4`):
-1. `NvM_Block_DemFreezeFrame_DataGroup_RAM[]` / `FreezeFrameMirrorBuffer[]` ([`Dem_Cfg.c: L262-L269`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L262-L269)) & `NvM_Block_DemEvent_DataGroup_RAM` / `EventMirrorBuffer` ([`Dem_Cfg.h: L59`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h#L59), [`NvM_Cfg.c: L113`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L113)): Vùng RAM Mirror trung gian giữa NvM và bộ nhớ Flash phi bốc hơi.
-2. `priMemFreezeFrameBuffer[]` ([`Dem.c: L213`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L213)): Vùng đệm RAM nội bộ lưu snapshot Freeze Frame (các giá trị cảm biến DID/PID), liên kết với `priMemEventBuffer[]` qua khóa `eventId`.
-3. `priMemEventBuffer[]` ([`Dem.c: L212`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L212)): Vùng đệm sơ cấp lưu trữ bản ghi sự kiện lỗi đã ghi nhận (`eventId`, `occurrence`, `eventStatusExtended`, `confirmationCounter`).
-4. `eventStatusBuffer[]` ([`Dem.c: L199`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L199)): Máy trạng thái 8-bit DTC Status Byte và các bộ đếm lỗi của từng sự kiện phục vụ Runtime.
+1. `NvM_Block_DemFreezeFrame_DataGroup_RAM[]` / `FreezeFrameMirrorBuffer[]` ([`Dem_Cfg.c: L262-L269`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L262-L269)) & `NvM_Block_DemEvent_DataGroup_RAM` / `EventMirrorBuffer` ([`Dem_Cfg.h: L59`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h#L59), [`NvM_Cfg.c: L113`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L113)): Vùng RAM Mirror trung gian giữa NvM và bộ nhớ Flash phi bốc hơi.
+2. `priMemFreezeFrameBuffer[]` ([`Dem.c: L213`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L213)): Vùng đệm RAM nội bộ lưu snapshot Freeze Frame (các giá trị cảm biến DID/PID), liên kết với `priMemEventBuffer[]` qua khóa `eventId`.
+3. `priMemEventBuffer[]` ([`Dem.c: L212`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L212)): Vùng đệm sơ cấp lưu trữ bản ghi sự kiện lỗi đã ghi nhận (`eventId`, `occurrence`, `eventStatusExtended`, `confirmationCounter`).
+4. `eventStatusBuffer[]` ([`Dem.c: L199`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L199)): Máy trạng thái 8-bit DTC Status Byte và các bộ đếm lỗi của từng sự kiện phục vụ Runtime.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 3 PHA KHỞI TẠO & PHỤC HỒI 4 VÙNG NHỚ RAM DEM (BẢN ĐỒ THU NHỎ CỦA CHUỖI HÀM)     │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [PHA 1: CẤP PHÁT & THIẾT LẬP MẶC ĐỊNH (Pre-OS)]                                                │
-│    • EcuM_AL_DriverInitOne() -> Dem_PreInit()                                                    │
-│    • Khóa operationCycleStateList[] = END; đặt eventStatusBuffer[] = 0x50; demState = PREINIT    │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [PHA 2 - BƯỚC 1: KÉO DỮ LIỆU TỪ FLASH LÊN VÙNG 1 (NvM RAM Mirror)]                             │
-│    • NvM_ReadAll() -> NvM_MainFunction() (ReadAllInit -> ReadAllMain)                            │
-│    • MemIf_Read() -> Fee_Read() -> Fls_Read() kéo Flash lên FreezeFrameMirrorBuffer[] &          │
-│      EventMirrorBuffer (NvM_Block_DemEvent_DataGroup_RAM)                                        │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [PHA 2 - BƯỚC 2: ĐỔ SANG VÙNG 2 & 3, HÒA NHẬP VÀO VÙNG 4 (Dem_Init)]                           │
-│    • Dem_Init() -> copyNvmMirror() nạp Vùng 2 (priMemFreezeFrameBuffer[]) & Vùng 3 (priMemEvent) │
-│    • mergeEventStatusRec() hòa nhập cờ lịch sử từ Vùng 3 vào Vùng 4 (eventStatusBuffer[])        │
-│    • demState = DEM_INITIALIZED                                                                  │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [PHA 3: MỞ KHÓA CHU KỲ NỔ MÁY & CHUẨN HÓA CỜ RUNTIME]                                          │
-│    • Dem_SetOperationCycleState(DEM_IGNITION, DEM_CYCLE_STATE_START) -> setOperationCycleState() │
-│    • Bật operationCycleStateList[DEM_IGNITION] = START; xóa Bit 1, dựng Bit 6 -> Sẵn sàng nhận!  │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: KHỞI TẠO & PHỤC HỒI 4 VÙNG NHỚ RAM DEM (PRE-OS -> STARTUP -> RUNTIME)      │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / CONTEXT (CALL #)      │ FLOW TỔNG QUAN & BIẾN ĐỔI 4 VÙNG NHỚ RAM DEM                      │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ Pre-OS (main -> EcuM_Init)   │ EcuM_AL_DriverInitOne() -> Dem_PreInit() (Dem.c:L2379)            │
+│   [Pha 1 — Startup I]        │   ├─► Khóa operationCycleStateList[] = DEM_CYCLE_STATE_END        │
+│                              │   └─► eventStatusBuffer[] = 0x50; demState = DEM_PREINITIALIZED   │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ SchM_Startup (Post-OS Init)  │ EcuM_AL_DriverInitTwo() -> NvM_ReadAll() (gài cờ NVM_READ_ALL)    │
+│   [Pha 2a — Call #1]         │   └─► SchM_RunMemory() Call #1: ReadAllInit() quét BlockDescriptor│
+│                              │                                                                   │
+│ SchM_Startup (Polling Loop)  │ EcuM.c:L307-L323 lặp Schedule() + SchM_RunMemory() [Call #2..#N]: │
+│   [Pha 2a — Call #2..#N]     │   └─► ReadAllMain -> MemIf_Read -> Fee_Read -> Fls_Read()         │
+│                              │       kéo Flash lên Vùng 1 (FreezeFrameMirrorBuffer / EventMirror)│
+│                              │                                                                   │
+│ SchM_Startup (Sau ReadAll)   │ EcuM_AL_DriverInitThree() -> Dem_Init() (Dem.c:L2459)             │
+│   [Pha 2b — Startup II]      │   ├─► copyNvmMirror() đổ Vùng 1 -> Vùng 2 & 3 (priMem*Buffer[])   │
+│                              │   └─► mergeEventStatusRec() hòa nhập Vùng 4 -> DEM_INITIALIZED    │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TaskApp (1000ms Runtime)     │ Dem_Test() -> Dem_SetOperationCycleState(DEM_IGNITION, START)     │
+│   [Pha 3 — Mở chu kỳ]        │   └─► setOperationCycleState() bật START, xóa Bit 1, dựng Bit 6 ✔ │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
 
 Dưới đây là chuỗi gọi hàm *Function-Call-Function* tinh gọn, tập trung theo dõi sự biến đổi trạng thái của các vùng nhớ RAM này từ lúc cấp nguồn vi điều khiển đến khi mở khóa chu kỳ nổ máy:
+
+> 📁 **File tham chiếu trong luồng:** [`Dem.c`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c) | [`NvM.c`](../../as/com/as.infrastructure/memory/NvM/NvM.c) | [`NvM_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c) | [`MemIf.c`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c) | [`Fee.c`](../../as/com/as.infrastructure/memory/Fee/Fee.c) | [`Fls.c`](../../as/com/as.infrastructure/arch/posix/mcal/Fls.c) | [`Dem_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c) | [`Dem_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h) | [`nvm_test.c`](../../as/com/as.application/common/test/nvm_test.c)
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -1340,107 +1969,107 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* tinh gọn, tập 
   PHA 1: CẤP PHÁT & THIẾT LẬP MẶC ĐỊNH BỘ ĐỆM RAM (Pre-OS - Dem_PreInit)
 ==================================================================================================
 
+─── [CONTEXT: Pre-OS (main -> EcuM_Init -> EcuM_AL_DriverInitOne) | Khởi tạo RAM & khóa Cycle] ─
+
 1. [CẤP PHÁT KHE CẮM & GÁN TRẠNG THÁI KHỞI THỦY]
    - Trong giai đoạn khởi động tiền hệ điều hành (`EcuM_AL_DriverInitOne`), hệ thống gọi:
-   ──► Gọi: [`Dem_PreInit();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2337)
+   ──► Gọi: Dem_PreInit(); (Dem.c:L2379)
    - Tác động lên các vùng nhớ:
-     * operationCycleStateList[i] = DEM_CYCLE_STATE_END; ([`Dem.c: L2351`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2351))
+     * operationCycleStateList[i] = DEM_CYCLE_STATE_END; (Dem.c:L2393)
        ──► Thiết lập điều kiện bảo vệ ban đầu: Toàn bộ chu kỳ vận hành ở trạng thái kết thúc (END), DEM sẽ từ chối mọi sự kiện báo lỗi phát ra trước khi chu kỳ được kích hoạt (returnCode = E_NOT_OK).
-     * eventStatusBuffer[DEM_MAX_NUMBER_EVENT] ([`Dem.c: L2354-L2364`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2354-L2364)):
+     * eventStatusBuffer[DEM_MAX_NUMBER_EVENT] (Dem.c:L2397-L2406):
        - Ánh xạ sự kiện: eventId = DEM_EVENT_ID_AIRBAG_FAILED (2) (từ EventParameterList trong Dem_Cfg.c: L127).
        - Xóa trắng bộ đếm: faultDetectionCounter = 0; occurrence = 0; confirmationCounter = 0;
        - Thiết lập 8-bit DTC Status Byte mặc định:
          eventStatusExtended = DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE | DEM_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR;
          👉 Giá trị khởi thủy là 0x50 (0b01010000 theo ISO 14229-1: Bit 4 = 1, Bit 6 = 1).
-     * preInitFreezeFrameBuffer[] ([`Dem.c: L2386-L2394`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2386-L2394)): memset toàn bộ về 0.
-     * Cập nhật máy trạng thái DEM: demState = DEM_PREINITIALIZED; ([`Dem.c: L2409`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2409)).
+     * preInitFreezeFrameBuffer[] (Dem.c:L2428-L2436): Xóa trắng các trường về 0.
+     * Cập nhật máy trạng thái DEM: demState = DEM_PREINITIALIZED; (Dem.c:L2451).
    ◄── Trả về (Return): void.
 
 ==================================================================================================
   PHA 2: NẠP DỮ LIỆU TỪ FLASH & KHÔI PHỤC LỊCH SỬ LỖI LÊN RAM (Memory Stack & Dem_Init)
 ==================================================================================================
 
+─── [CONTEXT: TASK(SchM_Startup) — EcuM_StartupTwo Polling Loop (Call #1..#N) | NvM_ReadAll] ─────
+
 2. [BƯỚC 1: KÍCH HOẠT VÀ NẠP FLASH LÊN RAM MIRROR NVM QUA NVM_READALL & READALLINIT]
    - Sau khi RTOS khởi động, tác vụ khởi tạo BSW gọi:
-   ──► Gọi: [`NvM_ReadAll();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1392)
+   ──► Gọi: NvM_ReadAll(); (NvM.c:L1392)
    - **Bản chất 3 nhịp (3 giai đoạn) bất đồng bộ của chu trình ReadAll:**
      * **Nhịp 1 (Kích hoạt yêu cầu):**
        `NvM_ReadAll()` chỉ gài cờ yêu cầu `AdminMultiReq.state = NVM_READ_ALL` và `AdminMultiBlock.ErrorStatus = NVM_REQ_PENDING` rồi trả về `void` ngay lập tức (không đọc trực tiếp Flash).
      * **Nhịp 2 (Khởi tạo danh sách đọc - ReadAllInit):**
-       ──► Gọi: [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887)
+       ──► Gọi: NvM_MainFunction() (NvM.c:L1887)
            - Nhiệm vụ: Kiểm tra máy trạng thái đang ở `NVM_READ_ALL`, kích hoạt hàm khởi tạo đọc.
-           ──► Gọi: [`ReadAllInit()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L605)
+           ──► Gọi: ReadAllInit() (NvM.c:L605)
                - Nhiệm vụ: Duyệt toàn bộ bảng `BlockDescriptorList[]`.
-               - Lọc các khối có `.SelectBlockForReadall = True` ([`NvM_Cfg.c: L204-L315`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L204-L315), trong đó có `DemHealing`, `DemEvent`, 5 khối `DemFreezeFrame` cùng các khối hệ thống khác).
-               - Gán `AdminBlockTable->BlockState = BLOCK_STATE_MEMIF_REQ;` ([`NvM.c: L634`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L634)) và `ErrorStatus = NVM_REQ_PENDING;` ([`NvM.c: L633`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L633)).
+               - Lọc các khối có `.SelectBlockForReadall = True` (NvM_Cfg.c:L204-L315, trong đó có `DemHealing`, `DemEvent`, 5 khối `DemFreezeFrame` cùng các khối hệ thống khác).
+               - Gán `AdminBlockTable->BlockState = BLOCK_STATE_MEMIF_REQ;` (NvM.c:L634) và `ErrorStatus = NVM_REQ_PENDING;` (NvM.c:L633).
            ◄── Trả về (Return): `TRUE` (`needsProcessing`) về `NvM_MainFunction()` để chuyển sang Nhịp 3.
      * **Nhịp 3 (Thực thi đọc Flash nền - ReadAllMain):**
        Trong các chu kỳ tiếp theo của `NvM_MainFunction()`, tiến trình đọc bất đồng bộ được thực hiện qua chuỗi gọi hàm:
-       ──► Gọi: [`ReadAllMain();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1195)
+       ──► Gọi: ReadAllMain(); (NvM.c:L1195)
            - Nhiệm vụ: Quét tuần tự các khối có trạng thái `BLOCK_STATE_MEMIF_REQ`.
-           ──► Gọi: [`DriveBlock(&NvM_Config.BlockDescriptor[currBlockIndex], ...);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L696)
+           ──► Gọi: `DriveBlock(&NvM_Config.BlockDescriptor[AdminMultiReq.currBlockIndex], &AdminBlock[AdminMultiReq.currBlockIndex], NULL, false, true, false);` (NvM.c:L1212-L1216 -> NvM.c:L696)
                - Nhiệm vụ: Điều phối trạng thái đọc khối và nạp lệnh xuống tầng trừu tượng bộ nhớ.
-               ──► Gọi: [`MemIf_Read(bPtr->NvramDeviceId, BlockNumber, 0, Nvm_WorkBuffer, length);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c#L32)
-                   ──► Gọi: [`Fee_Read();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1480-L1511)
-                       - Nhiệm vụ: Kiểm tra tham số, lưu `CurrentJob.Read`, bật cờ `AdminFls.pendingJob |= PENDING_READ_JOB` ([`Fee.c: L1508`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1508)) rồi trả về `E_OK` ngay.
-                   ──► Chu kỳ nền: `Fee_MainFunction()` $\rightarrow$ `Reading()` ([`Fee.c: L861`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L861))
-                       - Nhiệm vụ: Gọi macro `FLS_READ(...)` ([`Fee.c: L132, L146`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L132)) ánh xạ tới `Fls_Read()`.
-                       ──► Gọi: [`Fls_Read();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L308) *(STM32F1: `L308` | POSIX/QEMU: [`Fls.c: L859`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L859))*
+               ──► Gọi: `MemIf_Read(bPtr->NvramDeviceId, BLOCK_BASE_AND_SET_TO_BLOCKNR(bPtr->NvBlockBaseNumber, setNumber), 0, Nvm_WorkBuffer, length)` (trả về `rv`, NvM.c:L796-L800 -> MemIf.c:L32)
+                   ──► Gọi: `Fee_Read(BlockNumber, BlockOffset, DataBufferPtr, Length);` (MemIf.c:L37 -> Fee.c:L1480-L1511)
+                       - Nhiệm vụ: Kiểm tra tham số, lưu `CurrentJob.Read`, bật cờ `AdminFls.pendingJob |= PENDING_READ_JOB` (Fee.c:L1508) rồi trả về `E_OK` ngay.
+                   ──► Chu kỳ nền: `Fee_MainFunction()` $\rightarrow$ `Reading()` (Fee.c:L861)
+                       - Nhiệm vụ: Gọi macro `FLS_READ(...)` (Fee.c:L132) ánh xạ tới `Fls_Read()`.
+                       ──► Gọi: Fls_Read(); (Fls.c:L308) *(STM32F1: `L308` | POSIX/QEMU: Fls.c:L859)*
                        - Nhiệm vụ: Tuần tự kéo dữ liệu từ Flash vào các vùng RAM Mirror trung gian:
-                         * `NvM_Block_DemFreezeFrame_DataGroup_RAM[]` (trỏ bởi `FreezeFrameMirrorBuffer[]` trong [`Dem_Cfg.c: L262-L269`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L262-L269)).
-                         * `NvM_Block_DemEvent_DataGroup_RAM` (trỏ bởi `EventMirrorBuffer` trong [`Dem_Cfg.h: L59`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h#L59)).
+                         * `NvM_Block_DemFreezeFrame_DataGroup_RAM[]` (trỏ bởi `FreezeFrameMirrorBuffer[]` trong Dem_Cfg.c:L262-L269).
+                         * `NvM_Block_DemEvent_DataGroup_RAM` (trỏ bởi `EventMirrorBuffer` trong Dem_Cfg.h:L59).
    ◄── Trả về (Return): void (NvM xử lý đọc bất đồng bộ trong nền cho đến khi hoàn tất `AdminMultiBlock.ErrorStatus = NVM_REQ_OK`).
        │
        ▼
+─── [CONTEXT: TASK(SchM_Startup) — EcuM_AL_DriverInitThree (sau ReadAll xong) | Dem_Init()] ─────
 3. [BƯỚC 2: SAO CHÉP VÀO RAM NỘI BỘ DEM & HÒA NHẬP TRẠNG THÁI TẠI DEM_INIT]
    - Sau khi NvM nạp xong toàn bộ Flash lên RAM Mirror, hệ thống gọi:
-   ──► Gọi: [`Dem_Init();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2417)
+   ──► Gọi: Dem_Init(); (Dem.c:L2459)
    - Tác động lên các vùng nhớ:
      * Khôi phục Freeze Frame RAM nội bộ (Cơ chế Đệm Đôi):
-       ──► Gọi: [`copyNvmMirror(FreezeFrameBlockId[i], (uint8 *)&priMemFreezeFrameBuffer[i], (const uint8 *)FreezeFrameMirrorBuffer[i], sizeof(FreezeFrameRecType));`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2436)
+       ──► Gọi: `copyNvmMirror(FreezeFrameBlockId[i], (uint8 *)&priMemFreezeFrameBuffer[i], (const uint8 *)FreezeFrameMirrorBuffer[i], sizeof(FreezeFrameRecType));` (Dem.c:L2478)
        👉 Dữ liệu snapshot từ RAM Mirror của NvM được sao chép sang priMemFreezeFrameBuffer[] nội bộ của DEM.
      * Khôi phục Event Memory RAM nội bộ từ NvM RAM Mirror:
-       ──► Gọi: [`copyNvmMirror(EventBlockId, (uint8*)priMemEventBuffer, (const uint8*)EventMirrorBuffer, sizeof(priMemEventBuffer));`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2488)
+       ──► Gọi: copyNvmMirror(EventBlockId, (uint8*)priMemEventBuffer, (const uint8*)EventMirrorBuffer, sizeof(priMemEventBuffer)); (Dem.c:L2488)
        👉 Dữ liệu hồ sơ lỗi (`eventId`, `occurrence`, `eventStatusExtended`, `confirmationCounter`) từ `EventMirrorBuffer` được sao chép sang `priMemEventBuffer[]`.
      * Hòa nhập cờ trạng thái lỗi lịch sử vào eventStatusBuffer[]:
-       ──► Gọi: [`mergeEventStatusRec(&priMemEventBuffer[i]);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L672)
+       ──► Gọi: `mergeEventStatusRec(&priMemEventBuffer[i]);` (Dem.c:L684 / L2532)
        - eventStatusRecPtr->occurrence += eventRec->occurrence; (Khôi phục số lần lỗi xuất hiện trong quá khứ).
        - eventStatusRecPtr->eventStatusExtended |= (eventRec->eventStatusExtended & (DEM_PENDING_DTC | DEM_CONFIRMED_DTC | DEM_WARNING_INDICATOR_REQUESTED));
          👉 Khôi phục cờ Bit 2 (Pending), Bit 3 (Confirmed), Bit 7 (Đèn cảnh báo taplo) và `confirmationCounter` đã ghi nhận trong Flash từ trước!
-     * Đồng bộ ghi ngược khi có thay đổi (Run-time / ClearDTC):
-       ──► Trigger: `storeEventEvtMem()` ([`Dem.c: L1376`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1376)) hoặc `deleteEventPriMem()` ([`Dem.c: L1353`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1353))
-           - Nhiệm vụ: Đặt `EventIsModified = TRUE;` khi `priMemEventBuffer[]` thay đổi.
-       ──► Gọi: [`Dem_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2625-L2626)
-           - Nhiệm vụ: Kiểm tra `if (EventIsModified)` trong chu kỳ nền.
-           ──► Gọi: [`storeEventRecPerMem(EventBlockId)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1646)
-               - Nhiệm vụ: So sánh `memcmp()`, nếu khác `EventMirrorBuffer` thì gọi `writeNvmMirror()` đẩy bản mới xuống Flash.
-     * Cập nhật máy trạng thái DEM: demState = DEM_INITIALIZED; ([`Dem.c: L2545`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2545)).
+     * Cập nhật máy trạng thái DEM: demState = DEM_INITIALIZED; (Dem.c:L2593).
    ◄── Trả về (Return): void.
 
 ==================================================================================================
   PHA 3: MỞ KHÓA CHU KỲ NỔ MÁY & CHUẨN HÓA CỜ RAM (Operation Cycle START)
 ==================================================================================================
 
+─── [CONTEXT: TaskApp (1000ms Test) / BswM (Production) | Mở cổng DEM_IGNITION = START] ──────────
+
 4. [KÍCH HOẠT CHU KỲ VẬN HÀNH IGNITION & THIẾT LẬP LẠI CỜ TRẠNG THÁI CHU KỲ MỚI]
    - Bối cảnh & Chủ thể kích hoạt:
      * Trên xe thương mại: Module quản lý chế độ ECU (`BswM` hoặc `EcuM`) phát hiện tín hiệu khóa điện KL15 (Ignition ON 12V).
-     * Trong môi trường thử nghiệm: Hàm [`Dem_Test();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L207) đóng vai tài xế bật khóa điện ảo.
-   ──► Gọi: [`Dem_SetOperationCycleState(DEM_IGNITION, DEM_CYCLE_STATE_START);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2716)
+     * Trong môi trường thử nghiệm: Hàm Dem_Test(); (nvm_test.c:L207) đóng vai tài xế bật khóa điện ảo.
+   ──► Gọi: `Dem_SetOperationCycleState(DEM_IGNITION,DEM_CYCLE_STATE_START);` (nvm_test.c:L207 -> định nghĩa tại Dem.c:L2772)
        - Chức năng: Là API chuẩn của BSW DEM tiếp nhận yêu cầu thay đổi trạng thái chu kỳ vận hành.
-       - Kiểm tra điều kiện tiên quyết: Xác thực module DEM đã hoàn tất khởi tạo (`demState == DEM_INITIALIZED` tại [`Dem.c: L2723`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2723)), nếu chưa khởi tạo sẽ báo lỗi `DEM_E_UNINIT` và trả về `E_NOT_OK`.
+       - Kiểm tra điều kiện tiên quyết: Xác thực module DEM đã hoàn tất khởi tạo (`demState == DEM_INITIALIZED` tại Dem.c:L2776), nếu chưa khởi tạo sẽ báo lỗi `DEM_E_UNINIT` và trả về `E_NOT_OK`.
        - Điều phối thực thi: Chuyển tiếp thực hiện 2 hàm nội bộ bên dưới:
-       ──► Gọi: [`setOperationCycleState(DEM_IGNITION, DEM_CYCLE_STATE_START);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2267)
+       ──► Gọi: `setOperationCycleState(operationCycleId, cycleState);` (tương đương `DEM_IGNITION, DEM_CYCLE_STATE_START`) (Dem.c:L2778 -> định nghĩa tại Dem.c:L2309)
            - Chức năng: Trực tiếp thay đổi biến trạng thái chu kỳ và thiết lập lại các cờ kiểm tra của chu kỳ mới trên RAM.
            * Cập nhật trạng thái chu kỳ vận hành:
-             `operationCycleStateList[DEM_IGNITION] = DEM_CYCLE_STATE_START;` ([`Dem.c: L2276`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2276))
-             👉 Thiết lập điều kiện tiên quyết bắt buộc tại [`Dem.c: L1917`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1917): Cho phép hàm `handleEvent()` tiếp nhận và xử lý các sự kiện báo lỗi từ Application SWC (nếu chu kỳ chưa ở trạng thái `START`, hàm `handleEvent()` sẽ từ chối tiếp nhận và trả về mã lỗi `E_NOT_OK`).
+             `operationCycleStateList[operationCycleId] = cycleState;` (tương đương đặt phần tử `DEM_IGNITION` bằng `DEM_CYCLE_STATE_START`) (Dem.c:L2318)
+             👉 Thiết lập điều kiện tiên quyết bắt buộc tại Dem.c:L1959: Cho phép hàm `handleEvent()` tiếp nhận và xử lý các sự kiện báo lỗi từ Application SWC (nếu chu kỳ chưa ở trạng thái `START`, hàm `handleEvent()` sẽ từ chối tiếp nhận và trả về mã lỗi `E_NOT_OK`).
            * Quét toàn bộ `eventStatusBuffer[]` của các sự kiện gắn với chu kỳ `DEM_IGNITION`:
-             - `eventStatusBuffer[i].eventStatusExtended &= ~DEM_TEST_FAILED_THIS_OPERATION_CYCLE;` ([`Dem.c: L2280`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2280))
+             - `eventStatusBuffer[i].eventStatusExtended &= (Dem_EventStatusExtendedType)~DEM_TEST_FAILED_THIS_OPERATION_CYCLE;` (Dem.c:L2322)
                👉 Xóa Bit 1: Xác nhận bắt đầu chu kỳ nổ máy mới, chưa có bài kiểm tra nào bị trượt (Fail) trong chu kỳ này.
-             - `eventStatusBuffer[i].eventStatusExtended |= DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE;` ([`Dem.c: L2281`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2281))
+             - `eventStatusBuffer[i].eventStatusExtended |= DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE;` (Dem.c:L2323)
                👉 Dựng Bit 6: Đánh dấu bài kiểm tra của các Diagnostic Monitor chưa hoàn thành trong chu kỳ mới này.
-       ──► Gọi: [`handleAging(DEM_IGNITION, DEM_CYCLE_STATE_START);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2173)
-           - Chức năng: Xử lý bộ đếm tự phục hồi / lão hóa lỗi (Aging / Healing Counter) cho các sự kiện không còn xuất hiện lỗi trong các chu kỳ vận hành tiếp theo.
+       ──► Gọi: `(void)handleAging(operationCycleId, cycleState);` (tương đương `DEM_IGNITION, DEM_CYCLE_STATE_START`) (Dem.c:L2779 -> định nghĩa tại Dem.c:L2214)
+           - Chức năng: Với tham số `DEM_CYCLE_STATE_START`, hàm rơi vào `case DEM_CYCLE_STATE_START: break;` (Dem.c:L2224-L2225) và thoát ngay không xử lý gì (bộ đếm Aging/Healing chỉ chạy khi kết thúc chu kỳ `DEM_CYCLE_STATE_END`).
    ◄── Trả về (Return): E_OK (Chu kỳ vận hành IGNITION chính thức hoạt động, mở quyền cho các Diagnostic Monitor báo cáo lỗi).
 
 ==================================================================================================
@@ -1448,9 +2077,9 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* tinh gọn, tập 
 ==================================================================================================
 
 ┌───────────────────────────────────────┬───────────────────────────┬────────────────────────────────────────────┐
-│ VÙNG NHỚ / BIẾN CỐT LÕI               │ TRẠNG THÁI TRƯỚC TẦNG 0   │ Ý NGHĨA KỸ THUẬT CHO TẦNG 0 TIẾP THEO       │
+│ VÙNG NHỚ / BIẾN CỐT LÕI               │ TRẠNG THÁI TRƯỚC TẦNG 0   │ Ý NGHĨA KỸ THUẬT CHO TẦNG 0 TIẾP THEO      │
 ├───────────────────────────────────────┼───────────────────────────┼────────────────────────────────────────────┤
-│ demState                              │ DEM_INITIALIZED           │ Cho phép Dem_GetEventStatus & Dem_Report... │
+│ demState                              │ DEM_INITIALIZED           │ Cho phép Dem_GetEventStatus & Dem_Report...│
 │ operationCycleStateList[DEM_IGNITION] │ DEM_CYCLE_STATE_START     │ Mở cổng cho handleEvent() tiếp nhận lỗi    │
 │ eventStatusBuffer[AIRBAG].Bit 1       │ 0 (Test Not Failed Cycle) │ Thỏa mãn if (DEM_FAILED_THIS_CYCLE != stat)│
 │ priMemFreezeFrameBuffer[]             │ Sẵn sàng / Đã nạp Flash   │ Chuẩn bị chụp thêm dữ liệu mới nếu có lỗi  │
@@ -1463,43 +2092,47 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* tinh gọn, tập 
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Tính chất vật lý Flash & Wear Leveling (chủ đạo):** `Fee` ghi nối tiếp nên địa chỉ vật lý thay đổi liên tục, không thể đọc thẳng bằng địa chỉ cố định; đồng thời Flash không ghi đè trực tiếp và quá chậm so với RAM.<br>• **An toàn dữ liệu:** Cần kiểm tra tính toàn vẹn (`CRC16`) trước khi `DEM` sử dụng để tránh nạp dữ liệu lỗi do sụt nguồn giữa chừng. |
-| **2. Cách các chặng giải quyết** | • **Chặng 1 — Tìm vị trí & đọc thô (`Fee` + `Fls`):** Lúc Startup, `Fee_MainFunction()` chạy `StartupReadBlockAdmin()` ([`Fee.c: L702-L816`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L702-L816)) tìm `BlockDataAddress` mới nhất; sau đó `Fee_Read()` kích `Fls_Read()` đọc từng chunk 8 bytes.<br>• **Chặng 2 — Kiểm tra `CRC16` lên RAM Mirror (`NvM_ReadAll`):** `NvM` nạp dữ liệu vào `.RamBlockDataAddress` và kiểm tra `CRC16` (nếu hỏng thì thay bằng giá trị mặc định `RomBlockDataAdress` trên Flash `.rodata`).<br>• **Chặng 3 — Bàn giao sang `DEM` (`Dem_Init`):** Chỉ sau khi `NvM_ReadAll()` báo xong tại [`EcuM.c: L307-L323`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323), `Dem_Init()` mới gọi `copyNvmMirror()` và `mergeEventStatusRec()` đổ dữ liệu vào `priMemFreezeFrameBuffer[]`, `priMemAgingBuffer[]`, `priMemEventBuffer[]` và `eventStatusBuffer[]`. |
+| **1. Nguyên nhân chủ đạo** | • **Tính chất vật lý Flash & Wear Leveling (chủ đạo):** `Fee` ghi nối tiếp nên địa chỉ vật lý thay đổi liên tục, Flash quá chậm so với RAM và cần kiểm tra `CRC16` $\Rightarrow$ phải tách tầng quét tìm (`Fee`/`Fls`) và kéo sẵn lên `RAM Mirror` (`NvM`) trước khi dùng.<br>• **Tách dịch vụ dùng chung vs Nghiệp vụ riêng:** `NvM_ReadAll()` là hạ tầng đọc Flash chung cho nhiều module (`Time`, `FingerPrint`, `Config`, `DEM`...), không được phép dính cấu trúc nội bộ của riêng `DEM` $\Rightarrow$ không thể gộp Chặng 2 (`NvM`) vào Chặng 3 (`Dem_Init`). |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Tìm vị trí & đọc thô (`Fee` + `Fls`):** Lúc Startup, `Fee_MainFunction()` chạy `StartupReadBlockAdmin()` ([`Fee.c: L702-L816`](../../as/com/as.infrastructure/memory/Fee/Fee.c#L702-L816)) tìm `BlockDataAddress` mới nhất; sau đó `Fee_Read()` kích `Fls_Read()` đọc từng chunk 8 bytes.<br>• **Chặng 2 — Kiểm tra `CRC16` lên RAM Mirror (`NvM_ReadAll`):** `NvM` nạp dữ liệu vào `.RamBlockDataAddress` và kiểm tra `CRC16` (nếu hỏng thì thay bằng giá trị mặc định `RomBlockDataAdress` trên Flash `.rodata`).<br>• **Chặng 3 — Bàn giao sang `DEM` (`Dem_Init`):** Chỉ sau khi `NvM_ReadAll()` báo xong tại [`EcuM.c: L307-L323`](../../as/com/as.infrastructure/system/EcuM/EcuM.c#L307-L323), `Dem_Init()` mới gọi `copyNvmMirror()` và `mergeEventStatusRec()` đổ dữ liệu vào `priMemFreezeFrameBuffer[]`, `priMemAgingBuffer[]`, `priMemEventBuffer[]` và `eventStatusBuffer[]`. |
 | **3. Lợi ích đạt được** | • **Khôi phục đúng lịch sử lỗi sau mất nguồn:** Luôn tìm được bản ghi mới nhất và tự fallback về ROM mặc định nếu Flash bị lỗi.<br>• **Tách rời tốc độ đọc/ghi:** Trong suốt lúc xe chạy, `DEM` thao tác với `Status Byte`, `Freeze Frame` và `Aging` ở tốc độ RAM thay vì chạm Flash. |
 
 > 📖 **Chỉ Dẫn Đọc Bổ Trợ (Prerequisite Citations):**
-> - **Cơ chế ghi bền vững xuống Flash vật lý (GIAI ĐOẠN 3):** Xem **[Mục 5: Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)](#5-ngăn-xếp-bộ-nhớ-phi-bốc-hơi-memory-stack-nvm-memif-fee-fls)** để nắm rõ cách NvM nạp job vào hàng đợi và Fee hoán đổi Virtual Sectors.
+> - **Cơ chế ghi bền vững xuống Flash vật lý (GIAI ĐOẠN 3):** Xem lại **[Mục 4: Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)](#4-ngăn-xếp-bộ-nhớ-phi-bốc-hơi-memory-stack-nvm-memif-fee-fls)** để đối chiếu cách NvM nạp job vào hàng đợi và Fee hoán đổi Virtual Sectors.
 > - **Giao thức Tester truy vấn/xóa mã lỗi qua CAN (GIAI ĐOẠN 4 & 5):** Xem **[Mục 2.4 (Dịch Vụ UDS 0x19 & 0x14)](#24-dịch-vụ-0x19--0x14-read--clear-dtc-information)** và **[Mục 3 (Kiến Trúc Module DCM: DSL, DSD, DSP)](#3-module-dcm-diagnostic-communication-manager-dsl-dsd-dsp)**.
 
 ---
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│     TỔNG QUAN 4 GIAI ĐOẠN LUỒNG BÁO LỖI TÚI KHÍ AIRBAG_FAILED (TỪ SWC ĐẾN FLASH & UDS 0x19/0x14) │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Giai đoạn 1: SWC Báo Lỗi & Lọc Rung (Pre-Debouncing)]                                         │
-│    • Dem_Test() mở chu kỳ DEM_IGNITION -> gọi Dem_ReportErrorStatus(AIRBAG_FAILED, FAILED)       │
-│    • handleEvent() kiểm tra rào chắn OperationCycle -> chạy preDebounceCounterBased()            │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 2: Chuyển Cờ Status Byte, Chụp Snapshot & Cập Nhật RAM Nội Bộ]                      │
-│    • updateEventStatusRec(): bật Bit 0/1/2/5, gọi handleFaultConfirmation() (nâng Bit 3)         │
-│    • Chụp Freeze Frame (DID 0xFFFF) + Extended Data (Odometer 4B) -> priMemFreezeFrameBuffer[]   │
-│    • Cập nhật priMemEventBuffer[] -> bật cờ FFIsModified = TRUE & EventIsModified = TRUE         │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 3: Đồng Bộ Bất Đồng Bộ Xuống Flash Qua Memory Stack]                                │
-│    • Dem_MainFunction() -> storeFreezeFrameDataPerMem() & storeEventRecPerMem()                  │
-│    • writeNvmMirror() -> NvM_WriteBlock() -> MemIf -> Fee -> Fls ghi xuống Flash vật lý          │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 4: Tester Đọc / Xóa Lỗi Từ Xa Qua DCM (UDS 0x19 & 0x14)]                            │
-│    • Đọc DTC (0x19 0x02): DspUdsReadDtcInformation() -> Dem_SetDTCFilter() / Dem_GetNextFiltered │
-│    • Xóa DTC (0x14):      DspUdsClearDiagnosticInformation() -> Dem_ClearDTC() (xóa RAM & NvM)   │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: LUỒNG BÁO LỖI AIRBAG_FAILED (SWC -> DEM -> FLASH -> UDS 0x19 / 0x14)       │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TASK / ISR (CALL #)          │ FLOW TỔNG QUAN & CHUYỂN ĐỔI TRẠNG THÁI                            │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TaskApp (1000ms Test)        │ Dem_Test() -> Dem_ReportErrorStatus(AIRBAG_FAILED, FAILED)        │
+│   [Giai đoạn 1 & 2]          │   ├─► handleEvent() -> preDebounceCounterBased()                  │
+│                              │   ├─► updateEventStatusRec() (Bit 0/1/2/5; Bit 3 sau 8 chu kỳ)    │
+│                              │   ├─► Lưu RAM: priMemEventBuffer[] & priMemFreezeFrameBuffer[]    │
+│                              │   └─► Gọi ngay storeFreezeFrameDataPerMem() (Dem.c:L1793):        │
+│                              │        • Fast-Path (NvM rảnh): gọi NvM_WriteBlock() NGAY!         │
+│                              │        • Busy-Path (NvM bận) : đặt FFIsModified = TRUE            │
+│                              │ ► Nhả CPU ngay (Runtime & UDS 0x19 đọc được từ RAM tức thì)       │
+│                              │                                                                   │
+│ SchM_BswService (Call #1)    │ Busy-Path: Dem_MainFunction() xếp hàng bù qua NvM_WriteBlock()    │
+│   [GĐ3 — t = 10ms]           │   *(Fast-Path: đã xếp ở TaskApp -> nhảy thẳng Call #2 tại Call #1)│
+│ SchM_BswService (Call #2)    │ runMemory() [cùng 1 nhịp 10ms]:                                   │
+│   [GĐ3 — t = 20ms]           │   NvM_Main -> Fee_Write (cờ) -> Fee_Main -> Fls_Write -> Chunk #1 │
+│ SchM_BswService (Call #3..#K)│ Fls_MainFunction() ghi tiếp từng chunk 8B (10ms/lần) &            │
+│   [GĐ3 — Chunking 8B]        │ 3 pha Fee: WriteAdminData() -> WriteData() -> WriteAdminId()      │
+│ SchM_BswService (Call #N..+2)│ #N: Fls xong mảnh cuối -> #N+1: Fee WriteAdminIdWait->FinishJob() │
+│   [GĐ3 — Chốt Job 3 nhịp]    │ #N+2: NvM_Main -> DriveBlock() -> ErrorStatus về NVM_REQ_OK ✔     │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ CAN RX ISR (Async Event)     │ Tester gửi 0x19 02 FF (Đọc) hoặc 0x14 FF FF FF (Xóa) -> Dcm RxBuf │
+│ SchM_BswService (Call tiếp)  │   • 0x19: Dcm_Main -> DspUdsReadDtcInformation() -> đọc RAM (0x59)│
+│   [Giai đoạn 4 — UDS]        │   • 0x14: Dcm_Main -> Dem_ClearDTC() (xóa RAM + đồng bộ NvM, 0x54)│
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
+
+> 📁 **File tham chiếu trong luồng:** [`nvm_test.c`](../../as/com/as.application/common/test/nvm_test.c) | [`tester.c`](../../as/com/as.application/common/test/tester.c) | [`Dem.c`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c) | [`Dem_IntEvtId.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_IntEvtId.h) | [`Dem_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h) | [`Dem_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c) | [`diag_app.c`](../../as/release/ascore/app/diag_app.c) | [`SchM.c`](../../as/com/as.infrastructure/system/SchM/SchM.c) | [`NvM.c`](../../as/com/as.infrastructure/memory/NvM/NvM.c) | [`MemIf.c`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c) | [`Fee.c`](../../as/com/as.infrastructure/memory/Fee/Fee.c) | [`CanIf_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c) | [`Dcm.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c) | [`Dcm_Dsd.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c) | [`Dcm_Dsp.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c) | [`Dcm_Dsl.c`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsl.c) | [`Dcm_Internal.h`](../../as/com/as.infrastructure/diagnostic/Dcm/inc/Dcm_Internal.h)
 
 Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi sự kiện báo lỗi túi khí `AIRBAG_FAILED` được phát từ Application SWC qua RTE vào DEM, lưu trữ snapshot Freeze Frame vào NvM Flash và được thiết bị chẩn đoán Diagnostic Tester truy vấn đọc/xóa qua DCM (UDS SID 0x19 và 0x14), được đối chiếu chi tiết theo từng Target Build:
 
@@ -1513,222 +2146,372 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
   GIAI ĐOẠN 1: TIẾP NHẬN BÁO LỖI TỪ SWC VÀ THUẬT TOÁN LỌC RUNG (Pre-Debouncing & Qualification)
 ==================================================================================================
 
+─── [CONTEXT: TaskApp (1000ms) | Chạy đồng bộ ~vài chục µs -> nhả CPU, không chờ Flash] ─────────
+
 1. [TẦNG 0: ĐIỂM KHỞI PHÁT THỜI GIAN THỰC & ĐIỀU KIỆN TIÊN QUYẾT BẮT BUỘC]
    a) Kích hoạt chu kỳ Task định kỳ:
       - Hệ điều hành RTOS kích hoạt tác vụ kiểm thử định kỳ 1000ms:
-      ──► Gọi: [`tester_nvm_1000ms_runnable();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L266) (từ bộ điều phối tác vụ [`tester.c: L61`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/tester.c#L61)).
-      ──► Gọi: [`Dem_Test();`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L203-L218)
+      ──► Gọi: tester_nvm_1000ms_runnable(); (nvm_test.c:L266) (từ bộ điều phối tác vụ tester.c:L61).
+      ──► Gọi: Dem_Test(); (nvm_test.c:L203-L218)
 
-   b) Ba điều kiện tiên quyết & logic kích hoạt bên trong [`Dem_Test()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L203-L218):
+   b) Ba điều kiện tiên quyết & logic kích hoạt bên trong Dem_Test() (nvm_test.c:L203-L218):
       • Bước 1: Đọc trạng thái lỗi hiện tại (Tránh spam lệnh vào BSW):
-        ──► Gọi: `Dem_GetEventStatus(DEM_EVENT_ID_AIRBAG_FAILED, &status);` ([`Dem.c: L2641`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2641))
-        - Nhiệm vụ: Đọc 8-bit DTC Status Byte hiện tại từ RAM `eventStatusBuffer[]` (đã được khởi tạo tại Giai đoạn 0A và nạp phục hồi từ Flash qua Giai đoạn 0B ở Mục 4.5.0) để kiểm tra máy trạng thái của Monitor trước khi ra quyết định tác động.
+        ──► Gọi: `Dem_GetEventStatus(DEM_EVENT_ID_AIRBAG_FAILED,&status);` (nvm_test.c:L206 -> định nghĩa tại Dem.c:L2684)
+        - Nhiệm vụ: Đọc 8-bit DTC Status Byte hiện tại từ RAM `eventStatusBuffer[]` (đã được khởi tạo tại Giai đoạn 0A và nạp phục hồi từ Flash qua Giai đoạn 0B ở Mục 5.5.0) để kiểm tra máy trạng thái của Monitor trước khi ra quyết định tác động.
 
-      • Bước 2: Kích hoạt chu kỳ vận hành Ignition (Xác thực điều kiện tiếp nhận lỗi):
-        ──► Gọi: `Dem_SetOperationCycleState(DEM_IGNITION, DEM_CYCLE_STATE_START);` ([`Dem.c: L2716`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2716))
-        - **Điều kiện tiên quyết bắt buộc:** Trong [`Dem.c: L1917, L1942-L1944`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1917), DEM kiểm tra nghiêm ngặt:
-          `if (operationCycleStateList[eventParam->EventClass->OperationCycleRef] == DEM_CYCLE_STATE_START)`
-          *Nếu chu kỳ nổ máy chưa bắt đầu (START), DEM sẽ lập tức trả về `returnCode = E_NOT_OK` và âm thầm vứt bỏ sự kiện (Silently Dropped)!* Toàn bộ thuật toán lọc rung, nhảy cờ DTC và lưu Flash sẽ bị tê liệt hoàn toàn.
-        - **Đối chiếu xe thương mại:** Trên xe thật, hàm này do `BswM` (BSW Mode Manager) hoặc `EcuM` gọi khi tài xế bật chìa khóa điện ON (chân KL15 có điện 12V). Trong môi trường thí nghiệm/test, `Dem_Test()` bắt buộc phải đóng vai tài xế "bật khóa điện ảo" bằng lệnh này!
+      • Bước 2: Kích hoạt chu kỳ vận hành Ignition:
+        ──► Gọi: `Dem_SetOperationCycleState(DEM_IGNITION,DEM_CYCLE_STATE_START);` (nvm_test.c:L207 -> định nghĩa tại Dem.c:L2772)
+        - Nhiệm vụ tại đây: Gọi `setOperationCycleState()` đặt phần tử `DEM_IGNITION` của `operationCycleStateList` bằng `DEM_CYCLE_STATE_START` (đồng thời xóa Bit 1 & dựng Bit 6 trên `eventStatusBuffer[]`) để **mở cổng** cho `handleEvent()` ở Bước 3 bên dưới.
+        - **Lưu ý thứ tự trong `nvm_test.c`:** `Dem_GetEventStatus()` ở Bước 1 (`L206`) đọc `status` **trước** khi `L207` xóa Bit 1, nên ở Bước 3 biến cục bộ `status` vẫn giữ trạng thái của chu kỳ trước.
+        - **Đối chiếu xe thương mại:** Trên xe thật, hàm này do `BswM` (BSW Mode Manager) hoặc `EcuM` gọi khi tài xế bật chìa khóa điện ON (chân KL15 có điện 12V), không đặt trong vòng lặp 1000ms như test harness `Dem_Test()`.
 
       • Bước 3: Kiểm tra điều kiện chu kỳ & Thuật toán vòng đời lỗi (Fault Lifecycle Engine):
-        `if (DEM_TEST_FAILED_THIS_OPERATION_CYCLE != status)`
+        `if(DEM_TEST_FAILED_THIS_OPERATION_CYCLE != status)` (nvm_test.c:L210)
         - **Chuẩn ISO 14229-1 Bit 1:** `testFailedThisOperationCycle` xác nhận lỗi đã từng xảy ra ít nhất 1 lần trong chu kỳ nổ máy này.
         - **Kịch bản kiểm thử 2 pha:**
           * Pha 1 (Lần chạy đầu khi chưa có Bit 1): Nhánh `if` thực thi, phát lệnh báo lỗi:
-            ──► Gọi: [`Dem_ReportErrorStatus(DEM_EVENT_ID_AIRBAG_FAILED, DEM_EVENT_STATUS_FAILED);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/test/nvm_test.c#L212)
+            ──► Gọi: `Dem_ReportErrorStatus(DEM_EVENT_ID_AIRBAG_FAILED,DEM_EVENT_STATUS_FAILED);` (nvm_test.c:L212 -> định nghĩa tại Dem.c:L2836)
           * Pha 2 (Lần chạy tiếp theo khi Bit 1 đã dựng): Nhánh `else` thực thi, phát lệnh:
-            `Dem_ReportErrorStatus(DEM_EVENT_ID_AIRBAG_FAILED, DEM_EVENT_STATUS_PASSED);`
-            (Mô phỏng chu trình **Tự lành lỗi / Fault Healing**: Kéo biến đếm Debounce ngược về -128, hạ cờ Bit 0 `testFailed = 0`, nhưng vẫn bảo lưu cờ Bit 1 và Bit 3 `confirmedDTC` trong Flash NvM!).
+            `Dem_ReportErrorStatus(DEM_EVENT_ID_AIRBAG_FAILED,DEM_EVENT_STATUS_PASSED);` (nvm_test.c:L216)
+            (Mô phỏng chu trình **Tự lành lỗi / Fault Healing**: Kéo biến đếm Debounce ngược về -128, hạ cờ Bit 0 `testFailed` về `0`, nhưng vẫn bảo lưu cờ Bit 1 và Bit 3 `confirmedDTC` trong Flash NvM!).
           │
           ▼
 2. [TẦNG 1: GIAO DIỆN CHUẨN DEM BSW & KIỂM TRA TRẠNG THÁI KHỞI TẠO]
-   a) [`Dem_SetEventStatus(eventId, eventStatus)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2584-L2602) (hoặc [`Dem_ReportErrorStatus()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2780-L2805)):
-      - Nhiệm vụ: Xác thực `demState == DEM_INITIALIZED` (DEM đã được BSW Scheduler khởi tạo).
-      - Tham số: `eventId = DEM_EVENT_ID_AIRBAG_FAILED` ([`Dem_IntEvtId.h: L25`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_IntEvtId.h#L25)), `eventStatus = DEM_EVENT_STATUS_FAILED`.
-      ──► Gọi: `handleEvent(eventId, eventStatus);` ([`Dem.c: L2593`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2593))
+   a) Nhánh được `Dem_Test()` gọi — `Dem_ReportErrorStatus(eventId, eventStatus)` (Dem.c:L2836-L2859):
+      - Nhiệm vụ: Kiểm tra `switch (demState)` (Dem.c:L2839). Khi đã ở `case DEM_INITIALIZED:` (Dem.c:L2847):
+      - Tham số: `eventId` bằng `DEM_EVENT_ID_AIRBAG_FAILED` (Dem_IntEvtId.h:L25), `eventStatus` bằng `DEM_EVENT_STATUS_FAILED`.
+      ──► Gọi: `(void)handleEvent(eventId, eventStatus);` (Dem.c:L2848) *(kiểu trả về của `Dem_ReportErrorStatus` là `void`)*.
+      *(Ghi chú — nếu SWC gọi API chuẩn `Dem_SetEventStatus(eventId, eventStatus)` tại Dem.c:L2640-L2655: hàm kiểm tra `if (demState == DEM_INITIALIZED)` (Dem.c:L2644) rồi gọi `returnCode = handleEvent(eventId, eventStatus);` (Dem.c:L2646) và trả về `Std_ReturnType`.)*
          │
          ▼
 3. [TẦNG 2: THẨM ĐỊNH THAM SỐ VÀ KÍCH HOẠT THUẬT TOÁN DEBOUNCE]
-   a) [`handleEvent(eventId, eventStatus)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1904-L1940):
-      - Nhiệm vụ: Tra cứu cấu hình sự kiện qua `lookupEventIdParameter(eventId, &eventParam);` ([`Dem.c: L409`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L409)).
-      - Kiểm tra chu kỳ nổ máy: `operationCycleStateList[eventParam->EventClass->OperationCycleRef] == DEM_CYCLE_STATE_START`.
-      - Kiểm tra cờ chặn ghi nhận lỗi: `disableDtcStorage.storageDisabled == FALSE`.
-      ──► Gọi: `updateEventStatusRec(eventParam, eventStatus, TRUE, &eventStatusLocal);` ([`Dem.c: L1921`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1921))
+   a) handleEvent(eventId, eventStatus) (Dem.c:L1946-L1999):
+      - Nhiệm vụ: Tra cứu cấu hình sự kiện qua `lookupEventIdParameter(eventId, &eventParam);` (Dem.c:L421).
+      - Kiểm tra chu kỳ nổ máy tại rào chắn: `if (operationCycleStateList[eventParam->EventClass->OperationCycleRef] == DEM_CYCLE_STATE_START)` (Dem.c:L1959).
+        *(Nếu chu kỳ chưa ở `START`, hàm gán `returnCode = E_NOT_OK;` tại Dem.c:L1985 và bỏ qua sự kiện; giá trị `E_NOT_OK` chỉ được trả về caller nếu đi qua `Dem_SetEventStatus()`, còn `Dem_ReportErrorStatus()` bỏ qua giá trị trả về này.)*
+      - Kiểm tra cờ chặn ghi nhận lỗi `disableDtcStorage.storageDisabled` (Dem.c:L1960).
+      ──► Gọi: `updateEventStatusRec(eventParam, eventStatus, TRUE, &eventStatusLocal);` (Dem.c:L1963)
 
-   b) [`updateEventStatusRec(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L569-L653):
+   b) updateEventStatusRec(...) (Dem.c:L581-L665):
       - Nhiệm vụ: Kích hoạt thuật toán lọc rung lỗi (Debouncing) và xác nhận lỗi trước khi chuyển trạng thái:
       - Kiểm tra cấu hình bộ lọc rung:
-        `if (eventParam->EventClass->PreDebounceAlgorithmClass != NULL)` ([`Dem.c: L600`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L600))
-        *(Trường hợp cấu hình thuật toán `DEM_PRE_DEBOUNCE_COUNTER_BASED` tại [`Dem.c: L606`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L606))*:
-        ──► Gọi: `eventStatus = preDebounceCounterBased(eventStatus, eventStatusRecPtr);` ([`Dem.c: L607`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L607))
-        - Biểu thức gán mốc chặn khi nhận `reportedStatus == DEM_EVENT_STATUS_FAILED`:
-          `statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_FAILED;` ([`Dem.c: L516`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L516)) (mốc chặn lỗi tối đa = 127).
-          *(Ghi chú: Nếu nhận `DEM_EVENT_STATUS_PREFAILED`, biểu thức tích lũy từng bước là `statusRecord->faultDetectionCounter += (sint8)pdVars->CountInStepSize;` tại [`Dem.c: L493`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L493))*.
-        - Biểu thức gán mã trả về: `returnCode = DEM_EVENT_STATUS_FAILED;` ([`Dem.c: L531`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L531)) (giá trị enum = 0x01).
-        ◄── Trả về (Return): `return returnCode;` ([`Dem.c: L544`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L544)) (xác nhận lỗi đã vượt ngưỡng lọc rung).
+        `if (eventParam->EventClass->PreDebounceAlgorithmClass != NULL)` (Dem.c:L612)
+        *(Trường hợp cấu hình thuật toán `DEM_PRE_DEBOUNCE_COUNTER_BASED` tại Dem.c:L618)*:
+        ──► Gọi: `eventStatus = preDebounceCounterBased(eventStatus, eventStatusRecPtr);` (Dem.c:L619)
+        - Biểu thức gán mốc chặn khi nhận `reportedStatus` bằng `DEM_EVENT_STATUS_FAILED`:
+          `statusRecord->faultDetectionCounter = DEBOUNCE_FDC_TEST_FAILED;` (Dem.c:L528) (mốc chặn lỗi tối đa = 127).
+          *(Ghi chú: Nếu nhận `DEM_EVENT_STATUS_PREFAILED`, biểu thức tích lũy từng bước là `statusRecord->faultDetectionCounter += (sint8)pdVars->CountInStepSize;` tại Dem.c:L505)*.
+        - Biểu thức gán mã trả về: `returnCode = DEM_EVENT_STATUS_FAILED;` (Dem.c:L543) (giá trị enum = 0x01).
+        ◄── Trả về (Return): `return returnCode;` (Dem.c:L556) (xác nhận lỗi đã vượt ngưỡng lọc rung).
       - Đánh giá điều kiện lỗi lần đầu trong chu kỳ vận hành:
-        `if( !(eventStatusRecPtr->eventStatusExtended & DEM_TEST_FAILED_THIS_OPERATION_CYCLE) )` ([`Dem.c: L623`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L623))
-        ──► Gọi: `handleFaultConfirmation(eventParam, eventStatusRecPtr);` ([`Dem.c: L625`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L625))
-        - Tăng bộ đếm xác nhận: `eventStatusRecPtr->confirmationCounter++;` ([`Dem.c: L557`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L557)).
-        - Kiểm tra ngưỡng xác nhận: `if( faultConfirmationCriteriaFulfilled(eventParam, eventStatusRecPtr) )` ([`Dem.c: L559`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L559)):
-          Biểu thức so sánh: `eventStatusRecPtr->confirmationCounter >= eventParam->EventClass->ConfirmationCycleCounterThreshold` ([`Dem.c: L548`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L548)) (với giá trị cấu hình `.ConfirmationCycleCounterThreshold = 8` tại [`Dem_Cfg.c: L83, L96`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L83)).
-          Khi đạt điều kiện: `eventStatusRecPtr->eventStatusExtended |= DEM_CONFIRMED_DTC;` ([`Dem.c: L560`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L560)) (bật Bit 3 ConfirmedDTC).
+        `if( !(eventStatusRecPtr->eventStatusExtended & DEM_TEST_FAILED_THIS_OPERATION_CYCLE) )` (Dem.c:L635)
+        ──► Gọi: `handleFaultConfirmation(eventParam, eventStatusRecPtr);` (Dem.c:L637)
+        - Tăng bộ đếm xác nhận: `eventStatusRecPtr->confirmationCounter++;` (Dem.c:L569).
+        - Kiểm tra ngưỡng xác nhận: `if( faultConfirmationCriteriaFulfilled(eventParam, eventStatusRecPtr) )` (Dem.c:L571):
+          Biểu thức so sánh: `eventStatusRecPtr->confirmationCounter >= eventParam->EventClass->ConfirmationCycleCounterThreshold` (Dem.c:L560) (với cấu hình `.ConfirmationCycleCounterThreshold=8` tại Dem_Cfg.c:L96).
+          *(Ở lần lỗi đầu tiên `confirmationCounter` = 1 < 8 nên Bit 3 chưa bật; chỉ khi tích lũy đủ **8 chu kỳ** `confirmationCounter >= 8` mới thực thi `eventStatusRecPtr->eventStatusExtended |= DEM_CONFIRMED_DTC;` tại Dem.c:L572 để bật Bit 3 ConfirmedDTC.)*
         ◄── Trả về (Return): `void`.
 
 ==================================================================================================
   GIAI ĐOẠN 2: CHUYỂN TRẠNG THÁI DTC STATUS BYTE, THU THẬP EXTENDED DATA & FREEZE FRAME SNAPSHOT
 ==================================================================================================
 
+─── [CONTEXT: TaskApp (tiếp cùng lần gọi đồng bộ) | Ghi RAM & thử đẩy NvM ngay (Fast-Path)] ─────
+
 4. [TẦNG 3: CẬP NHẬT MÁY TRẠNG THÁI DTC STATUS BYTE VÀ LƯU VÀO PRIMARY RAM]
-   a) Hoàn tất logic trong [`updateEventStatusRec()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L619-L653):
+   a) Hoàn tất logic trong updateEventStatusRec() (Dem.c:L631-L665):
       - Cập nhật 8-bit DTC Status Byte theo quy chuẩn ISO 14229-1:
-        * Biểu thức bật các cờ lỗi: `eventStatusRecPtr->eventStatusExtended |= (DEM_TEST_FAILED | DEM_TEST_FAILED_THIS_OPERATION_CYCLE | DEM_TEST_FAILED_SINCE_LAST_CLEAR | DEM_PENDING_DTC);` ([`Dem.c: L629`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L629))
+        * Biểu thức bật các cờ lỗi: `eventStatusRecPtr->eventStatusExtended |= (DEM_TEST_FAILED | DEM_TEST_FAILED_THIS_OPERATION_CYCLE | DEM_TEST_FAILED_SINCE_LAST_CLEAR | DEM_PENDING_DTC);` (Dem.c:L641)
           - `DEM_TEST_FAILED` (Đặt Bit 0 = 1, giá trị macro 0x01: Lỗi đang hiện hữu).
           - `DEM_TEST_FAILED_THIS_OPERATION_CYCLE` (Đặt Bit 1 = 1, giá trị macro 0x02: Lỗi xảy ra trong chu kỳ này).
           - `DEM_PENDING_DTC` (Đặt Bit 2 = 1, giá trị macro 0x04: Lỗi đang chờ xác nhận).
           - `DEM_TEST_FAILED_SINCE_LAST_CLEAR` (Đặt Bit 5 = 1, giá trị macro 0x20: Đã từng lỗi kể từ lần xóa DTC gần nhất).
-        * Biểu thức giải trừ các cờ chưa hoàn tất: `eventStatusRecPtr->eventStatusExtended &= (Dem_EventStatusExtendedType)~(DEM_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR | DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE);` ([`Dem.c: L630`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L630))
+        * Biểu thức giải trừ các cờ chưa hoàn tất: `eventStatusRecPtr->eventStatusExtended &= (Dem_EventStatusExtendedType)~(DEM_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR | DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE);` (Dem.c:L642)
           - `DEM_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR` (Xóa Bit 4 = 0: Bài test đã hoàn tất từ lần xóa gần nhất).
           - `DEM_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE` (Xóa Bit 6 = 0: Bài test đã hoàn tất trong chu kỳ này).
-        * Biểu thức kiểm tra và bật cờ cảnh báo taplo: `if ((eventParam->DTCClassRef != NULL) && (eventParam->DTCClassRef->DTCKind == DEM_DTC_KIND_EMISSION_REL_DTCS))` ([`Dem.c: L631`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L631))
-          `eventStatusRecPtr->eventStatusExtended |= DEM_WARNING_INDICATOR_REQUESTED;` ([`Dem.c: L632`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L632)) (Đặt Bit 7 = 1, giá trị macro 0x80).
-      - Đánh dấu trạng thái thay đổi: `eventStatusRecPtr->errorStatusChanged = TRUE;` ([`Dem.c: L622`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L622)).
-      - Sao chép bản ghi ra vùng đệm cục bộ: `memcpy(eventStatusRec, eventStatusRecPtr, sizeof(EventStatusRecType));` ([`Dem.c: L652`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L652)).
-      ◄── Trả về (Return): `void` (Hoàn tất hàm `updateEventStatusRec`, trao quyền xử lý lại cho `handleEvent` tại [`Dem.c: L1921`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1921)).
+        * Biểu thức kiểm tra và bật cờ cảnh báo taplo: `if ((eventParam->DTCClassRef != NULL) && (eventParam->DTCClassRef->DTCKind == DEM_DTC_KIND_EMISSION_REL_DTCS))` (Dem.c:L643)
+          `eventStatusRecPtr->eventStatusExtended |= DEM_WARNING_INDICATOR_REQUESTED;` (Dem.c:L644) (Đặt Bit 7 = 1, giá trị macro 0x80).
+      - Đánh dấu trạng thái thay đổi: `eventStatusRecPtr->errorStatusChanged = TRUE;` (Dem.c:L634).
+      - Sao chép bản ghi ra vùng đệm cục bộ: `memcpy(eventStatusRec, eventStatusRecPtr, sizeof(EventStatusRecType));` (Dem.c:L664).
+      ◄── Trả về (Return): `void` (Hoàn tất hàm `updateEventStatusRec`, trao quyền xử lý lại cho `handleEvent` tại Dem.c:L1963).
 
-   b) [`handleEvent()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1923):
-      - Nhận diện `errorStatusChanged == TRUE`, tiến hành lưu vết:
-      ──► Gọi: `storeEventEvtMem(eventParam, &eventStatusLocal);` ([`Dem.c: L1350`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1350))
+   b) handleEvent() (Dem.c:L1964):
+      - Nhận diện `errorStatusChanged` bằng `TRUE`, tiến hành lưu vết:
+      ──► Gọi: `storeEventEvtMem(eventParam, &eventStatusLocal);` (Dem.c:L1365)
       - `storeEventEvtMem` phân phối đích `DEM_DTC_ORIGIN_PRIMARY_MEMORY`:
-      ──► Gọi: `storeEventPriMem(eventParam, eventStatus);` ([`Dem.c: L1278-L1321`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1278-L1321))
-      - Ghi đè trạng thái mới vào mảng RAM `priMemEventBuffer[]` ([`Dem.c: L212`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L212)) và cập nhật checksum.
+      ──► Gọi: `storeEventPriMem(eventParam, eventStatus);` (Dem.c:L1290-L1334)
+      - Ghi đè trạng thái mới vào mảng RAM `priMemEventBuffer[]` (Dem.c:L212) và cập nhật checksum.
          │
          ▼
 5. [TẦNG 4: THU THẬP EXTENDED DATA (ODOMETER) VÀ FREEZE FRAME SNAPSHOT]
    a) Thu thập Extended Data Records:
-      - Nhận diện `eventStatusLocal.eventStatusExtended & DEM_TEST_FAILED`:
-      ──► Gọi: `storeExtendedData(eventParam, bFirstFail);` ([`Dem.c: L1182-L1271`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1182-L1271))
-      - DEM gọi hàm callback trỏ tới Application SWC:
-      ──► Gọi: `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer(extData);` ([`as/release/ascore/app/diag_app.c: L125`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/diag_app.c#L125))
-      - Thu nhận 4 bytes Odometer (ví dụ: `0x00, 0x01, 0x86, 0xA0` = 100,000 km) lưu vào mảng RAM `priMemExtDataBuffer[]` ([`Dem.c: L215`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L215)).
-      ◄── Trả về (Return): return E_OK;
+      - Nhận diện `if (eventStatusLocal.eventStatusExtended & DEM_TEST_FAILED)` (Dem.c:L1966):
+      ──► Gọi: `storeExtendedData(eventParam, bFirstFail);` (Dem.c:L1967 -> định nghĩa tại Dem.c:L1194-L1283)
+      - Kiểm tra quy tắc cập nhật: `if( DEM_UPDATE_RECORD_VOLATILE != extendedDataRecord->UpdateRule )` (Dem.c:L1246).
+        *(Lưu ý cấu hình repo `as` tại Dem_Cfg.c:L60: `ExtendedDataRecordClass_Odometer` đang đặt `.UpdateRule=DEM_UPDATE_RECORD_VOLATILE`, nên `storeExtendedData()` bỏ qua không gọi callback để ghi vào `priMemExtDataBuffer[]` (Dem.c:L215). Nếu đổi sang `DEM_UPDATE_RECORD_YES`/`NO`, DEM sẽ gọi `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer(&extData->data[storeIndex])` (diag_app.c:L125) để lấy 4 bytes Odometer.)*
+      ◄── Trả về (Return): `void` (Dem.c:L1194).
 
    b) Thu thập Freeze Frame Snapshot:
-      - DEM phát hiện cờ lỗi xác nhận:
-      ──► Gọi: `getFreezeFrameData(eventParam, &freezeFrameLocal, eventStatus, &eventStatusLocal);` ([`Dem.c: L998-L1095`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L998-L1095))
-      - `getFreezeFrameData` gọi `getDidData(...)` ([`Dem.c: L3743`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3743)), tra cứu DID `0xFFFF` (`AirbagFFIdClass`):
-      ──► Gọi: `Dem_DidReadFnc_AirbagFFIdClass(data);` ([`as/release/ascore/app/diag_app.c: L115`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/diag_app.c#L115))
-      - Đóng gói struct: `freezeFrameLocal.eventId = DEM_EVENT_ID_AIRBAG_FAILED`, `recordNumber = 1`.
-      ──► Gọi: `storeFreezeFrameDataEvtMem(eventParam, &freezeFrameLocal);` ([`Dem.c: L1736-L1753`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1736-L1753))
-      ──► Gọi: `storeFreezeFrameDataPriMem(eventParam, freezeFrame);` ([`Dem.c: L1647-L1685`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1647-L1685))
-      - `memcpy(&priMemFreezeFrameBuffer[0], freezeFrame, sizeof(FreezeFrameRecType));` (mảng RAM tại [`Dem.c: L213`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L213)).
-      - `storeFreezeFrameDataEvtMem` gọi tiếp: `storeFreezeFrameDataPerMem();` ([`Dem.c: L1751`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1751)).
-      - Đánh dấu cờ cần đồng bộ bộ nhớ phi bốc hơi: `FFIsModified = TRUE;`.
-      ◄── Trả về (Return): Trả về E_OK cho handleEvent -> trả về E_OK cho Dem_SetEventStatus.
-      - Chuỗi cuộc gọi của SWC hoàn tất trọn vẹn, RAM Primary Memory đã lưu giữ đầy đủ thông tin lỗi!
+      - Kiểm tra điều kiện: `((eventStatusTemp == DEM_EVENT_STATUS_PREFAILED)` hoặc `(eventStatusLocal.eventStatusExtended & DEM_TEST_FAILED))` (Dem.c:L1970-L1971):
+      ──► Gọi: `getFreezeFrameData(eventParam, &freezeFrameLocal,eventStatus,&eventStatusLocal);` (Dem.c:L1972 -> định nghĩa tại Dem.c:L1010-L1093)
+      - `getFreezeFrameData()` gọi `getDidData(&FreezeFrameLocal->FFIdClassRef, &freezeFrame, &storeIndex);` (Dem.c:L1054 -> Dem.c:L3796), tra cứu DID `0xFFFF` (`AirbagFFIdClass`):
+      ──► Gọi: `Dem_DidReadFnc_AirbagFFIdClass(&(*freezeFrame)->data[storeIndex]);` (Dem.c:L3834 -> diag_app.c:L115).
+        *(Lưu ý thực tế repo `as`: các stub trong diag_app.c:L105-L118 hiện chỉ `return E_OK;` chưa gán `*Nrc` và `*DidLength` nên nếu chưa điền giá trị thực, `storeIndex` bằng 0 và `freezeFrame->eventId = DEM_EVENT_ID_NULL` tại Dem.c:L1089; trên cấu hình đầy đủ, `getFreezeFrameData()` gán `freezeFrame->eventId = eventParam->EventID;` và `freezeFrame->recordNumber = FreezeFrameLocal->FFRecordNumber;` (= 1) tại Dem.c:L1069-L1072.)*
+      - Khi `if (freezeFrameLocal.eventId != DEM_EVENT_ID_NULL)` (Dem.c:L1973):
+      ──► Gọi: `storeFreezeFrameDataEvtMem(eventParam, &freezeFrameLocal);` (Dem.c:L1974 -> Dem.c:L1778-L1805)
+      ──► Gọi: `storeFreezeFrameDataPriMem(eventParam, freezeFrame);` (Dem.c:L1790 -> Dem.c:L1689-L1727)
+        * Chép vào mảng RAM `priMemFreezeFrameBuffer[]` (Dem.c:L213).
+      ──► Gọi ngay tiếp: `storeFreezeFrameDataPerMem();` (Dem.c:L1793 -> Dem.c:L1733-L1752)
+        * So sánh `memcmp(&priMemFreezeFrameBuffer[i], FreezeFrameMirrorBuffer[i], sizeof(FreezeFrameRecType))` và gọi `writeNvmMirror(...)` -> `NvM_WriteBlock(...)`:
+          - Nếu `NvM` rảnh (`requestResult != NVM_REQ_PENDING`), nạp ngay vào `nvmQueue` và đặt `FFIsModified = FALSE;` (Dem.c:L1742).
+          - Nếu `NvM` đang bận (`writeNvmMirror` trả `E_NOT_OK`), đặt **`FFIsModified = TRUE;`** (Dem.c:L1746) để `Dem_MainFunction()` ghi bù ở chu kỳ nền sau.
+      ◄── Trả về (Return): `returnCode` (`E_OK`) về `handleEvent()` -> `Dem_ReportErrorStatus()` trả `void` về `Dem_Test()` (hoặc `E_OK` nếu gọi từ `Dem_SetEventStatus()`).
 
 ==================================================================================================
   GIAI ĐOẠN 3: ĐỒNG BỘ BỘ NHỚ PHI BỐC HƠI QUA NVM LƯU VĨNH VIỄN XUỐNG FLASH VẬT LÝ
 ==================================================================================================
 
+─── [CONTEXT: TASK(SchM_BswService) — Call #1 (t = 10ms) | Busy-Path: Dem_MainFunction() xếp hàng] ───
+
+   *(Lưu ý vì sao Fast-Path và Busy-Path lệch nhau 1 chu kỳ 10ms: trong `TASK(SchM_BswService)`, `runMemory()` tại `SchM.c:L507` luôn chạy TRƯỚC `SCHM_MAINFUNCTION_DEM()` tại `SchM.c:L527`. Ở Call #1, lúc `runMemory()` chạy thì `nvmQueue` chưa có job mới; đến cuối Call #1 `Dem_MainFunction()` mới gọi bù `NvM_WriteBlock()`, nên phải sang Call #2 (+10ms) `runMemory()` mới rút được job này ra. Với **Fast-Path**, `TaskApp` đã đẩy job vào `nvmQueue` từ Bước 5.b nên bỏ qua nhịp này và chạy thẳng nội dung Call #2 ngay ở Call #1.)*
+
 6. [TẦNG 5: CHU KỲ TASK SCHEDULER & GIAO TIẾP NVM PERSISTENT STORAGE]
-   a) Hệ điều hành OSEK RTOS kích hoạt task định kỳ BSW [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521):
-      ──► Gọi: [`Dem_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2567-L2576)
-      - Kiểm tra cờ sửa đổi: Phát hiện `FFIsModified == TRUE` ([`Dem.c: L2569`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2569)).
-      ──► Gọi: `storeFreezeFrameDataPerMem();` ([`Dem.c: L1691-L1710`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1691-L1710))
+   a) Nếu ở Tầng 4 `NvM` đang bận khiến `FFIsModified` bằng `TRUE`, ở chu kỳ Task định kỳ BSW `TASK(SchM_BswService)` (SchM.c:L491-L555, gọi `SCHM_MAINFUNCTION_DEM();` tại L527) tiếp theo:
+      ──► Gọi: `Dem_MainFunction()` (Dem.c:L2615-L2629)
+      - Kiểm tra cờ sửa đổi: `if (FFIsModified)` (`FFIsModified` bằng `TRUE` tại Dem.c:L2617).
+      ──► Gọi: `storeFreezeFrameDataPerMem();` (Dem.c:L2618 -> Dem.c:L1733-L1752)
 
-   b) [`storeFreezeFrameDataPerMem()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1691-L1710):
-      - Quét mảng: `for(uint16 i = 0; i < DEM_MAX_NUMBER_FF_DATA_PRI_MEM; i++)`.
+   b) storeFreezeFrameDataPerMem() (Dem.c:L1733-L1752):
+      - Quét mảng: `for(uint16 i = 0; i < DEM_MAX_NUMBER_FF_DATA_PRI_MEM; i++)` (Dem.c:L1739).
       - Phát hiện khác biệt RAM đệm với Mirror:
-        `memcmp(&priMemFreezeFrameBuffer[0], FreezeFrameMirrorBuffer[0], sizeof(FreezeFrameRecType)) != 0`.
-      ──► Gọi: `writeNvmMirror(FreezeFrameBlockId[0], FreezeFrameMirrorBuffer[0], &priMemFreezeFrameBuffer[0], ...);` ([`Dem.c: L1699`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1699))
+        `if(memcmp(&priMemFreezeFrameBuffer[i], FreezeFrameMirrorBuffer[i], sizeof(FreezeFrameRecType)))` (Dem.c:L1740)
+      ──► Gọi: `writeNvmMirror(FreezeFrameBlockId[i], (uint8 *)FreezeFrameMirrorBuffer[i], (const uint8 *)&priMemFreezeFrameBuffer[i], sizeof(FreezeFrameRecType))` (Dem.c:L1741)
 
-   c) [`writeNvmMirror(BlockId, dstPtr, srcPtr, len)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1584-L1603):
-      - Tra cứu trạng thái khối NvM: `NvM_GetErrorStatus(BlockId, &requestResult);`.
-      - Nếu khối rảnh (`requestResult != NVM_REQ_PENDING`):
-        `memcpy(dstPtr, srcPtr, len);` (Sao chép snapshot vào `NvM_Block_DemFreezeFrame_DataGroup_RAM[0]`).
-      ──► Gọi: [`NvM_WriteBlock(FreezeFrameBlockId[0], (const uint8*)dstPtr);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1747)
-      - Khối `NVM_BLOCK_ID_DemFreezeFrame_0` được nạp vào hàng đợi nội bộ `NvM_Queue`.
-      - Đặt trạng thái khối: `NVM_REQ_PENDING`.
-      ◄── Trả về (Return): return E_OK;
-      - `storeFreezeFrameDataPerMem()` xóa cờ: `FFIsModified = FALSE;`.
+   c) writeNvmMirror(BlockId, dstPtr, srcPtr, len) (Dem.c:L1602-L1621):
+      - Tra cứu trạng thái khối NvM: `NvM_GetErrorStatus(BlockId, &requestResult);` (Dem.c:L1609).
+      - Nếu khối rảnh (`if(requestResult != NVM_REQ_PENDING )` tại Dem.c:L1610):
+        `memcpy(dstPtr, srcPtr, len);` (Sao chép snapshot vào `NvM_Block_DemFreezeFrame_DataGroup_RAM[i]`).
+      ──► Gọi: `(void)NvM_WriteBlock(BlockId, (const uint8*)dstPtr);` (Dem.c:L1612 -> NvM.c:L1747)
+      - Khối `FreezeFrameBlockId[i]` được nạp vào hàng đợi nội bộ `nvmQueue` và đặt `NVM_REQ_PENDING`.
+      ◄── Trả về (Return): `E_OK` về `storeFreezeFrameDataPerMem()`, hàm này đặt `FFIsModified = FALSE;` (Dem.c:L1742).
 
-   d) Chu kỳ Task tiếp theo của [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887):
-      - NvM State Machine rút yêu cầu ghi `NVM_BLOCK_ID_DemFreezeFrame_0` từ hàng đợi.
-      ──► Gọi: [`MemIf_Write(0, BlockNumber, &NvM_Block_DemFreezeFrame_DataGroup_RAM[0]);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c#L53)
-      ──► Gọi: [`Fee_Write(BlockNumber, DataBufferPtr);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1518)
-      ──► Gọi: Trình điều khiển MCAL Flash Driver `Fls_Write()`.
+─── [CONTEXT: TASK(SchM_BswService) — Call #2 (t = 20ms) | runMemory(): NvM -> Fee -> Fls Chunk #1] ───
+
+   d) Bên trong `runMemory()` (`SchM.c:L389-L396`) — 3 hàm **ngang hàng** chạy nối tiếp trong **cùng 1 nhịp 10ms** (KHÔNG phải `NvM` gọi `Fee_MainFunction()`):
+
+      1. `SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390` -> `NvM_MainFunction()` tại `NvM.c:L1887`):
+         - NvM State Machine rút yêu cầu ghi từ hàng đợi `nvmQueue`.
+         ──► Gọi: `MemIf_Write(bPtr->NvramDeviceId, BLOCK_BASE_AND_SET_TO_BLOCKNR(bPtr->NvBlockBaseNumber, admPtr->DataIndex), Nvm_WorkBuffer);` (`NvM.c:L739` -> `MemIf.c:L53`)
+         ──► Gọi: `Fee_Write(BlockNumber , DataBufferPtr);` (`MemIf.c:L58` -> `Fee.c:L1518`)
+         - `Fee_Write()` **CHƯA ghi Flash** — chỉ đặt `SET_FEE_STATUS(MEMIF_BUSY);`, gán `AdminFls.pendingJob |= PENDING_WRITE_JOB;` (`Fee.c:L1541`).
+         ◄── Trả về (Return): `E_OK` ngay cho `NvM_MainFunction()` thoát ra (đợi kết quả bất đồng bộ).
+
+      2. `SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392` -> `Fee_MainFunction()` tại `Fee.c:L1639`):
+         - Được `runMemory()` gọi nối tiếp ngay sau khi `NvM_MainFunction()` thoát ra (KHÔNG phải do `NvM` gọi).
+         - `switch (AdminFls.State)` (`Fee.c:L1643`) khớp `case FEE_IDLE:` (`Fee.c:L1647`):
+         ──► Gọi: `Idle()` (`Fee.c:L1319-L1361`)
+             - Kiểm tra cờ `AdminFls.pendingJob & PENDING_WRITE_JOB` (`Fee.c:L1324`) và tính khoảng trống còn lại trong Bank:
+               `remainingBytesInBank = AdminFls.Write.NewBlockAdminAddress - AdminFls.Write.NewBlockDataAddress;` (`Fee.c:L1331`).
+             - Nếu còn đủ chỗ (`Fee.c:L1358-L1360`), chuyển `AdminFls.State = FEE_WRITE;` *(nếu đầy Bank thì tự chuyển sang Bank kế `AdminFls.Write.BankIdx = nextBank` tại `L1351` hoặc kích xóa/Garbage Collect)*.
+             ──► Gọi: `WriteStartJob()` (`Fee.c:L914-L927`)
+                 - Đóng gói siêu dữ liệu Admin Header vào RAM `RWBuffer.BlockCtrl.DataPage.Data`:
+                   * `BlockDataAddress = AdminFls.Write.NewBlockDataAddress;` (`Fee.c:L920`)
+                   * `BlockDataLength = Fee_Config.BlockConfig[CurrentJob.Write.BlockIdx].BlockSize;` (`Fee.c:L922`)
+                   * `InvBlockDataLength = ~RWBuffer.BlockCtrl.DataPage.Data.BlockDataLength;` (`Fee.c:L923`, kiểm toàn vẹn bù 1)
+                 - Chuyển `AdminFls.State = FEE_WRITE_ADMIN_DATA;` (`Fee.c:L925`).
+                 ──► Gọi: `WriteAdminData()` (`Fee.c:L890-L907`)
+                     - Khóa ngắt `Irq_Save(state)`, kiểm tra `if(Fls_GetStatus() == MEMIF_IDLE)` (`Fee.c:L893`), gọi `SetFlsJobBusy();` (`Fee.c:L894`).
+                     ──► Gọi: `FLS_WRITE(AdminFls.Write.NewBlockAdminAddress, RWBuffer.BlockCtrl.DataPage.Byte, BLOCK_CTRL_DATA_PAGE_SIZE);` (`Fee.c:L899` -> macro gọi MCAL `Fls_Write()`)
+                         - **`Fls_Write()` CHƯA ghi phần cứng Flash** — chỉ nhận yêu cầu bất đồng bộ:
+                           * **Target B (`stm32f1/mcal/Fls.c:L281-L302`):** Chuyển đổi địa chỉ vật lý qua `Fls_ToPhysicalAddress(TargetAddress)` (`L283`), kiểm tra chẵn 2-byte (`physAddr % 2 == 0`, `Length % 2 == 0`), rồi lưu vào `Fls_Global`: gán `Fls_Global.status` bằng `MEMIF_BUSY`, `Fls_Global.jobResultType` bằng `MEMIF_JOB_PENDING`, `Fls_Global.jobType` bằng `FLS_JOB_WRITE`, nạp `Fls_Global.flashPhysicalAddr`, `Fls_Global.writeSourcePtr`, và gán `Fls_Global.remainingBytes` bằng `Length` (`L294-L299`).
+                           * **Target A (`posix/mcal/Fls.c:L512-L578`):** Gán `Fls_Global.jobResultType` bằng `MEMIF_JOB_PENDING`, `Fls_Global.status` bằng `MEMIF_BUSY`, `Fls_Global.jobType` bằng `FLS_JOB_WRITE`, và nạp `Fls_Global.flashWriteInfo` (`source`, `dest`, `left`, `chunkSize` tại `L543-L551`).
+                         ◄── Trả về (Return): `E_OK` về `WriteAdminData()`.
+                     - Caller nhận `ret == E_OK`: thực thi `AdminFls.State++;` (`Fee.c:L901`) rồi gọi `Irq_Restore(state)`. *(Lưu ý `Ctrl + Shift + F`: `Fee.c` **không** có lệnh gán tường minh hằng `FEE_WRITE_ADMIN_DATA_WAIT` — do `WriteStartJob()` tại `Fee.c:L925` đã đặt `AdminFls.State = FEE_WRITE_ADMIN_DATA;`, phép tăng enum `AdminFls.State++;` tại `Fee.c:L901` tự động nhảy sang phần tử kế tiếp là `FEE_WRITE_ADMIN_DATA_WAIT` trong `CurrentJobStateType` tại `Fee.c:L302-L303`.)*
+                     ◄── Trả về (Return): `void` (`WriteAdminData` -> `WriteStartJob` -> `Idle` -> `Fee_MainFunction` kết thúc về `runMemory()`).
+
+      3. `SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394` -> `Fls_MainFunction()`):
+         - Được `runMemory()` gọi nối tiếp ngay sau khi `Fee_MainFunction()` thoát ra (vẫn trong **cùng nhịp 10ms**).
+         - Phát hiện `Fls_Global.status` bằng `MEMIF_BUSY` và `Fls_Global.jobType` bằng `FLS_JOB_WRITE` (`stm32f1/mcal/Fls.c:L421, L426, L497`): lúc này MCAL mới **THỰC SỰ ghi mảnh đầu tiên (Chunk #1)**:
+           * **Target B — Silicon STM32F107VC (`stm32f1/mcal/Fls.c:L419, L497-L553`):**
+             - Tính kích thước mảnh ghi: `currentChunk = Fls_Global.chunkSize` (giới hạn `<= remainingBytes`, mặc định `8` bytes = 4 half-word 16-bit tại `L499-L503`).
+             ──► Gọi: `FLASH_Unlock();` (`L508`) — mở khóa FPEC bằng 2 khóa `0x45670123` / `0xCDEF89AB` vào `FLASH->KEYR`.
+             - Vòng lặp `while (bytesWritten < currentChunk)` (`L514-L528`): ghép 2 byte thành `dataHalfWord` (16-bit):
+             ──► Gọi hàm chạy trong SRAM: `Fls_LL_ProgramHalfWord_RAM(Fls_Global.flashPhysicalAddr + bytesWritten, dataHalfWord);` (`L522` -> `L178-L205`)
+                 - Chờ `while ((FLASH->SR & FLASH_SR_BSY) != 0)` (`L183`), bật `FLASH->CR |= FLASH_CR_PG;` (`L186`), nạp `*(__IO uint16_t*)Address = Data;` (`L189`), chờ bit `FLASH_SR_BSY` về `0` ngay trên SRAM (`L192`, tránh RWW Stall khi CPU fetch lệnh từ ROM), rồi tắt `FLASH->CR &= ~FLASH_CR_PG;` (`L202`).
+                 ◄── Trả về (Return): `FLASH_COMPLETE` (tăng `bytesWritten += 2;`).
+             ──► Gọi: `FLASH_Lock();` (`L533`) — khóa lại FPEC ngay lập tức sau khi xong 1 chunk 8 bytes.
+             - Cập nhật tiến độ cho chu kỳ kế tiếp (`L537-L539`): tăng `Fls_Global.flashPhysicalAddr` và `Fls_Global.writeSourcePtr` thêm `bytesWritten`, trừ `Fls_Global.remainingBytes` đi `bytesWritten`.
+             - Kiểm tra hoàn tất (`L542-L552`): nếu ngay Chunk #1 đã khiến `if (Fls_Global.remainingBytes == 0)` thì gán `Fls_Global.status` bằng `MEMIF_IDLE`, `Fls_Global.jobResultType` bằng `MEMIF_JOB_OK`, `Fls_Global.jobType` bằng `FLS_JOB_NONE` (và gọi `FlsJobEndNotification()` nếu cấu hình); nếu vẫn còn byte dư thì giữ `MEMIF_BUSY` để chu kỳ 10ms sau ghi tiếp.
+           * **Target A — Mô phỏng POSIX (`posix/mcal/Fls.c:L601, L764-L835`):**
+             - Mở tệp ảnh Flash giả lập `vfs_fopen(FLASH_IMG,"rb+")` (`L807`), định vị `vfs_fseek(fp,Fls_Global.flashWriteInfo.pDest,SEEK_SET)` (`L813`), ghi `chunkSize` byte bằng `vfs_fwrite(buffer,chunkSize,1,fp)` (`L815`), đóng tệp và trừ `Fls_Global.flashWriteInfo.left` đi `chunkSize` (`L820`).
+         ◄── Trả về (Return): `void` về `runMemory()` -> kết thúc phần Memory của nhịp 10ms, nhả CPU sớm cho các tác vụ BSW/SWC khác.
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #3..#K (10ms/lần) | Fls Chunking 8B & 3 pha của Fee] ───
+
+   e) Vòng lặp Chunking & chuyển pha của `Fee` (mỗi chu kỳ 10ms của `runMemory()`):
+      - `Fls_MainFunction()` mở khóa FPEC, ghi tiếp từng chunk 8 bytes và khóa FPEC lại rồi trả CPU cho RTOS.
+      - Mỗi khi `Fls` hoàn tất 1 chặng nhỏ, `Fee_MainFunction()` tự động tiến tiếp đủ 3 bước ghi vật lý của 1 block:
+        `WriteAdminData()` (`Fee.c:L899`, ghi header; tăng ngầm `AdminFls.State++;` tại `L901` sang `FEE_WRITE_ADMIN_DATA_WAIT`) -> `WriteData()` (`Fee.c:L934`, ghi dữ liệu Freeze Frame; đặt `AdminFls.State = FEE_WRITE_DATA_WAIT;` tại `L936`) -> `WriteDataWait()` (`Fee.c:L968`, đặt `AdminFls.State = FEE_WRITE_ADMIN_ID;`) gọi `WriteAdminId()` (`Fee.c:L949`, chốt commit block; tăng ngầm `AdminFls.State++;` tại `L951` sang `FEE_WRITE_ADMIN_ID_WAIT`).
 
    ┌──────────────────────────────────────────────┬──────────────────────────────────────────────┐
-   │ 💻 TARGET A: MÔ PHỎNG QEMU (lm3s6965evb)     │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
+   │ 💻 TARGET A: MÔ PHỎNG QEMU / POSIX           │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
    ├──────────────────────────────────────────────┼──────────────────────────────────────────────┤
-   │ • Trình điều khiển MCAL mô phỏng trên đĩa:  │ • Trình điều khiển MCAL trên chip STM32F1:  │
-   │   - arch/common/mcal/RamFlash.c              │   - arch/stm32f1/mcal/Flash.c: L102          │
-   │   - arch/lm3s/DriverLib/src/flash.c          │   - arch/stm32f1/Libraries/STM32F10x_Std-   │
-   │   (Đối với host target là Fls.c: L512)       │     Periph_Driver/src/stm32f10x_flash.c      │
-   │ • Ghi block snapshot vào phân vùng bộ nhớ    │ • Tương tác thanh ghi ngoại vi Flash MCU:    │
-   │   RAM giả lập Flash (SRAM Emulation).        │   FLASH_Unlock();                            │
-   │ • Dữ liệu snapshot được bảo lưu an toàn      │   FLASH_ProgramWord(address, data);          │
-   │   trong không gian nhớ mô phỏng của QEMU.    │ • Bơm dữ liệu Freeze Frame vào Flash Sector  │
-   │ ◄── Trả về: return MEMIF_JOB_OK;             │   vật lý lưu trữ lâu dài không bay hơi.      │
-   │                                              │ ◄── Trả về: return MEMIF_JOB_OK;             │
+   │ • Nhận lệnh bất đồng bộ (chưa ghi):          │ • Nhận lệnh bất đồng bộ (chưa ghi):          │
+   │   - `Fls_Write()` (`posix/mcal/Fls.c:L512`)  │   - `Fls_Write()` (`stm32f1/mcal/Fls.c:L281`)│
+   │     đặt `MEMIF_BUSY`, trả `E_OK` ngay.       │     lưu `Fls_Global`, đặt `BUSY`, trả `E_OK`.│
+   │ • Thực thi nền mỗi 10ms trong `runMemory()`: │ • Thực thi nền mỗi 10ms trong `runMemory()`: │
+   │   - `Fls_MainFunction()` (`L601`) ghi dữ liệu│   - `Fls_MainFunction()` (`L419`) mở khóa    │
+   │     vào vùng RAM/file giả lập Flash.         │     `FLASH_Unlock()`, gọi hàm SRAM           │
+   │ • Chốt job khi `remainingBytes == 0`:        │     `Fls_LL_ProgramHalfWord_RAM()` (`L178`)  │
+   │   `Fls_Global.jobResultType = MEMIF_JOB_OK`  │     ghi đúng 1 chunk 8B rồi `FLASH_Lock()`.  │
+   │                                              │ • Chốt job khi `remainingBytes == 0`:        │
+   │                                              │   `Fls_Global.jobResultType = MEMIF_JOB_OK`  │
    └──────────────────────────────────────────────┴──────────────────────────────────────────────┘
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N | runMemory(): NVM -> FEE -> FLS (Chốt Fls)] ───────
+
+   f) Chuỗi chốt Job 3 nhịp từ `Fls` -> `Fee` -> `NvM`:
+
+      1. **Nhịp `Call #N` (`runMemory()` tại `SchM.c:L389-L396`):**
+         - `1. SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`) & `2. SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`): vẫn thấy tầng dưới đang bận nên thoát sớm.
+         - `3. SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`): `Fls_MainFunction()` ghi xong mảnh cuối của `WriteAdminId`:
+           * Khi `if (Fls_Global.remainingBytes == 0)` (`stm32f1/mcal/Fls.c:L542`; trên POSIX là `if (Fls_Global.flashWriteInfo.left == 0)` tại `posix/mcal/Fls.c:L791`): chuyển `Fls_Global.status` về `MEMIF_IDLE`, gán `Fls_Global.jobResultType` bằng `MEMIF_JOB_OK`, `Fls_Global.jobType` về `FLS_JOB_NONE` (`stm32f1/mcal/Fls.c:L544-L546`).
+           * Nếu bật Notification mode: gọi `Fls_Global.config->FlsJobEndNotification();` (`stm32f1/mcal/Fls.c:L550`) -> `Fee_JobEndNotification()` (`Fee.c:L1783`) đặt `FlsJobReady = TRUE;`.
+         ◄── Trả về (Return): `void` về `runMemory()` (`Fee` và `NvM` sẽ đọc kết quả ở nhịp sau).
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N+1 (+10ms) | runMemory(): NVM -> FEE -> FLS (Chốt Fee)] ───
+
+      2. **Nhịp `Call #N+1` (`runMemory()` tại `SchM.c:L389-L396`):**
+         - `1. SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`): chạy trước vẫn thấy `Fee` chưa chốt (`MEMIF_JOB_PENDING`) nên thoát sớm.
+         - `2. SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`): `Fee_MainFunction()` (`Fee.c:L1639`) vào nhánh `case FEE_WRITE_ADMIN_ID_WAIT:` (`Fee.c:L1702-L1704`):
+           *(Lưu ý `Ctrl + Shift + F`: `Fee.c` **không** có lệnh gán tường minh hằng `FEE_WRITE_ADMIN_ID_WAIT` — trạng thái này được chuyển ngầm 2 bước: `WriteDataWait()` tại `Fee.c:L968` gán `AdminFls.State = FEE_WRITE_ADMIN_ID;` rồi gọi `WriteAdminId()`, sau đó khi `FLS_WRITE(...)` trả `E_OK`, câu lệnh `AdminFls.State++;` tại `Fee.c:L951` tăng chỉ số enum lên phần tử liền sau là `FEE_WRITE_ADMIN_ID_WAIT` trong `CurrentJobStateType` tại `Fee.c:L306-L307`.)*
+         ──► Gọi: `WriteAdminIdWait();` (`Fee.c:L1703` -> định nghĩa tại `Fee.c:L1016-L1041`)
+             - `if (CheckFlsJobFinished())` (`Fee.c:L1018`) trả `TRUE` -> `writeResult = Fls_GetJobResult();` (`Fee.c:L1019`) nhận `MEMIF_JOB_OK`.
+             - Cập nhật bảng ánh xạ địa chỉ block mới: `AdminFls.BlockDescrTbl[CurrentJob.Write.BlockIdx].BlockDataAddress = AdminFls.Write.NewBlockDataAddress;` (`Fee.c:L1025`).
+             - Xóa cờ chờ ghi: `AdminFls.pendingJob &= ~PENDING_WRITE_JOB;` (`Fee.c:L1027`).
+             ──► Gọi: `FinishJob(MEMIF_JOB_OK);` (`Fee.c:L1028` -> định nghĩa tại `Fee.c:L538-L553`)
+                 - Đưa `Fee` về rảnh: `AdminFls.State = FEE_IDLE;` (`Fee.c:L541`), `SET_FEE_STATUS(MEMIF_IDLE);` (`L542`), `SET_FEE_JOBRESULT(jobResult);` (`L543` -> từ thời điểm này `Fee_GetJobResult()` mới trả `MEMIF_JOB_OK`).
+                 - Nếu có callback (`Fee.c:L545`):
+                 ──► Gọi: `Fee_Config.General.NvmJobEndCallbackNotificationCallback();` (`Fee.c:L546` -> ánh xạ tới `NvM_JobEndNotification` tại `NvM.c:L2073-L2081`)
+                     - Cập nhật cờ `MemIfJobAdmin.JobFinished = TRUE;`, `MemIfJobAdmin.JobStatus = E_OK;`, `MemIfJobAdmin.JobResult = MemIf_GetJobResult(nvmBlock->NvramDeviceId);` (`NvM.c:L2077-L2079`). *(Lưu ý: hàm callback này chỉ dựng cờ, CHƯA đổi `admPtr->ErrorStatus` sang `NVM_REQ_OK`.)*
+                 ◄── Trả về (Return): `void` về `FinishJob` -> về `WriteAdminIdWait`.
+             - Dịch chuyển 2 con trỏ đầu ghi `AdminFls.Write.NewBlockDataAddress` và `AdminFls.Write.NewBlockAdminAddress` (`Fee.c:L1037-L1039`) cho lần ghi tiếp theo.
+         ◄── Trả về (Return): `void` về `Fee_MainFunction()` -> về `runMemory()`.
+         - `3. SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`): đang ở `MEMIF_IDLE` -> thoát ngay.
+
+─── [CONTEXT: TASK(SchM_BswService) — Call #N+2 (+20ms) | runMemory(): NVM -> FEE -> FLS (Chốt NvM)] ───
+
+      3. **Nhịp `Call #N+2` (`runMemory()` tại `SchM.c:L389-L396`):**
+         - `1. SCHM_MAINFUNCTION_NVM()` (`SchM.c:L390`): `NvM_MainFunction()` (`NvM.c:L1887-L1963`) vào `case NVM_WRITE_BLOCK:` (`NvM.c:L1960`):
+         ──► Gọi: `DriveBlock(nvmBlock,admBlock, qEntry.dataPtr, true /*write*/, false , false );` (`NvM.c:L1961`)
+             - Vào nhánh `case BLOCK_STATE_MEMIF_PROCESS:` (`NvM.c:L847`):
+             ──► Gọi: `MemIf_GetJobResult(bPtr->NvramDeviceId)` (`NvM.c:L850` -> `Fee_GetJobResult`), nhận `MEMIF_JOB_OK`.
+             - Khớp `} else if( MEMIF_JOB_OK == jobResult )` (`NvM.c:L854`) -> chốt trạng thái block (`NvM.c:L857-L859`):
+               `admPtr->BlockState = BLOCK_STATE_MEMIF_REQ;` | `admPtr->ErrorStatus = NVM_REQ_OK;` ✔ | `blockDone = 1;`
+             - Khối `if( blockDone  )` (`NvM.c:L1150-L1188`): xóa `admPtr->BlockChanged = FALSE;` (`L1155`), bật `admPtr->BlockValid = TRUE;` (`L1156`), gọi `bPtr->SingleBlockCallback(serviceId, admPtr->ErrorStatus);` nếu có (`L1162`), và đưa NvM về rảnh: `nvmState = NVM_IDLE;` (`L1185`), `nvmSubState = 0;` (`L1186`).
+         ◄── Trả về (Return): `void` về `NvM_MainFunction()` -> hoàn tất toàn bộ chu trình lưu Freeze Frame xuống Flash *(chi tiết toàn bộ 4 giai đoạn Memory Stack xem thêm tại Mục 4.3)*.
+         - `2. SCHM_MAINFUNCTION_FEE()` (`SchM.c:L392`) & `3. SCHM_MAINFUNCTION_FLS()` (`SchM.c:L394`): đều đang rảnh -> thoát ngay.
 
 ==================================================================================================
   GIAI ĐOẠN 4: TRUY VẤN ĐỌC & XÓA MÃ LỖI TỪ DCM QUA GIAO THỨC UDS 0x19 VÀ 0x14
 ==================================================================================================
 
+─── [CONTEXT: CAN RX ISR (Async) | Tiếp nhận UDS 0x19 vào bộ đệm Dcm_Dsl (CAN ID 0x731)] ─────────
+
 7. [TRUY VẤN ĐỌC MÃ LỖI UDS SID 0x19 (ReadDTCInformation - SubFunction 0x02 reportDTCByStatusMask)]
-   a) Thiết bị chẩn đoán Diagnostic Tester phát khung CAN ID `0x731` mang payload:
-      `[0x03, 0x19, 0x02, 0xFF]` (Yêu cầu đọc toàn bộ mã lỗi khớp Mask 0xFF).
-   b) Bản tin được CanIf, CanTp, PduR và Dcm_Dsl tiếp nhận, chuyển lên DSD:
-      `selectServiceFunction(0x19)` kích hoạt DSP:
-      ──► Gọi: [`DspUdsReadDtcInformation(pduRxData, pduTxData);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L1172)
-      - Sub-function = 0x02:
-      ──► Gọi: [`udsReadDtcInfoSub_0x02_0x0A_0x0F_0x13_0x15(pduRxData, pduTxData);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L789)
+   a) Thiết bị chẩn đoán Diagnostic Tester phát khung CAN ID `0x731` (`CanIf_Cfg.c:L304`) mang payload:
+      `[0x03, 0x19, 0x02, 0xFF]` (Single Frame 3 byte: SID `0x19`, Sub-function `0x02`, StatusMask `0xFF`).
+      - Chuỗi ngắt `CanIf -> CanTp -> PduR -> Dcm_Dsl` nạp dữ liệu vào `externalRxBuffer` và dựng cờ `dsdDslDataIndication` bằng `TRUE` qua `DsdDslDataIndication` (`Dcm_Dsd.c:L391`), rồi giải phóng ngăn xếp ISR về RTOS *(chi tiết từng hàm tầng CAN/CanTp/Dsl xem tại Mục 3 — Flow 1)*.
 
-   c) Thiết lập bộ lọc trong DCM & DEM:
-      ──► Gọi: [`Dem_SetDTCFilter(0xFF, DEM_DTC_KIND_ALL_DTCS, DEM_DTC_ORIGIN_PRIMARY_MEMORY, ...);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2836)
-      - DEM xác nhận các tham số hợp lệ, lưu `dtcFilter.dtcStatusMask = 0xFF`, `dtcFilter.faultIndex = 12`.
-      ◄── Trả về (Return): return DEM_FILTER_ACCEPTED; ([`Dem.c: L2843`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2843))
-      ──► Gọi: [`Dem_GetDTCStatusAvailabilityMask(&dtcStatusMask);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2815)
-      - Nạp `txData->reportType = 0x02`, `txData->dtcStatusAvailabilityMask = 0xFF`.
+─── [CONTEXT: TASK(SchM_BswService) — Call kế tiếp | Dcm_MainFunction(): DsdMain -> Dsp -> DslMain] ───
 
-   d) Vòng lặp trích xuất danh sách DTC:
-      ──► Gọi: [`Dem_GetNextFilteredDTC(&dtc, &dtcStatus);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2953)
-      - DEM quét lùi mảng `eventStatusBuffer[]` ([`Dem.c: L199`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L199)):
-        Phát hiện sự kiện `AIRBAG_FAILED` có `DTCClassRef->DTC == 0x180001`, `eventStatusExtended == 0x2F`.
-      - Nạp tham số: `*dtc = 0x180001;`, `*dtcStatus = 0x2F;`.
-      ◄── Trả về (Return): return DEM_FILTERED_OK; ([`Dem.c: L2955`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2955))
-      - DSP đóng gói bản ghi:
-        `txData->dtcAndStatusRecord[0] = { dtcHighByte=0x18, dtcMiddleByte=0x00, dtcLowByte=0x01, statusOfDtc=0x2F };`.
-      - Gọi tiếp `Dem_GetNextFilteredDTC()`: Không còn lỗi nào khác -> trả về `DEM_FILTERED_NO_MATCHING_DTC` ([`Dem.c: L2976`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2976)).
-      - DSP đóng gói Positive Response: `pduTxData = [0x59, 0x02, 0xFF, 0x18, 0x00, 0x01, 0x2F]`.
-      - DCM phát bản tin phản hồi ra bus mạng CAN tới Tester!
+   b) Điều phối dịch vụ trong `Dcm_MainFunction()` (`SchM.c:L526` -> `Dcm.c:L97-L104`):
+      - `Dcm_MainFunction()` gọi nối tiếp 3 hàm ngang hàng trong **cùng 1 nhịp 10ms**: `DsdMain();` (`Dcm.c:L101`) -> `DspMain();` (`L102`) -> `DslMain();` (`L103`).
+      ──► Gọi: `DsdMain();` (`Dcm.c:L101` -> `Dcm_Dsd.c:L291-L297`)
+          - Thấy `if (dsdDslDataIndication)` (`L293`), hạ `dsdDslDataIndication = FALSE;` (`L294`):
+          ──► Gọi: `DsdHandleRequest();` (`Dcm_Dsd.c:L295` -> `Dcm_Dsd.c:L300-L360`)
+              - Đọc `currentSid = msgData.pduRxData->SduDataPtr[0];` (`L305`, nhận giá trị `0x19`), kiểm tra bảng dịch vụ `lookupSid`, Session và Security (`L310-L331`).
+              ──► Gọi: `selectServiceFunction(currentSid);` (`Dcm_Dsd.c:L332` -> `Dcm_Dsd.c:L89-L257`)
+                  - Khớp nhánh `case SID_READ_DTC_INFORMATION:` (`Dcm_Dsd.c:L113-L115`).
+                    *(Lưu ý `Ctrl + Shift + F`: `Dcm_Dsd.c` không viết trực tiếp hằng hex `0x19` mà dùng macro `SID_READ_DTC_INFORMATION` định nghĩa bằng `0x19` tại `Dcm_Internal.h:L62`.)*
+                  ──► Gọi: `DspUdsReadDtcInformation(msgData.pduRxData, msgData.pduTxData);` (`Dcm_Dsd.c:L114` -> `Dcm_Dsp.c:L1172-L1255`)
+                      - Kiểm tra độ dài `pduRxData->SduLength == sduLength[subFunctionNumber]` (cả hai đều bằng `3`, `Dcm_Dsp.c:L1184`), khớp `case 0x02:` (`L1194`):
+                      ──► Gọi: `responseCode = udsReadDtcInfoSub_0x02_0x0A_0x0F_0x13_0x15(pduRxData, pduTxData);` (`Dcm_Dsp.c:L1199` -> `Dcm_Dsp.c:L789-L877`)
+
+   c) Thiết lập bộ lọc & đọc Availability Mask trong `udsReadDtcInfoSub_0x02_0x0A_0x0F_0x13_0x15` (`Dcm_Dsp.c:L809-L856`):
+      - Khớp `case 0x02:` (`Dcm_Dsp.c:L811`):
+      ──► Gọi: `setDtcFilterResult = Dem_SetDTCFilter(pduRxData->SduDataPtr[2], DEM_DTC_KIND_ALL_DTCS, DEM_DTC_ORIGIN_PRIMARY_MEMORY, DEM_FILTER_WITH_SEVERITY_NO, VALUE_IS_NOT_USED, DEM_FILTER_FOR_FDC_NO);` (`Dcm_Dsp.c:L812` -> `Dem.c:L2889-L2930`)
+          - Nhiệm vụ: Kiểm tra tham số hợp lệ, lưu `dtcFilter.dtcStatusMask = dtcStatusMask & dtcStatusAvailabilityMask;` (`Dem.c:L2917`, bằng `0xFF`) và `dtcFilter.faultIndex = DEM_MAX_NUMBER_EVENT;` (`Dem.c:L2923`, bằng `12` theo `Dem_Cfg.h:L27`).
+          ◄── Trả về (Return): `return returnCode;` (`Dem.c:L2929` — giá trị `DEM_FILTER_ACCEPTED`, khởi tạo tại `L2896`).
+      - Caller kiểm tra `if (setDtcFilterResult == DEM_FILTER_ACCEPTED)` (`Dcm_Dsp.c:L836`):
+      ──► Gọi: `result = Dem_GetDTCStatusAvailabilityMask(&dtcStatusMask);` (`Dcm_Dsp.c:L848` -> `Dem.c:L2868-L2882`)
+          - Gán `*dtcStatusMask` bằng `DEM_DTC_STATUS_AVAILABILITY_MASK` (`0xFF`, `Dem.c:L2870-L2879`).
+          ◄── Trả về (Return): `return E_OK;` (`Dem.c:L2881`).
+      - DSP điền 2 byte tiêu đề sau SID: `txData->reportType = pduRxData->SduDataPtr[1];` (`0x02`, `Dcm_Dsp.c:L854`) và `txData->dtcStatusAvailabilityMask = dtcStatusMask;` (`0xFF`, `Dcm_Dsp.c:L855`).
+
+   d) Vòng lặp trích xuất danh sách DTC từ RAM `eventStatusBuffer[]` (`Dcm_Dsp.c:L857-L876`):
+      ──► Gọi: `getNextFilteredDtcResult = Dem_GetNextFilteredDTC(&dtc, &dtcStatus);` (`Dcm_Dsp.c:L858, L863` -> `Dem.c:L3006-L3036`)
+          - Quét lùi mảng RAM `eventStatusBuffer[]` (`Dem.c:L199`, `L3013-L3024`, không chạm Flash):
+            *(Vì sao đọc RAM mà vẫn có lỗi lịch sử dưới Flash: mã số DTC tĩnh `0x180001` nằm cố định trong Flash `.rodata` tại `Dem_Cfg.c:L66-L71` được trỏ qua `eventParamRef->DTCClassRef->DTC`; còn trạng thái lỗi lịch sử dưới Flash đã được kéo lên RAM `eventStatusBuffer[]` từ lúc Startup qua `NvM_ReadAll()` -> `Dem_Init()` [`copyNvmMirror` + `mergeEventStatusRec` tại `Dem.c:L2488, L2532`, xem Mục 5.5.0], nên trong lúc xe chạy RAM luôn là bản mới nhất chứa cả lỗi cũ lẫn lỗi mới.)*
+            Khi khớp `AIRBAG_FAILED` (`.DTC=0x180001,` tại `Dem_Cfg.c:L68`), gán `*dtc` bằng `0x180001` (`Dem.c:L3018`) và `*dtcStatus` bằng `eventStatusExtended` (`Dem.c:L3019` — bằng `0x2F` nếu đã đủ 8 chu kỳ bật Bit 3 `ConfirmedDTC`, hoặc `0x27` ở chu kỳ đầu tiên).
+          ◄── Trả về (Return): `return returnCode;` (`Dem.c:L3035` — lần khớp trả `DEM_FILTERED_OK`, khởi tạo tại `L3008`; khi hết bảng đặt `returnCode = DEM_FILTERED_NO_MATCHING_DTC;` tại `L3028` rồi trả tại `L3035`).
+      - Bên trong vòng lặp `while (getNextFilteredDtcResult == DEM_FILTERED_OK)` (`Dcm_Dsp.c:L859-L864`):
+        ──► Gọi: `udsReportDtc(dtc, (uint8*)&txData->dtcAndStatusRecord[nrOfDtcs]);` (`Dcm_Dsp.c:L860` -> `Dcm_Dsp.c:L695-L703`) — tách 3 byte `0x18`, `0x00`, `0x01` theo chuẩn UDS `DEM_ISO14229_1`.
+        ◄── Trả về (Return): `void`.
+        - Gán `txData->dtcAndStatusRecord[nrOfDtcs].statusOfDtc = dtcStatus;` (`0x2F`, `Dcm_Dsp.c:L861`), tăng `nrOfDtcs++;` (`L862`).
+      - Kết thúc vòng lặp, DSP tính tổng chiều dài khung phản hồi:
+        `pduTxData->SduLength = (PduLengthType)(3 + (nrOfDtcs * sizeof(dtcAndStatusRecordType)));` (`7` byte, `Dcm_Dsp.c:L870`).
+      ◄── Trả về (Return): `return responseCode;` (`DCM_E_POSITIVE_RESPONSE`, `Dcm_Dsp.c:L876` về `DspUdsReadDtcInformation` tại `L1199`).
+
+   e) DSD ghép byte Positive Response SID `0x59` & DSL phát gói phản hồi ra CAN (`Dcm_Dsp.c:L1254` -> `Dcm_Dsd.c:L364` -> `Dcm_Dsl.c:L358, L593`):
+      - `DspUdsReadDtcInformation` kết thúc `switch`, chuyển quyền đóng gói cuối về tầng **DSD** *(chính DSD mới ghi byte `0x59`, không phải DSP)*:
+      ──► Gọi: `DsdDspProcessingDone(responseCode);` (`Dcm_Dsp.c:L1254` -> `Dcm_Dsd.c:L364-L381`)
+          - Khớp `if (responseCode == DCM_E_POSITIVE_RESPONSE)` (`L366`), ghép SID hồi đáp:
+            `msgData.pduTxData->SduDataPtr[0] = currentSid | SID_RESPONSE_BIT;` (`Dcm_Dsd.c:L369`, với `SID_RESPONSE_BIT` bằng `0x40` tại `Dcm_Internal.h:L92` -> `0x19 | 0x40` thành `0x59`). Bộ đệm Tx lúc này đủ 7 byte `[0x59, 0x02, 0xFF, 0x18, 0x00, 0x01, 0x2F]`.
+          ──► Gọi: `DslDsdProcessingDone(msgData.rxPduId, DSD_TX_RESPONSE_READY);` (`Dcm_Dsd.c:L370` -> `Dcm_Dsl.c:L358-L384`)
+              - Đặt cờ kích phát: `runtime->externalTxBufferStatus = DSD_PENDING_RESPONSE_SIGNALED;` (`Dcm_Dsl.c:L372`).
+              ◄── Trả về (Return): `void` (`DslDsdProcessingDone` -> `DsdDspProcessingDone` -> `DspUdsReadDtcInformation` -> `selectServiceFunction` -> `DsdHandleRequest` -> `DsdMain` unwind về `Dcm_MainFunction()`).
+      - **Ngay tiếp theo trong cùng nhịp `Dcm_MainFunction()`**, `DslMain();` (`Dcm.c:L103` -> `Dcm_Dsl.c:L527`) chạy vào `case DSD_PENDING_RESPONSE_SIGNALED:` (`Dcm_Dsl.c:L593`):
+        - Chuyển `runtime->externalTxBufferStatus = DCM_TRANSMIT_SIGNALED;` (`Dcm_Dsl.c:L609`):
+        ──► Gọi: `transmitResult = PduR_DcmTransmit(txPduId, &runtime->diagnosticResponseFromDsd);` (`Dcm_Dsl.c:L610`) -> đẩy xuống `CanTp -> CanIf -> CAN Tx` (CAN ID `0x732`, `CanIf_Cfg.c:L130`) và khép kín vòng `TxConfirmation` -> `DslTxConfirmation` giải phóng bộ đệm *(chi tiết tầng Tx & Confirmation xem tại Mục 3 — Flow 1)*.
+        ◄── Trả về (Return): `E_OK` về `DslMain()` -> thoát `Dcm_MainFunction()`.
+
+─── [CONTEXT: CAN RX ISR (Async) | Tiếp nhận UDS 0x14 vào bộ đệm Dcm_Dsl (CAN ID 0x731)] ─────────
 
 8. [TRUY VẤN XÓA MÃ LỖI UDS SID 0x14 (ClearDiagnosticInformation)]
-   a) Thiết bị chẩn đoán Diagnostic Tester phát khung CAN ID `0x731` mang payload:
-      `[0x04, 0x14, 0xFF, 0xFF, 0xFF]` (Yêu cầu xóa toàn bộ DTC nhóm All Groups).
-   b) DSD phân phối tới DSP:
-      ──► Gọi: [`DspUdsClearDiagnosticInformation(pduRxData, pduTxData);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L662)
-      - Biểu thức trích xuất mã DTC: `dtc = BYTES_TO_DTC(pduRxData->SduDataPtr[1], pduRxData->SduDataPtr[2], pduRxData->SduDataPtr[3]);` ([`Dcm_Dsp.c: L669`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L669))
-        (Với mảng byte yêu cầu `pduRxData->SduDataPtr` = `[0x14, 0xFF, 0xFF, 0xFF]` $\rightarrow$ giải mã thành `dtc = 0xFFFFFF`, tương ứng nhóm tất cả mã lỗi `DEM_DTC_GROUP_ALL_DTCS`).
-      ──► Gọi: `result = Dem_ClearDTC(dtc, DEM_DTC_KIND_ALL_DTCS, DEM_DTC_ORIGIN_PRIMARY_MEMORY);` ([`Dcm_Dsp.c: L671`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsp.c#L671), định nghĩa tại [`Dem.c: L3000`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3000))
+   a) Thiết bị chẩn đoán Diagnostic Tester phát khung CAN ID `0x731` (`CanIf_Cfg.c:L304`) mang payload:
+      `[0x04, 0x14, 0xFF, 0xFF, 0xFF]` (Single Frame 4 byte: SID `0x14`, GroupOfDTC `0xFFFFFF` — xóa toàn bộ nhóm DTC).
+      - Ngắt Rx nạp dữ liệu vào `externalRxBuffer` và bật cờ `dsdDslDataIndication` bằng `TRUE` qua `DsdDslDataIndication` (`Dcm_Dsd.c:L391`), rồi unwind ISR về RTOS.
 
-   c) [`Dem_ClearDTC(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3000-L3060) xử lý xóa sạch:
-      - Quét toàn bộ mảng `eventStatusBuffer[]`:
-        * Kích hoạt callback SWC: `eventParam->CallbackInitMForEFnc(DEM_INIT_MONITOR_CLEAR);` ([`diag_app.c: L130`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/diag_app.c#L130))
-        * Xóa bộ nhớ RAM sự kiện: `deleteEventPriMem(eventParam);` ([`Dem.c: L1327`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1327))
-        * Xóa Freeze Frame RAM: `deleteFreezeFrameDataPriMem(eventParam);` ([`Dem.c: L1715`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1715))
-        * Xóa Extended Data RAM: `deleteExtendedDataPriMem(eventParam);` ([`Dem.c: L1412`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1412))
-        * Reset máy trạng thái byte lỗi: `resetEventStatusRec(eventParam);` ([`Dem.c: L712`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L712)) (đặt lại các cờ bit về 0).
-        * Đồng bộ xóa Flash: `storeFreezeFrameDataPerMem();` ([`Dem.c: L1691`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L1691)) -> gọi `writeNvmMirror()` ghi đè block trống vào Flash NvM!
-      ◄── Trả về (Return): return DEM_CLEAR_OK;
-      - DSP nhận `DEM_CLEAR_OK`, cấu hình phản hồi tích cực:
-        `pduTxData->SduLength = 1;`
-      ──► Gọi: [`DsdDspProcessingDone(DCM_E_POSITIVE_RESPONSE);`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm_Dsd.c#L364) (Sinh byte SID phản hồi `0x14 | 0x40 = 0x54`).
-      - Tester nhận được bản tin hồi đáp `[0x01, 0x54]` - Toàn bộ mã lỗi trong xe đã được dọn sạch hoàn toàn!
+─── [CONTEXT: TASK(SchM_BswService) — Call kế tiếp | Dcm_MainFunction(): DsdMain -> Dsp -> DslMain] ───
+
+   b) Điều phối dịch vụ trong `Dcm_MainFunction()` (`SchM.c:L526` -> `Dcm.c:L97-L104`):
+      - `DsdMain()` (`Dcm.c:L101`) -> `DsdHandleRequest()` (`Dcm_Dsd.c:L300`) -> `selectServiceFunction(currentSid);` (`Dcm_Dsd.c:L332` -> `L89`):
+        - Khớp nhánh `case SID_CLEAR_DIAGNOSTIC_INFORMATION:` (`Dcm_Dsd.c:L107-L109`).
+          *(Lưu ý `Ctrl + Shift + F`: `Dcm_Dsd.c` không viết trực tiếp hằng hex `0x14` mà dùng macro `SID_CLEAR_DIAGNOSTIC_INFORMATION` định nghĩa bằng `0x14` tại `Dcm_Internal.h:L61`.)*
+      ──► Gọi: `DspUdsClearDiagnosticInformation(msgData.pduRxData, msgData.pduTxData);` (`Dcm_Dsd.c:L108` -> `Dcm_Dsp.c:L662-L690`)
+          - Kiểm tra `if (pduRxData->SduLength == 4)` (`Dcm_Dsp.c:L668`), giải mã 3 byte DTC:
+            `dtc = BYTES_TO_DTC(pduRxData->SduDataPtr[1], pduRxData->SduDataPtr[2], pduRxData->SduDataPtr[3]);` (`Dcm_Dsp.c:L669` -> giá trị `0xFFFFFF`, tương ứng `DEM_DTC_GROUP_ALL_DTCS`).
+          ──► Gọi: `result = Dem_ClearDTC(dtc, DEM_DTC_KIND_ALL_DTCS, DEM_DTC_ORIGIN_PRIMARY_MEMORY);` (`Dcm_Dsp.c:L671` -> `Dem.c:L3053-L3117`)
+
+   c) `Dem_ClearDTC` (`Dem.c:L3053-L3117`) dọn sạch RAM và kích hoạt đồng bộ xóa Flash bất đồng bộ:
+      - Quét toàn bộ mảng `eventStatusBuffer[]` (`for (i = 0; i < DEM_MAX_NUMBER_EVENT; i++)`, `Dem.c:L3061`), khớp `case DEM_DTC_ORIGIN_PRIMARY_MEMORY:` (`L3078`):
+        * Gọi callback thông báo SWC qua con trỏ hàm: `eventParam->CallbackInitMForEFnc(DEM_INIT_MONITOR_CLEAR);` (`Dem.c:L3081` -> `diag_app.c:L130`).
+          *(Lưu ý `Ctrl + Shift + F`: không có lời gọi trực tiếp `Dem_CallbackInitMForEFnc_AIRBAG_FAILED` trong `Dem.c` — con trỏ hàm này được gắn tĩnh trong cấu hình `.CallbackInitMForEFnc=Dem_CallbackInitMForEFnc_AIRBAG_FAILED,` tại `Dem_Cfg.c:L245`.)*
+        * Xóa RAM sự kiện & dựng cờ đồng bộ: `deleteEventPriMem(eventParam);` (`Dem.c:L3082` -> `Dem.c:L1339-L1358`; gán `EventIsModified = TRUE;` tại `Dem.c:L1353`).
+        * Xóa Freeze Frame RAM: `deleteFreezeFrameDataPriMem(eventParam);` (`Dem.c:L3083` -> `Dem.c:L1756-L1771`).
+        * Xóa Extended Data RAM: `deleteExtendedDataPriMem(eventParam);` (`Dem.c:L3084` -> `Dem.c:L1430-L1448`).
+        * Reset 8-bit Status Byte về trạng thái ban đầu (`0x50`): `resetEventStatusRec(eventParam);` (`Dem.c:L3085` -> `Dem.c:L724-L744`).
+        * Đẩy yêu cầu ghi đè xóa Freeze Frame sang `NvM`: `storeFreezeFrameDataPerMem();` (`Dem.c:L3086` -> `Dem.c:L1733-L1752`).
+      ◄── Trả về (Return): `return returnCode;` (`Dem.c:L3116` — giá trị `DEM_CLEAR_OK`, khởi tạo tại `L3055`, về `DspUdsClearDiagnosticInformation` tại `Dcm_Dsp.c:L671`).
+
+   d) Đóng gói Positive Response `0x54`, phát ra CAN & đồng bộ xóa Flash ở nền (`Dcm_Dsp.c:L673-L680` -> `Dcm_Dsd.c:L364` -> `Dcm_Dsl.c:L593`):
+      - `DspUdsClearDiagnosticInformation` khớp `case DEM_CLEAR_OK:` (`Dcm_Dsp.c:L675`), đặt `pduTxData->SduLength = 1;` (`Dcm_Dsp.c:L677`):
+      ──► Gọi: `DsdDspProcessingDone(DCM_E_POSITIVE_RESPONSE);` (`Dcm_Dsp.c:L678` -> `Dcm_Dsd.c:L364-L381`)
+          - **DSD** gán byte hồi đáp: `msgData.pduTxData->SduDataPtr[0] = currentSid | SID_RESPONSE_BIT;` (`Dcm_Dsd.c:L369` -> `0x14 | 0x40` thành `0x54`), rồi gọi `DslDsdProcessingDone(msgData.rxPduId, DSD_TX_RESPONSE_READY);` (`Dcm_Dsd.c:L370` -> `Dcm_Dsl.c:L358`, đặt `runtime->externalTxBufferStatus = DSD_PENDING_RESPONSE_SIGNALED;` tại `L372`).
+          ◄── Trả về (Return): `void` (unwind `DslDsdProcessingDone` -> `DsdDspProcessingDone` -> `DspUdsClearDiagnosticInformation` -> `selectServiceFunction` -> `DsdHandleRequest` -> `DsdMain` về `Dcm_MainFunction()`).
+      - **Ngay trong cùng nhịp `Dcm_MainFunction()`**, `DslMain();` (`Dcm.c:L103`) phát khung phản hồi `[0x01, 0x54]` qua `PduR_DcmTransmit(txPduId, &runtime->diagnosticResponseFromDsd);` (`Dcm_Dsl.c:L610`) ra CAN ID `0x732` và hoàn tất `TxConfirmation` giải phóng bộ đệm.
+      - **Lưu ý tính bất đồng bộ của Flash:** Tại thời điểm Tester nhận `[0x01, 0x54]`, toàn bộ bảng RAM (`eventStatusBuffer[]`, `priMem*Buffer[]`) đã sạch ngay lập tức; còn thao tác ghi đè xóa `priMemEventBuffer[]` (qua cờ `EventIsModified` trong `Dem_MainFunction()` tại `Dem.c:L2625-L2627`) và `FreezeFrame` xuống Flash vật lý tiếp tục chạy nền qua `runMemory()` (`NvM -> Fee -> Fls`) theo đúng cơ chế của Giai đoạn 3 ở các nhịp 10ms kế tiếp!
 ```
 
 #### 💡 Tổng Hợp Bản Chất Chu Trình Báo Lỗi `AIRBAG_FAILED` (SWC $\rightarrow$ DEM $\rightarrow$ Flash $\rightarrow$ UDS)
@@ -1737,19 +2520,19 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Chênh lệch tốc độ Task an toàn vs ghi Flash (chủ đạo):** Ghi Flash mất hàng chục mili-giây; Task túi khí không thể đứng chờ khi gọi `Dem_ReportErrorStatus()`.<br>• **Chống báo giả & bảo toàn lỗi nguy hiểm:** Cần lọc rung (debouncing) trước khi chốt `DEM_CONFIRMED_DTC`, và với lỗi an toàn (`AIRBAG_FAILED`) phải tắt tự xóa (`.HealingAllowed = FALSE`). |
+| **1. Nguyên nhân chủ đạo** | • **Chênh lệch tốc độ Task an toàn vs ghi Flash (chủ đạo):** Ghi Flash mất hàng chục mili-giây; Task túi khí không thể đứng chờ $\Rightarrow$ `Dem_ReportErrorStatus()` chỉ lọc nhiễu và ghi RAM rồi trả về ngay, để `Dem_MainFunction()` đẩy xuống Flash ở nền.<br>• **Chống báo giả & bảo toàn lỗi nguy hiểm:** Cần loại bỏ nhiễu điện trước khi chốt `DEM_CONFIRMED_DTC` và giữ vĩnh viễn lỗi an toàn $\Rightarrow$ chạy `preDebounceCounterBased()` và tắt tự xóa bằng `.HealingAllowed` đặt `FALSE`. |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 — Báo lỗi & lọc trên RAM (`Dem_ReportErrorStatus`):** `handleEvent()` kiểm tra chu kỳ `DEM_IGNITION` đã mở, chạy `preDebounceCounterBased()`, cập nhật `eventStatusBuffer[]` / `priMemFreezeFrameBuffer[]`, bật cờ `FFIsModified` / `EventIsModified` rồi trả về ngay.<br>• **Chặng 2 — Ghi nền xuống Flash (`Dem_MainFunction` $\rightarrow$ `Fee`):** Ở chu kỳ nền, `DEM` đối chiếu `memcmp()` và gọi `writeNvmMirror()` đẩy thay đổi sang RAM Mirror để `NvM`/`Fee`/`Fls` ghi dần xuống Flash.<br>• **Chặng 3 — Phục vụ UDS (`0x19` & `0x14`):** Tester đọc `0x19 0x02` lấy trực tiếp từ `eventStatusBuffer[]` trên RAM; còn xóa `0x14` gọi `Dem_ClearDTC()` để xóa sạch cả RAM lẫn block lưu trên Flash. |
 | **3. Lợi ích đạt được** | • **Không chặn luồng an toàn & giảm mòn Flash:** SWC trả về ngay ở tốc độ RAM, và Flash chỉ bị ghi khi dữ liệu thực sự thay đổi.<br>• **Phân tách rõ lỗi tức thì vs lỗi lịch sử:** Phân biệt rạch ròi cờ đang lỗi (`DEM_TEST_FAILED`) với cờ đã xác nhận lưu lâu dài (`DEM_CONFIRMED_DTC`). |
 
 ---
 
-### 4.6 Bản Đồ Liên Kết Cấu Hình ARXML & Mã Nguồn Sinh Ra Cho Phân Hệ DEM (1:1 Mapping)
+### 5.6 Bản Đồ Liên Kết Cấu Hình ARXML & Mã Nguồn Sinh Ra Cho Phân Hệ DEM (1:1 Mapping)
 
-Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163), toàn bộ các container XML của DEM được định nghĩa chặt chẽ để bộ sinh mã (Code Generator) chuyển đổi 1:1 sang cấu hình tĩnh trong [`Dem_Cfg.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h) và [`Dem_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c).
+Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163), toàn bộ các container XML của DEM được định nghĩa chặt chẽ để bộ sinh mã (Code Generator) chuyển đổi 1:1 sang cấu hình tĩnh trong [`Dem_Cfg.h`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h) và [`Dem_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c).
 
 #### 1. Trích Dẫn Cấu Hình ARXML Nguyên Văn (Verbatim Copy 100% - Khả Kiểm Bằng Ctrl+F):
 
-> 📄 **Trích dẫn từ file ARXML chuẩn trên đĩa:** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163)
+> 📄 **Trích dẫn từ file ARXML chuẩn trên đĩa:** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L1069-L1163`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1069-L1163)
 
 ```xml
     <SHORT-NAME>Dem</SHORT-NAME>
@@ -1852,7 +2635,7 @@ Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/asc
 
 #### 2. Đối Chiếu Mã C Sinh Ra Tương Ứng (Generated C Code - Khả Kiểm Bằng Ctrl+F):
 
-##### a) Định Nghĩa Macro & Kích Thước Bộ Nhớ Tại [`Dem_Cfg.h: L18-L59`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h#L18-L59):
+##### a) Định Nghĩa Macro & Kích Thước Bộ Nhớ Tại [`Dem_Cfg.h: L18-L59`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.h#L18-L59):
 
 ```c
 #define DEM_VERSION_INFO_API        STD_ON
@@ -1891,7 +2674,7 @@ Trong file cấu hình chuẩn sau tiền xử lý [`as/build/nt/stm32f107vc/asc
 #define HealingMirrorBuffer ((void*)&NvM_Block_DemHealing_DataGroup_RAM)
 ```
 
-##### b) Ánh Xạ Cấu Trúc Dữ Liệu Tĩnh & Liên Kết NvM Tại [`Dem_Cfg.c: L41-L281`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L41-L281):
+##### b) Ánh Xạ Cấu Trúc Dữ Liệu Tĩnh & Liên Kết NvM Tại [`Dem_Cfg.c: L41-L281`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L41-L281):
 
 ```c
 /* 1. Mảng định nghĩa tham số DID/PID Freeze Frame */
@@ -2015,716 +2798,13 @@ const NvM_BlockIdType HealingBlockId = NVM_BLOCK_ID_DemHealing;
 
 | Khối Cấu Hình ARXML | Đối Chiếu C Symbol / Generated Structure | Phân Tích Bản Chất Kỹ Nghệ & Lý Do Thiết Kế |
 |---|---|---|
-| `<General DEM_MAX_NUMBER_FF_DATA_PRI_MEM="5" DEM_USE_NVM="ON">` | `#define DEM_MAX_NUMBER_FF_DATA_PRI_MEM 5`<br>`FreezeFrameBlockId[5]` | Thiết lập kích thước giới hạn Primary Memory chỉ chứa tối đa 5 bản ghi Freeze Frame. Kích hoạt cờ `DEM_USE_NVM = STD_ON` cho phép hàm `writeNvmMirror()` gọi trực tiếp `NvM_WriteBlock()` đẩy dữ liệu xuống Flash vật lý. |
-| `<ExtendedDataRecordClass Name="ExtendedDataRecordClass_Odometer" DataSize="4">` | `Dem_ExtendedDataRecord[]`<br>`.DataSize = 4`<br>`.CallbackGetExtDataRecord` | Cấu hình bản ghi dữ liệu mở rộng lưu số km xe chạy (4 bytes). Generator tự động sinh hàm extern callback `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer` để DEM gọi trực tiếp vào Application SWC lúc lỗi kích hoạt. |
-| `<DTCClass Name="DTCAirbag" DTC="0x180001">` | `DTCClassRef_DTCAirbag`<br>`.DTC = 0x180001` | Khởi tạo mã lỗi DTC 3-byte `0x180001` (thuộc nhóm Body `B0001` theo phân loại SAE/ISO). Khi Tester truy vấn UDS SID 0x19 0x02, hàm `Dem_GetNextFilteredDTC()` trích xuất trường `.DTC` này để trả về cho DCM. |
-| `<FreezeFrameClass FFStorageCondition="FAILED">` | `Dem_FreezeFrameClass[]`<br>`.FFStorageCondition = DEM_FF_STORAGE_FAILED` | Điều kiện kích hoạt chụp Snapshot: Chỉ chụp và lưu trữ ảnh nhanh tham số xe khi trạng thái sự kiện chuyển thành `FAILED`. Tránh chụp nhầm khi lỗi mới chỉ chập chờn chưa qua lọc rung. |
-| `<EventClass ConfirmationCycleCounterThreshold="8">` | `EventClass_SWCEventClass`<br>`.ConfirmationCycleCounterThreshold = 8` | Số chu kỳ kiểm tra nổ máy liên tiếp xuất hiện lỗi phải đạt đủ 8 chu kỳ thì bit 3 `confirmedDTC` mới chính thức nhảy lên `1` (cơ chế chống báo lỗi ảo trên xe thương mại). |
+| `<General DEM_MAX_NUMBER_FF_DATA_PRI_MEM="5" DEM_USE_NVM="ON">` | `#define DEM_MAX_NUMBER_FF_DATA_PRI_MEM 5`<br>`FreezeFrameBlockId[5]` | Thiết lập kích thước giới hạn Primary Memory chỉ chứa tối đa 5 bản ghi Freeze Frame. Kích hoạt cờ `DEM_USE_NVM` bằng `STD_ON` cho phép hàm `writeNvmMirror()` gọi trực tiếp `NvM_WriteBlock()` đẩy dữ liệu xuống Flash vật lý. |
+| `<ExtendedDataRecordClass Name="ExtendedDataRecordClass_Odometer" DataSize="4">` | `Dem_ExtendedDataRecord[]`<br>`.DataSize` (`4`)<br>`.CallbackGetExtDataRecord` | Cấu hình bản ghi dữ liệu mở rộng lưu số km xe chạy (4 bytes). Generator tự động sinh hàm extern callback `Dem_CallbackGetExtDataRecord_ExtendedDataRecordClass_Odometer` để DEM gọi trực tiếp vào Application SWC lúc lỗi kích hoạt. |
+| `<DTCClass Name="DTCAirbag" DTC="0x180001">` | `DTCClassRef_DTCAirbag`<br>`.DTC` (`0x180001`) | Khởi tạo mã lỗi DTC 3-byte `0x180001` (thuộc nhóm Body `B0001` theo phân loại SAE/ISO). Khi Tester truy vấn UDS SID 0x19 0x02, hàm `Dem_GetNextFilteredDTC()` trích xuất trường `.DTC` này để trả về cho DCM. |
+| `<FreezeFrameClass FFStorageCondition="FAILED">` | `Dem_FreezeFrameClass[]`<br>`.FFStorageCondition` (`DEM_FF_STORAGE_FAILED`) | Điều kiện kích hoạt chụp Snapshot: Chỉ chụp và lưu trữ ảnh nhanh tham số xe khi trạng thái sự kiện chuyển thành `FAILED`. Tránh chụp nhầm khi lỗi mới chỉ chập chờn chưa qua lọc rung. |
+| `<EventClass ConfirmationCycleCounterThreshold="8">` | `EventClass_SWCEventClass`<br>`.ConfirmationCycleCounterThreshold` (`8`) | Số chu kỳ kiểm tra nổ máy liên tiếp xuất hiện lỗi phải đạt đủ 8 chu kỳ thì bit 3 `confirmedDTC` mới chính thức nhảy lên `1` (cơ chế chống báo lỗi ảo trên xe thương mại). |
 | `<EventParameter Name="AIRBAG_FAILED">` | `EventParameterList[11]` (`DEM_EVENT_ID_AIRBAG_FAILED`) | Phần tử then chốt kết nối toàn diện: Event ID, DTC 3-byte, Freeze Frame DID, Extended Data và Callback khởi tạo `Dem_CallbackInitMForEFnc_AIRBAG_FAILED`. Đóng vai trò là thẻ tra cứu duy nhất của DEM Runtime! |
 | `<General NvMFreezeFrameBlock="DemFreezeFrame">` | `FreezeFrameMirrorBuffer[5]`<br>`FreezeFrameBlockId[5]` | Ánh xạ trực tiếp 5 khe đệm RAM của DEM với 5 mảng RAM Mirror của module NvM (`NvM_Block_DemFreezeFrame_DataGroup_RAM[0..4]`). Nhờ vậy việc ghi Flash diễn ra phi khóa (Zero-Copy) và đồng bộ trơn tru qua OSEK Task. |
-
----
-
-## 5. Ngăn Xếp Bộ Nhớ Phi Bốc Hơi (Memory Stack: NvM, MemIf, Fee, Fls)
-
-> 🔧 **Source code đối chiếu tại repo:**  
-> - [`as/com/as.infrastructure/memory/NvM/NvM.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c)  
-> - [`as/com/as.infrastructure/memory/MemIf/MemIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c)  
-> - [`as/com/as.infrastructure/memory/Fee/Fee.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c)  
-> - [`as/com/as.infrastructure/memory/Ea/Ea.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Ea/Ea.c)  
-> - [`as/com/as.infrastructure/include/Fls.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/Fls.h)  
-> - [`as/com/as.infrastructure/arch/posix/mcal/Eep.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Eep.c)
-
-
-### 5.1 Kiến Trúc 4 Tầng Của Memory Stack
-
-```text
-┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│              VỊ TRÍ CỦA MEMORY STACK TRONG KIẾN TRÚC PHÂN TẦNG CHUẨN MỰC AUTOSAR CLASSIC PLATFORM                       │
-├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                                         │
-│ ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ │
-│  1. APPLICATION LAYER (ASW)                                                                                             │
-│     ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐     │
-│     │ Application SWCs (Seat Control, Airbag SWC, Dashboard, Engine Management, ...)                              │     │
-│     └──────────────────────────────────────────────────────┬──────────────────────────────────────────────────────┘     │
-│                                                            │ Rte_Call_<Port>_WriteBlock / ReadBlock                     │
-│ ═══════════════════════════════════════════════════════════╪═══════════════════════════════════════════════════════════ │
-│  2. RUNTIME ENVIRONMENT (RTE LAYER)                        │                                                            │
-│     ┌──────────────────────────────────────────────────────┴──────────────────────────────────────────────────────┐     │
-│     │ RTE (Vận chuyển lời gọi API Client/Server từ SWC sang BSW Service Port)                                     │     │
-│     └──────────────────────────────────────────────────────┬──────────────────────────────────────────────────────┘     │
-│                                                            │ NvM_WriteBlock / NvM_ReadBlock                             │
-│ ═══════════════════════════════════════════════════════════╪═══════════════════════════════════════════════════════════ │
-│  3. BASIC SOFTWARE (BSW)                                   │                                                            │
-│                                                            │                                                            │
-│  [SERVICES LAYER]                                          │ (Gọi trực tiếp C-API nội bộ BSW)                           │
-│     ┌────────────────────────────────────────────────┐     │ ┌────────────────────────────────────────────────────┐     │
-│     │ DEM (Diagnostic Event Manager)                 ├─────┴─► 1. Module NvM (Non-Volatile Memory Manager)        │     │
-│     │ • Chụp Freeze Frame, gom Odometer qua BSW      │       │    • Quản lý NVRAM Blocks (Native/Redundant/Dataset)│     │
-│     └────────────────────────────────────────────────┘       │    • Quản lý Async Queue, RAM Mirror, CRC16/CRC32   │     │
-│                                                              └─────────────────────────┬──────────────────────────┘     │
-│                                                                                        │ MemIf_Read / Write / Erase     │
-│  [ECU ABSTRACTION LAYER]                                                               ▼                                │
-│     ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐     │
-│     │ 2. Module MemIf (Memory Abstraction Interface)                                                              │     │
-│     │    • Trừu tượng hóa hoàn toàn phần cứng lưu trữ đối với tầng trên NvM (Hardware-Independent Router)          │     │
-│     │    • Dùng DeviceIndex định tuyến cuộc gọi sang nhánh Flash (Fee) hoặc EEPROM (Ea)                           │     │
-│     └──────────────────────────────────────┬──────────────────────────────────────────┬───────────────────────────┘     │
-│                                            │ Fee_Read / Fee_Write                     │ Ea_Read / Ea_Write              │
-│                                            ▼                                          ▼                                 │
-│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
-│     │ 3. Module Fee (Flash EEPROM Emulation)                 │     │ Module Ea (EEPROM Abstraction)               │     │
-│     │    • Giả lập đọc/ghi theo byte trên chip Flash         │     │ • Giao tiếp với chip EEPROM vật lý           │     │
-│     │    • Quản lý Virtual Sectors, Wear Leveling, Swapping  │     │ • Ghi/xóa trực tiếp từng Byte dữ liệu        │     │
-│     └──────────────────────────────────────┬─────────────────┘     └──────────────────┬───────────────────────────┘     │
-│                                            │ Fls_Read / Write / Erase                 │ Eep_Read / Eep_Write            │
-│  [MICROCONTROLLER ABSTRACTION LAYER (MCAL)]▼                                          ▼                                 │
-│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
-│     │ 4. Module MCAL Fls (Flash Driver)                      │     │ Module MCAL Eep (EEPROM Driver)              │     │
-│     │    • Điều khiển thanh ghi MCU, xóa Sector, nạp Page    │     │ • Điều khiển bus vật lý SPI / I2C / On-chip  │     │
-│     └──────────────────────────────────────┬─────────────────┘     └──────────────────┬───────────────────────────┘     │
-│                                            │                                          │                                 │
-│ ═══════════════════════════════════════════╪══════════════════════════════════════════╪════════════════════════════════ │
-│  4. PHYSICAL HARDWARE LAYER (SILICON)      ▼                                          ▼                                 │
-│     ┌────────────────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐     │
-│     │ CHIP BỘ NHỚ FLASH VẬT LÝ (On-Chip / External NOR Flash)│     │ CHIP BỘ NHỚ EEPROM VẬT LÝ (External SPI/I2C) │     │
-│     └────────────────────────────────────────────────────────┘     └──────────────────────────────────────────────┘     │
-└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-### 5.2 3 Loại Khối Bộ Nhớ NVRAM Block Types (Native, Redundant, Dataset)
-
-| Loại Khối NVRAM | Cấu Trúc Vật Lý Lưu Trữ | Độ An Toàn & Khả Năng Khôi Phục | Ứng Dụng Thực Tế |
-|---|---|---|---|
-| **Native Block** | 1 bản sao duy nhất trong Flash + 1 mã kiểm tra CRC. | Trung bình: Nếu CRC lỗi $\rightarrow$ Dữ liệu bị hỏng vĩnh viễn, phải nạp lại ROM Default. | Lưu thông số cấu hình thông thường (Cài đặt âm lượng, Độ sáng màn hình, Vị trí ghế lái). |
-| **Redundant Block** | **2 bản sao lưu độc lập (Copy 1 & Copy 2)** + 2 mã CRC riêng biệt. | **Cực cao**: Nếu Copy 1 bị hỏng hoặc mất nguồn giữa lúc đang ghi, NvM tự động khôi phục dữ liệu từ Copy 2. | **Dữ liệu an toàn sống còn**: Odometer (Số km xe đã chạy), Mã lỗi chẩn đoán DTC, Dữ liệu túi khí, Khóa bảo mật. |
-| **Dataset Block** | Mảng gồm **N phần tử dữ liệu con** được đánh chỉ số từ `0` đến `N-1`. | Linh hoạt: Cho phép ứng dụng chọn lựa phần tử cần đọc/ghi qua hàm `NvM_SetDataIndex()`. | Bảng dữ liệu hiệu chỉnh động cơ theo nhiều chế độ lái (Eco, Sport, Comfort). |
-
-> 📄 **Trích dẫn nguyên văn cấu hình ARXML (Ctrl+F để tra cứu):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml: L792-L860`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L792-L860)
-```xml
-  <Fee>
-    <SHORT-NAME>Fee</SHORT-NAME>
-    <General Comment="*" DevelopmentErrorDetection="ON" NvmJobEndNotification="NULL" NvmJobErrorNotification="NULL" PollingMode="ON" VersionInfoApi="OFF" VirtualPageSize="8">
-      <SHORT-NAME>General</SHORT-NAME>
-    </General>
-    <BlockList Max="TBD">
-      <SHORT-NAME>BlockList</SHORT-NAME>
-      <Block ArraySize="2" BlockSize="16" Comment="*" ImmediateData="False" IsArray="False" Name="Time" NumberOfWriteCycles="0xFFFFFFFF">
-        <SHORT-NAME>Time</SHORT-NAME>
-      </Block>
-    ...
-  <NvM>
-    <SHORT-NAME>NvM</SHORT-NAME>
-    <General Comment="*" ConfigClass="CLASS_2" DevelopmentErrorDetection="ON" ImmediateJobQueueSize="8" MultiBlockCallback="NULL" PollingMode="OFF" RamBlockStatusApi="OFF" StandardJobQueueSize="8" VersionInfoApi="OFF">
-      <SHORT-NAME>General</SHORT-NAME>
-    </General>
-    <BlockList Max="TBD">
-      <SHORT-NAME>BlockList</SHORT-NAME>
-      <Block ArraySize="2" BlockCRCType="Crc16" BlockManagementType="NATIVE" BlockNumRef0="Time" BlockNumRef1="TBD" BlockUseCrc="True" Comment="*" InitBlockCallback="NULL" IsArray="False" Name="Time" NvramDeviceId="Fee" SelectBlockForReadall="True">
-        <SHORT-NAME>Time</SHORT-NAME>
-        <DataList Max="TBD">
-          <SHORT-NAME>DataList</SHORT-NAME>
-          <Data ArraySize="2" Comment="*" DefaultValue="2015" IsArray="False" Name="Year" Type="uint16">
-            <SHORT-NAME>Year</SHORT-NAME>
-          </Data>
-          <Data ArraySize="2" Comment="*" DefaultValue="12" IsArray="False" Name="Month" Type="uint8">
-            <SHORT-NAME>Month</SHORT-NAME>
-          </Data>
-```
-
-> ⚡ **Mã nguồn C được sinh ra (Generated C Code):** [`as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c: L114-L130`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L114-L130) & [`Fee_Cfg.c: L18-L29`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Fee_Cfg.c#L18-L29)
-```c
-/* 1. Tầng Fee: Generator sinh mảng cấu hình Block ảo */
-static const Fee_BlockConfigType BlockConfigList[] = {
-    {    /* Block Time */
-        .DeviceIndex = FEE_INDEX,
-        .BlockNumber = FEE_BLOCK_NUM_Time,
-        #ifdef USE_NVM
-        .BlockSize  =  NVM_FEE_BLOCK_SIZE_Time,
-        #else
-        .BlockSize  =  16,                      /* BlockSize="16" */
-        #endif
-        .ImmediateData = FALSE,                 /* ImmediateData="False" */
-        .NumberOfWriteCycles = 0xFFFFFFFF
-    },
-    ...
-};
-
-/* 2. Tầng NvM: Generator sinh mảng BlockDescriptorTable ánh xạ thẳng xuống Fee */
-const NvM_BlockDescriptorType BlockDescriptorList[] = {
-    {
-        .BlockManagementType = NVM_BLOCK_NATIVE,   /* BlockManagementType="NATIVE" */
-        .SelectBlockForReadall = True,              /* SelectBlockForReadall="True" */
-        .SingleBlockCallback = NULL,
-        .NvBlockLength = sizeof(NvM_Block_Time_DataGroupType),
-        .BlockUseCrc = TRUE,                        /* BlockUseCrc="True" */
-        .BlockCRCType = NVM_CRC16,                  /* BlockCRCType="Crc16" */
-        .RamBlockDataAddress = (uint8*)&NvM_Block_Time_DataGroup_RAM,
-        .NvBlockNum = FEE_BLOCK_NUM_Time,           /* Liên kết ID Block của Fee */
-        .NvramDeviceId = FEE_INDEX,                 /* NvramDeviceId="Fee" */
-        .RomBlockDataAdress = (uint8*)&NvM_Block_Time_DataGroup_ROM
-    },
-    ...
-};
-```
-
-### NÂNG CAO
-### 5.3 Chu Trình Đọc/Ghi Bất Đồng Bộ (`NvM_ReadAll`, `NvM_WriteAll`, `NvM_WriteBlock`)
-
-Quá trình ghi Flash mất rất nhiều thời gian (vài mili-giây đến vài giây tùy kích thước block). Do đó, NvM hoạt động theo cơ chế **Bất Đồng Bộ (Asynchronous Non-Blocking)**:
-
-1. **Giai đoạn Khởi động xe (`NvM_ReadAll`):**
-   * Hàm `EcuM` gọi `NvM_ReadAll()` lúc hệ thống boot.
-   * NvM tự động nạp toàn bộ các block dữ liệu từ Flash vào các vùng nhớ RAM tương ứng (*RAM Mirror Buffers*) và kiểm tra mã CRC. Nếu sai, nạp Default ROM.
-2. **Giai đoạn Hoạt động bình thường Lúc Xe Chạy:**
-   * Ứng dụng chỉ việc đọc/ghi trực tiếp trên RAM Mirror Buffer $\rightarrow$ Tốc độ tức thì (0 ns).
-   * Khi muốn lưu vĩnh viễn xuống Flash, ứng dụng gọi `NvM_WriteBlock(BlockId, NULL)` $\rightarrow$ Lệnh được đẩy vào hàng đợi *NvM Queue*. Hàm nền `NvM_MainFunction()` chạy định kỳ để âm thầm thực thi tác vụ từ hàng đợi, nhường CPU cho các task khác chạy song song.
-3. **Giai đoạn Tắt máy (`NvM_WriteAll`):**
-   * Khi tài xế tắt chìa khóa xe (Key-Off), `EcuM` gọi `NvM_WriteAll()`.
-   * NvM quét toàn bộ các RAM Mirror có cờ đánh dấu đã thay đổi (*Block Changed*) và ghi đồng loạt xuống Flash trước khi ngắt nguồn ECU hoàn toàn (đòi hỏi Mạch duy trì nguồn - Power Hold Circuit).
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor SWC as Application SWC
-    participant NVM as Module NvM
-    participant QUEUE as NvM Job Queue
-    participant MAIN as NvM_MainFunction
-    participant FEE as Module Fee
-    participant FLS as Module Fls
-
-    SWC->>NVM: NvM_WriteBlock(BlockId)
-    NVM->>QUEUE: Đẩy Job vào Queue
-    NVM-->>SWC: Trả về E_OK (Đã nhận yêu cầu)
-    Note over SWC,NVM: Trả về ngay lập tức (Non-blocking)
-    
-    loop Chu kỳ (VD: 10ms)
-        MAIN->>QUEUE: Lấy Job ra xử lý
-        MAIN->>FEE: Fee_Write()
-        FEE->>FLS: Fls_Write() (Giao tiếp phần cứng)
-    end
-    
-    Note over MAIN,FLS: Quá trình vật lý tốn phần cứng có thể mất hàng chục ms
-    FLS-->>FEE: Callback(Job End)
-    FEE-->>MAIN: Fee Job Done
-    MAIN-->>SWC: Gọi Callback NvM_JobFinished()
-```
-
----
-
-```text
-┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│     TỔNG QUAN 4 GIAI ĐOẠN GHI BỘ NHỚ BẤT ĐỒNG BỘ (TỪ Rte_NvmWriteBlock ĐẾN FLASH VẬT LÝ)        │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Giai đoạn 1: Tiếp Nhận Bất Đồng Bộ & Nạp Hàng Đợi (Non-Blocking)]                             │
-│    • Rte_NvmWriteBlock(Config) -> NvM_WriteBlock() -> đẩy Job vào nvmQueue, trả về E_OK ngay     │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 2: Chu Kỳ OS Task Quét Hàng Đợi & Điều Phối MemIf]                                  │
-│    • TASK(SchM_BswService) -> NvM_MainFunction() -> DriveBlock() -> MemIf_Write() -> Fee_Write() │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 3: Giả Lập EEPROM Fee & Ghi Phần Cứng MCAL Fls]                                     │
-│    • Fee_MainFunction() chia Admin/Data -> Fls_Write() -> Fls_MainFunction() ghi từng chunk 8B   │
-│    • STM32F1: Mở FPEC (FLASH->KEYR) -> Fls_LL_ProgramHalfWord_RAM() trong .ramtext -> Khóa FPEC  │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 4: Vòng Lặp Phản Hồi Kết Thúc & Đưa NvM Về IDLE]                                    │
-│    • FlsJobEndNotification() -> Fee_JobEndNotification() -> NvM_JobEndNotification()             │
-│    • NvM_MainFunction() lần N+1 gọi SingleBlockCallback() báo SWC và đưa nvmState = NVM_IDLE     │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh hai chiều (Chiều gọi hàm `──► Gọi:` và Chiều hoàn tất trả về `◄── Trả về (Return):`) khi Application SWC yêu cầu ghi dữ liệu khối bộ nhớ (ví dụ: khối cấu hình `NvM_Block_Config_DataGroup` hoặc thông tin thời gian `Time`) xuống Flash bất đồng bộ qua `NvM_WriteBlock`, được đối chiếu chi tiết theo từng Target Build:
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐
-│  💾 CHUỖI GỌI HÀM GHI BỘ NHỚ BẤT ĐỒNG BỘ: TỪ APPLICATION SWC ĐẾN CHIP FLASH VẬT LÝ            │
-│  [TARGET A: BOARD="lm3s6965evb" (QEMU Emulation) | TARGET B: BOARD="stm32f107vc" (Silicon Flash)]│
-└────────────────────────────────────────────────────────────────────────────────────────────────┘
-
-==================================================================================================
-  GIAI ĐOẠN 1: TIẾP NHẬN YÊU CẦU BẤT ĐỒNG BỘ & NẠP HÀNG ĐỢI (Asynchronous Enqueueing - Non-Blocking)
-==================================================================================================
-
-1. [TẦNG 6: TẦNG ỨNG DỤNG SWC & MÔI TRƯỜNG THỰC THI RTE (Rte_NvM.h & NvM_Cfg.h)]
-   • Trong Application SWC hoặc BSW module, khi có nhu cầu lưu dữ liệu cấu hình xuống bộ nhớ vĩnh cửu:
-     - SWC gọi API RTE sinh tự động trong [`NvM_Cfg.h: L135`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.h#L135):
-       ```c
-       #define Rte_NvmWriteBlock(GroupName) NvM_WriteBlock(NVM_BLOCK_ID_##GroupName,(uint8*)&NvM_Block_##GroupName##_DataGroup_RAM)
-       ```
-     - Với khối Config (`NVM_BLOCK_ID_Config = 3`), macro ánh xạ tới lệnh gọi hàm trực tiếp:
-       `(void)Rte_NvmWriteBlock(Config);`
-       ──► Gọi: `NvM_WriteBlock(NVM_BLOCK_ID_Config, (uint8*)&NvM_Block_Config_DataGroup_RAM);`
-         │
-         ▼
-2. [TẦNG 5: TẦNG QUẢN LÝ BỘ NHỚ PHI BỐC HƠI NVM (NvM.c, NvM_Cfg.h & NvM_Cfg.c)]
-   a) [`NvM_WriteBlock(blockId, NvM_SrcPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1747-L1794):
-      - Nhiệm vụ: Tiếp nhận yêu cầu ghi khối từ SWC/RTE (`blockId = 3`).
-      - Xác thực hợp lệ: Kiểm tra `blockId <= NVM_NUM_OF_NVRAM_BLOCKS` ([`NvM.c: L1759`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1759)).
-      - Kiểm tra tương tranh: `DET_VALIDATE_RV(admPtr->ErrorStatus != NVM_REQ_PENDING)` để tránh ghi đè tác vụ đang dở.
-      - Đóng gói cấu trúc hàng đợi:
-        * `qEntry.blockId   = blockId;` (3)
-        * `qEntry.op        = NVM_WRITE_BLOCK;`
-        * `qEntry.dataPtr   = (uint8_t*)NvM_SrcPtr;` (trỏ tới mảng RAM `NvM_Block_Config_DataGroup_RAM`)
-        * `qEntry.serviceId = NVM_WRITE_BLOCK_ID;`
-      - Đẩy tác vụ vào hàng đợi xoay vòng: `rv = CirqBuffPush(&nvmQueue, &qEntry);` ([`NvM.c: L1776`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1776)).
-      - Đánh dấu trạng thái đang chờ: `admPtr->ErrorStatus = NVM_REQ_PENDING;`.
-      - Cập nhật trạng thái máy trạng thái khối:
-        `admPtr->BlockState = (bPtr->BlockUseCrc) ? BLOCK_STATE_CALC_CRC_WRITE : BLOCK_STATE_MEMIF_REQ;`
-      ◄── Trả về (Return): return E_OK; (Std_ReturnType)
-
-   b) Hành vi của Application SWC sau Return:
-      - Nhận giá trị `E_OK` ngay lập tức (trong vòng vài micro-giây), SWC giải phóng Call Stack và tiếp tục thực thi các thuật toán điều khiển khác mà hoàn toàn không bị chặn (Non-blocking Asynchronous Execution).
-      - Quá trình ghi Flash vật lý tốn hàng chục mili-giây được bàn giao cho OS Task chạy nền trong Giai đoạn 2!
-
-==================================================================================================
-  GIAI ĐOẠN 2: CHU KỲ OS TASK QUÉT HÀNG ĐỢI & ĐIỀU PHỐI MEMIF (Cyclic Task Execution & DriveBlock)
-==================================================================================================
-
-3. [LẦN GỌI NvM_MainFunction THỨ 1: POP HÀNG ĐỢI FIFO & TÍNH TOÁN CRC CHO KHỐI (Chu kỳ OS Task 10ms lần 1)]
-   a) Hệ điều hành OSEK RTOS kích hoạt Task định kỳ [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) (chu kỳ 10ms):
-      ──► Gọi: [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887-L1963)
-
-   b) [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887-L1963) - Xử lý Nhịp 1:
-      - Kiểm tra máy trạng thái toàn cục rảnh: `if( nvmState == NVM_IDLE )` ([`NvM.c: L1897`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1897)) -> Thỏa mãn (`nvmState == NVM_IDLE`).
-      - Rút tác vụ khỏi hàng đợi FIFO:
-      ──► Gọi: `rv = CirqBuffPop(&nvmQueue, &qEntry);` ([`NvM.c: L1899`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1899))
-      - Trích xuất thông số từ phần tử hàng đợi:
-        * Thiết lập trạng thái hoạt động: `nvmState = qEntry.op;` (`NVM_WRITE_BLOCK`).
-        * Trỏ cấu trúc cấu hình: `nvmBlock = &bList[qEntry.blockId - 1];` ([`NvM.c: L1903`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1903)).
-        * Trỏ cấu trúc quản trị: `admBlock = &AdminBlock[qEntry.blockId - 1];` ([`NvM.c: L1904`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1904)).
-        * Đặt lại cờ kết quả tác vụ: `admBlock->ErrorStatus = NVM_REQ_PENDING;` ([`NvM.c: L1906`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1906)).
-      - Rẽ nhánh switch máy trạng thái: `switch (nvmState)` vào `case NVM_WRITE_BLOCK:` ([`NvM.c: L1960`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1960)):
-      ──► Gọi: `DriveBlock(nvmBlock, admBlock, qEntry.dataPtr, true /*write*/, false, false);` ([`NvM.c: L1961`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1961))
-
-   c) [`DriveBlock(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L696-L1043) - Xử lý Nhịp 1:
-      - Khởi tạo cờ hoàn tất nội bộ: `boolean blockDone = 0;` ([`NvM.c: L703`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L703)).
-      - Kiểm tra trạng thái khối: `switch (admPtr->BlockState)`. Do ở Giai đoạn 1 đã cài `BLOCK_STATE_CALC_CRC_WRITE`, hàm nhảy vào:
-        `case BLOCK_STATE_CALC_CRC_WRITE:` ([`NvM.c: L1007-L1043`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1007-L1043)):
-        * Xác định con trỏ RAM: `void *ramData = (dataPtr != NULL) ? dataPtr : bPtr->RamBlockDataAddress;`.
-        * Tính toán mã kiểm tra toàn vẹn CRC16:
-        ──► Gọi: `crc16 = Crc_CalculateCRC16(ramData, bPtr->NvBlockLength, 0xffff);` ([`NvM.c: L1024`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1024))
-        * Lưu mã kiểm tra: `admPtr->RamCrc.crc16 = crc16;` ([`NvM.c: L1028`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1028)).
-        * Chuyển trạng thái máy trạng thái khối sang bước yêu cầu ghi MemIf:
-          `admPtr->BlockState = BLOCK_STATE_MEMIF_REQ;` ([`NvM.c: L1040`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1040)).
-        * Gặp lệnh `break;`, thoát switch. Cờ `blockDone` vẫn là `0` -> Bỏ qua khối `if( blockDone )`.
-      ◄── Trả về (Return): return; (void) (DriveBlock kết thúc xử lý của Nhịp 1, thoát về NvM_MainFunction).
-
-   d) Kết thúc Lần gọi 1 & Điểm dừng máy trạng thái:
-      ◄── Trả về (Return): return; (void) (NvM_MainFunction kết thúc chu kỳ quét 10ms lần 1).
-      - Điểm dừng & Trạng thái lưu trữ trên RAM:
-        * `nvmState = NVM_WRITE_BLOCK;` (Máy trạng thái NvM đang bận).
-        * `admBlock->BlockState = BLOCK_STATE_MEMIF_REQ;` (Khối đã sẵn sàng dữ liệu và CRC để ghi sang MemIf).
-      - Lưu ý then chốt: Ở Lần gọi thứ nhất, NvM chỉ tính toán xong mã CRC, hoàn toàn CHƯA gọi hàm `MemIf_Write()`, Call Stack được giải phóng và nhường CPU cho các Task khác!
-
-4. [LẦN GỌI NvM_MainFunction THỨ 2: ĐÓNG GÓI BỘ ĐỆM & BÀN GIAO XUỐNG MEMIF/FEE (Chu kỳ OS Task 10ms lần 2)]
-   a) Hệ điều hành OSEK RTOS kích hoạt Task định kỳ [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) lần 2 (10ms sau):
-      ──► Gọi: [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887-L1963)
-
-   b) [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887-L1963) - Xử lý Nhịp 2:
-      - Kiểm tra: `if( nvmState == NVM_IDLE )` -> SAI (vì `nvmState == NVM_WRITE_BLOCK`). Bỏ qua lệnh `CirqBuffPop`, bảo toàn tác vụ đang xử lý!
-      - Rẽ nhánh: `switch (nvmState)` nhảy thẳng vào `case NVM_WRITE_BLOCK:` ([`NvM.c: L1960`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1960)):
-      ──► Gọi: `DriveBlock(nvmBlock, admBlock, qEntry.dataPtr, true /*write*/, false, false);` ([`NvM.c: L1961`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1961))
-
-   c) [`DriveBlock(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L710-L765) - Xử lý Nhịp 2:
-      - Kiểm tra trạng thái khối: `switch (admPtr->BlockState)`. Do `BlockState == BLOCK_STATE_MEMIF_REQ`, hàm nhảy vào:
-        `case BLOCK_STATE_MEMIF_REQ:` ([`NvM.c: L710-L765`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L710-L765)):
-        * Kiểm tra chiều ghi: `if( write )` -> ĐÚNG (tác vụ ghi).
-        * Sao chép dữ liệu từ RAM mirror vào bộ đệm nội bộ:
-          `memcpy(Nvm_WorkBuffer, ramData, bPtr->NvBlockLength);` ([`NvM.c: L724`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L724)).
-        * Nạp mã CRC16 vào đuôi bộ đệm:
-          `writeCrcToBuffer(Nvm_WorkBuffer, bPtr, admPtr);` ([`NvM.c: L726`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L726)).
-        * Đánh dấu tác vụ MemIf bận:
-          `SetMemifJobBusy(); MemIfJobAdmin.BlockAdmin = admPtr; MemIfJobAdmin.BlockDescriptor = bPtr;` ([`NvM.c: L733-L735`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L733-L735)).
-        * Khóa ngắt an toàn `Irq_Save(state);` và chuyển giao PDU bộ nhớ xuống MemIf:
-        ──► Gọi: `MemIf_Write(bPtr->NvramDeviceId, BLOCK_BASE_AND_SET_TO_BLOCKNR(bPtr->NvBlockBaseNumber, admPtr->DataIndex), Nvm_WorkBuffer);` ([`NvM.c: L739`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L739))
-         │
-         ▼
-5. [TẦNG 4 & TẦNG 3: ĐIỀU PHỐI QUA MEMIF VÀ TIẾP NHẬN TẠI FEE (MemIf.c & Fee.c)]
-   a) [`MemIf_Write(DeviceIndex, BlockNumber, DataBufferPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c#L53-L72):
-      - Nhiệm vụ: Giải đa hợp căn cứ theo chỉ số thiết bị:
-        * Với `DeviceIndex == FEE_INDEX` (`0xFE` - cấu hình tại [`Fee_Cfg.h: L27`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Fee_Cfg.h#L27)):
-          Chuyển tiếp trực tiếp xuống tầng giả lập Flash EEPROM Emulation:
-          ──► Gọi: `Fee_Write(BlockNumber, DataBufferPtr);` ([`MemIf.c: L58`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c#L58))
-        * Với `DeviceIndex == EA_INDEX` (`0xEA`): Chuyển tiếp tới driver EEPROM `Ea_Write()`.
-      - Kiến trúc Zero-Copy: MemIf chuyển thẳng con trỏ `DataBufferPtr` (vẫn trỏ trực tiếp tới mảng `Nvm_WorkBuffer`) mà không sao chép thêm dữ liệu.
-         │
-         ▼
-   b) [`Fee_Write(blockNumber, dataBufferPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1518-L1544):
-      - Nhiệm vụ: Xác thực module đã khởi tạo và đang rảnh: `ModuleStatus == MEMIF_IDLE`.
-      - Tra cứu chỉ số cấu hình khối: `blockIndex = GetBlockIdxFromBlockNumber(blockNumber);` ([`Fee.c: L1530`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1530)).
-      - Cài đặt trạng thái thiết bị:
-        * `SET_FEE_STATUS(MEMIF_BUSY);`
-        * `SET_FEE_JOBRESULT(MEMIF_JOB_PENDING);`
-      - Lưu tham số tác vụ: `CurrentJob.Write.BlockIdx = blockIndex; CurrentJob.Write.DataPtr = dataBufferPtr;`.
-      - Bật cờ tác vụ chờ: `AdminFls.pendingJob |= PENDING_WRITE_JOB;`.
-      ◄── Trả về (Return): return E_OK; (Báo nhận tác vụ ghi về cho MemIf_Write)
-
-   c) Chuỗi Unwind giải phóng Call Stack sau Lần gọi thứ 2:
-      ◄── Trả về (Return): MemIf_Write nhận E_OK và trả về E_OK cho DriveBlock ([`NvM.c: L739`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L739)).
-      - `DriveBlock()`: Nhận `rv == E_OK`, mở lại ngắt `Irq_Restore(state);`.
-      - Chuyển trạng thái máy trạng thái khối sang chờ phần cứng xử lý:
-        `admPtr->BlockState = BLOCK_STATE_MEMIF_PROCESS;` ([`NvM.c: L843`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L843)).
-      - Gặp lệnh `break;`, thoát switch. Cờ `blockDone` vẫn là `0` -> Bỏ qua khối `if( blockDone )`.
-      ◄── Trả về (Return): return; (void) (DriveBlock thoát về NvM_MainFunction tại [`NvM.c: L1961`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1961)).
-      ◄── Trả về (Return): return; (void) (NvM_MainFunction kết thúc chu kỳ quét lần 2).
-      - Điểm dừng & Trạng thái lưu trữ trên RAM:
-        * `nvmState = NVM_WRITE_BLOCK;`
-        * `admBlock->BlockState = BLOCK_STATE_MEMIF_PROCESS;` (Khối chuyển sang trạng thái chờ kết quả từ MemIf/Fee).
-      - Bàn giao quyền điều khiển sang Giai đoạn 3 (nơi máy trạng thái Fee và Fls thực thi xóa và nạp từng trang Flash vật lý ngầm)!
-
-6. [CÁC LẦN GỌI NvM_MainFunction THỨ 3 ĐẾN N: POLLING BẤT ĐỒNG BỘ CHỜ FLASH GHI XONG (Chu kỳ OS Task 3..N)]
-   a) Trong các chu kỳ 10ms tiếp theo của Task [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521):
-      - Trong lúc này, ở tầng dưới (Giai đoạn 3), các máy trạng thái `Fee_MainFunction()` và `Fls_MainFunction()` đang chạy ngầm để xóa Flash và ghi từng trang 8-byte vật lý (tiêu tốn từ 20ms đến 100ms).
-      - OSEK RTOS kích hoạt `NvM_MainFunction()`:
-        * Bỏ qua `if( nvmState == NVM_IDLE )` (vì `nvmState == NVM_WRITE_BLOCK`).
-        * Rẽ nhánh: `switch (nvmState)` vào `case NVM_WRITE_BLOCK:`.
-        ──► Gọi: `DriveBlock(nvmBlock, admBlock, qEntry.dataPtr, true /*write*/, false, false);` ([`NvM.c: L1961`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1961))
-
-   b) [`DriveBlock(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L847-L854) - Xử lý Nhịp 3..N:
-      - Kiểm tra trạng thái khối: `switch (admPtr->BlockState)`. Do `BlockState == BLOCK_STATE_MEMIF_PROCESS`, hàm nhảy vào:
-        `case BLOCK_STATE_MEMIF_PROCESS:` ([`NvM.c: L847`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L847)):
-      - Thăm dò kết quả tác vụ MemIf:
-      ──► Gọi: `jobResult = MemIf_GetJobResult(bPtr->NvramDeviceId);` ([`NvM.c: L850`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L850))
-      - Do phần cứng Flash đang bận ghi dữ liệu, `Fee_GetJobResult()` trả về `MEMIF_JOB_PENDING`.
-      - Xử lý trạng thái chờ:
-        `if( MEMIF_JOB_PENDING == jobResult ) { /* Keep on waiting */ }` ([`NvM.c: L852-L853`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L852-L853)).
-      - Gặp lệnh `break;`, thoát switch. Cờ `blockDone` vẫn là `0`.
-      ◄── Trả về (Return): return; (void) (DriveBlock thoát về NvM_MainFunction).
-      ◄── Trả về (Return): return; (void) (NvM_MainFunction kết thúc chu kỳ quét, nhường CPU).
-
-   c) Cơ chế Non-blocking Polling:
-      - NvM chỉ tiêu tốn vài lệnh assembly để kiểm tra giá trị RAM `jobResult` rồi nhường quyền điều khiển cho CPU thực thi các tác vụ thời gian thực khác, hoàn toàn không chiếm giữ tài nguyên vi điều khiển.
-      - Tiến trình thăm dò này tiếp tục qua các chu kỳ 3, 4,... N cho đến khi Flash vật lý ghi xong toàn bộ và kích hoạt chuỗi hoàn tất ở Giai đoạn 4!
-
-==================================================================================================
-  GIAI ĐOẠN 3: GIẢ LẬP EEPROM FEE & XỬ LÝ GHI PHẦN CỨNG MCAL FLS (Fee & Fls State Machines)
-==================================================================================================
-
-7. [MÁY TRẠNG THÁI FEE ĐIỀU PHỐI VIRTUAL SECTOR & GỌI MCAL FLASH DRIVER]
-   a) Trong chu kỳ Task tiếp theo, hệ điều hành gọi [`Fee_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1675-L1710):
-      - Nhiệm vụ: Máy trạng thái (State Machine) điều phối tuần tự các pha ghi Flash:
-        1. Trạng thái `FEE_WRITE`: kiểm tra khoảng trống trong Virtual Sector hiện tại. Nếu sector đầy, kích hoạt Garbage Collection để dọn rác và đảo Virtual Sector; nếu còn chỗ, tính toán địa chỉ mới `AdminFls.Write.NewBlockDataAddress`.
-        2. Chuyển sang trạng thái `FEE_WRITE_DATA`:
-        ──► Gọi: `WriteData();` ([`Fee.c: L929`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L929))
-
-   b) [`WriteData()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L929-L942):
-      - Kiểm tra driver Flash rảnh: `Fls_GetStatus() == MEMIF_IDLE`.
-      ──► Gọi: `Fls_Write(AdminFls.Write.NewBlockDataAddress, CurrentJob.Write.DataPtr, PAGE_ALIGN(Fee_Config.BlockConfig[CurrentJob.Write.BlockIdx].BlockSize));` ([`Fee.c: L934`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L934))
-         │
-         ▼
-8. [TẦNG 1: TRÌNH ĐIỀU KHIỂN PHẦN CỨNG MCAL FLASH DRIVER (PHÂN NHÁNH RÕ RÀNG THEO TARGET)]
-   a) [`Fls_Write(TargetAddress, SourceAddressPtr, Length)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L512-L570):
-      - Nhiệm vụ: Xác thực căn chỉnh trang Flash: `TargetAddress % FLASH_PAGE_SIZE == 0` (8 bytes).
-      - Thiết lập trạng thái tác vụ:
-        `Fls_Global.jobResultType = MEMIF_JOB_PENDING; Fls_Global.status = MEMIF_BUSY; Fls_Global.jobType = FLS_JOB_WRITE;`
-      - Nạp thông số ghi: `flashWriteInfo.source = SourceAddressPtr; flashWriteInfo.dest = TargetAddress; flashWriteInfo.left = Length;`.
-      - Xác định kích thước từng chunk ghi: `chunkSize = Fls_Global.config->FlsMaxWriteNormalMode;` (8 bytes).
-      ◄── Trả về (Return): return E_OK; (Báo nhận tác vụ ghi về cho WriteData tại Fee.c: L934)
-
-   b) Trả về chuỗi gọi WriteData:
-      - `WriteData()` nhận `E_OK`, cập nhật trạng thái chờ phần cứng hoàn tất:
-        `AdminFls.State = FEE_WRITE_DATA_WAIT;` ([`Fee.c: L936`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L936)).
-      ◄── Trả về (Return): return; (void) (WriteData thoát về Fee_MainFunction).
-      ◄── Trả về (Return): return; (void) (Fee_MainFunction kết thúc chu kỳ quét).
-
-   c) Chu trình nạp dữ liệu phần cứng qua `Fls_MainFunction()` ([POSIX: `arch/posix/mcal/Fls.c: L601-L838`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L601-L838) | [STM32F1: `arch/stm32f1/mcal/Fls.c: L419-L565`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L419-L565)):
-      - Nguồn kích hoạt từ OSEK RTOS (Trigger & Caller):
-        * Sau khi `Fee_Write()` và `Fls_Write()` hoàn tất việc tiếp nhận tham số ở chu kỳ trước, quyền điều khiển được trả lại cho hệ điều hành OSEK RTOS.
-        * Trong chu kỳ tiếp theo, hệ điều hành kích hoạt Task dịch vụ BSW định kỳ [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L507) (chu kỳ 10ms).
-        * Task này gọi hàm điều phối bộ nhớ: `runMemory()` ([`SchM.c: L389-L396`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L389-L396)), qua đó kích hoạt macro `SCHM_MAINFUNCTION_FLS()` ([`SchM_Fls.h: L21`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM_Fls.h#L21)):
-        ──► Gọi: `Fls_MainFunction()` ([Target A: `arch/posix/mcal/Fls.c: L601`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L601) | [Target B: `arch/stm32f1/mcal/Fls.c: L419`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L419))
-
-      - Kiểm tra tiền điều kiện & Rẽ nhánh máy trạng thái Fls:
-        * Xác thực module Fls đã khởi tạo: `VALIDATE_NO_RV(Fls_Global.status != MEMIF_UNINIT)` ([`Fls.c: L632`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L632) | STM32F1: [`Fls.c: L421`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L421)).
-        * Kiểm tra có tác vụ đang chờ: `if (Fls_Global.jobResultType == MEMIF_JOB_PENDING)` ([`Fls.c: L635`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L635) | STM32F1: `if (Fls_Global.status == MEMIF_BUSY)`).
-        * Rẽ nhánh theo loại tác vụ: `switch (Fls_Global.jobType)` nhảy vào `case FLS_JOB_WRITE:` ([`Fls.c: L764`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L764) | STM32F1: [`Fls.c: L497`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L497)).
-
-      - Cơ chế phân mảnh không khóa (Non-blocking Chunking Mechanism):
-        * Thao tác ghi vật lý vào tế bào nhớ Flash (Floating-gate) đòi hỏi chu trình nạp điện áp cao (Program Voltage) tốn nhiều thời gian. Nếu giữ CPU để ghi một mạch toàn bộ dữ liệu khối, hệ thống sẽ bị treo hoặc gây trễ hạn (deadline miss) cho các ngắt khẩn cấp (CAN, Motor, Timer).
-        * Do đó, MCAL Fls phân rã dữ liệu thành từng mảnh (Chunk) nhỏ:
-          `chunkSize = MIN(Fls_Global.chunkSize, Fls_Global.remainingBytes);` ([`Fls.c: L785`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L785) | STM32F1: [`Fls.c: L499-L503`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L499-L503)).
-          (Với cấu hình chuẩn `FlsMaxWriteNormalMode = 8` bytes trong [`Fls_Cfg.c: L43`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Fls_Cfg.c#L43)).
-
-      - Quá trình ghi vật lý phân nhánh theo Target Build:
-   ┌──────────────────────────────────────────────┬──────────────────────────────────────────────┐
-   │ 💻 TARGET A: MÔ PHỎNG QEMU (lm3s6965evb)     │ 🔌 TARGET B: SILICON THẬT (stm32f107vc)      │
-   ├──────────────────────────────────────────────┼──────────────────────────────────────────────┤
-   │ • Gọi MCAL ảo: arch/posix/mcal/Fls.c: L807   │ • Gọi MCAL thật: arch/stm32f1/mcal/Fls.c:    │
-   │ • Mở tệp nhị phân ảo đóng vai trò ROM Flash: │   [Tuyến 2: Hardware Lock Window - L508]     │
-   │   fp = vfs_fopen("flash.img", "rb+");        │   1. Mở khóa FPEC (FLASH_Unlock):            │
-   │ • Định vị tới offset địa chỉ đích:           │      FLASH->KEYR = FLASH_KEY1 (0x45670123);  │
-   │   vfs_fseek(fp, flashWriteInfo.pDest, ...);  │      FLASH->KEYR = FLASH_KEY2 (0xCDEF89AB);  │
-   │ • Ghi 8-byte dữ liệu nhị phân từ buffer RAM: │   [Tuyến 1: RAM Execution (.ramtext) - L178] │
-   │   vfs_fwrite(buffer, chunkSize, 1, fp);      │   2. Nạp half-word 16-bit trong SRAM:        │
-   │ • Đóng tệp bảo toàn dữ liệu:                 │      Fls_LL_ProgramHalfWord_RAM(addr, data)  │
-   │   vfs_fclose(fp);                            │      • Bật bit lập trình: FLASH->CR |= PG    │
-   │                                              │      • Ghi data: *(__IO uint16*)dest = src   │
-   │                                              │      • Chờ cờ FLASH_SR_BSY trong SRAM        │
-   │                                              │   [Tuyến 2: Hardware Lock Window - L533]     │
-   │                                              │   3. Khóa lại ngay lập tức: FLASH_Lock()     │
-   └──────────────────────────────────────────────┴──────────────────────────────────────────────┘
-
-      - PHÂN TÍCH CHUYÊN SÂU TARGET B: SILICON THẬT (stm32f107vc) & CƠ CHẾ "HẠN CHẾ TỐI ĐA MÃ LỆNH XÓA/GHI FLASH TRONG ROM":
-        Vi điều khiển vật lý STM32F107VC (ARM Cortex-M3 Connectivity Line) đòi hỏi một kiến trúc điều khiển Flash phần cứng vô cùng khắt khe do các giới hạn vật lý bán dẫn và tiêu chuẩn An toàn chức năng ô tô ISO 26262 ASIL-D. Dưới đây là giải mã chi tiết toàn bộ logic kỹ nghệ đã được hiện thực hóa tại [`arch/stm32f1/mcal/Fls.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c):
-
-        1. NGUYÊN NHÂN VẬT LÝ & NGUY CƠ AN TOÀN CHỨC NĂNG (ISO 26262 ASIL-D):
-           * Xung đột phần cứng RWW (Read-While-Write Stall Deadlock):
-             - Bộ nhớ On-chip NOR Flash của STM32F107VC là kiến trúc Single-Bank Flash (duy nhất 1 khối 256KB, dùng chung 1 mạch bơm cao áp Charge Pump ~12V và bộ khuếch đại cảm biến đọc Sense Amplifier).
-             - Khi phần cứng đang trong chu trình xóa trang (Page Erase tốn 20ms - 100ms) hoặc ghi dữ liệu (Program tốn ~50 micro-giây mỗi half-word), mạch đọc (Read Sense Path) của toàn bộ khối Flash bị vô hiệu hóa hoàn toàn.
-             - Nếu CPU tiếp tục nạp lệnh (Instruction Fetch) từ ROM Flash qua bus AHB ICode, bộ điều khiển Flash sẽ kéo dài chu kỳ bus (Wait-State AHB Bus Stall), làm CPU bị đóng băng (CPU Deadlock)!
-             - Hệ quả nghiêm trọng: Mọi ngắt thời gian thực khẩn cấp (ngắt CAN Controller `Can_1_RxIsr` / `Can_1_TxIsr`, ngắt điều khiển Motor PWM, ngắt định thời SysTick) đều bị đình trệ; bộ định thời giám sát phần cứng (Hardware Watchdog IWDG/WWDG) không được refresh dẫn đến reset vi điều khiển bất ngờ, hoặc gây sập hệ thống do ngoại lệ `HardFault` / `BusFault`.
-           * Lỗi nhảy sai địa chỉ thực thi (Runaway Code / Wild PC Pointer):
-             - Nếu mã máy (Machine Opcode) thực thi lệnh xóa hoặc ghi Flash nằm thường trú công khai trong ROM tĩnh (như các hàm thư viện tiêu chuẩn thông thường), khi xe vận hành trong môi trường có nhiễu điện từ mạnh (ESD / EMC) hoặc phần mềm bị lỗi tràn ngăn xếp (Stack Overflow), con trỏ thanh ghi lệnh Program Counter (PC) của ARM Cortex-M3 có thể bị nhảy sai địa chỉ.
-             - Nếu con trỏ PC vô tình nhảy trúng vào thân hàm xóa/ghi Flash nằm trong ROM, CPU sẽ tự động nung điện áp xóa trắng hệ điều hành hoặc dữ liệu hiệu chuẩn quan trọng, làm tê liệt vĩnh viễn ECU (Bricking ECU).
-
-        2. BỐN (04) TUYẾN PHÒNG THỦ KỸ NGHỆ HIỆN THỰC HÓA BẢO VỆ SILICON THẬT:
-           Để giải quyết triệt để 2 vấn đề trên, driver MCAL Fls của target `stm32f107vc` được thiết kế theo 4 tuyến phòng thủ tầng tầng lớp lớp:
-
-           • [TUYẾN 1] CƠ CHẾ THỰC THI HOÀN TOÀN TỪ RAM (RAM EXECUTION - SECTION `.ramtext` TRÊN SRAM):
-             - Toàn bộ các đoạn mã máy nhạy cảm thao tác trực tiếp với thanh ghi phần cứng FPEC gồm xóa trang (`Fls_LL_ErasePage_RAM`) và nạp dữ liệu (`Fls_LL_ProgramHalfWord_RAM`) được cô lập hoàn toàn khỏi phân vùng ROM `.text`, ép đặt vào vùng nhớ dữ liệu SRAM `.ramtext` thông qua macro:
-               `#define FLS_RAM_FUNCTION __attribute__((section(".ramtext"), noinline))` ([`Fls.c: L74`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L74)).
-             - Trong kịch bản liên kết Linker Script [`linker-app.lds: L45-L53`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds#L45-L53), phân vùng `.ramtext` được chỉ định lưu trữ tại Flash ROM (Load Memory Address - LMA) nhưng có địa chỉ thực thi tại SRAM (Virtual Memory Address - VMA):
-               ```ld
-               .data : AT (__etext)
-               {
-                   . = ALIGN(4);
-                   __data_start__ = .;
-                   *(.data*)
-                   KEEP(*(.ramtext*))
-                   KEEP(*(.ramfunc*))
-                   __data_end__ = .;
-               } > RAM
-               ```
-               Khi vi điều khiển khởi động (`reset_handler`), các byte mã máy của 2 hàm này được copy từ Flash ROM lên SRAM. Trong suốt quá trình xe vận hành, CPU chỉ nhảy vào SRAM để thực thi.
-             - Bằng chứng xác thực liên kết nhị phân trong bản đồ bộ nhớ [`stm32f107vc.map: L4725-L4730`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730):
-               ```text
-                *(.ramtext*)
-                .ramtext       0x20000264       0x98 build\nt\stm32f107vc\ascore\com\as.infrastructure\arch\stm32f1\mcal\Fls.o
-                               0x20000264                Fls_LL_ErasePage_RAM
-                               0x200002b4                Fls_LL_ProgramHalfWord_RAM
-               ```
-               *Hàm xóa trang `Fls_LL_ErasePage_RAM` cư trú tại địa chỉ SRAM `0x20000264`, và hàm nạp `Fls_LL_ProgramHalfWord_RAM` cư trú tại địa chỉ SRAM `0x200002b4`!*
-             - Triệt tiêu RWW Stall: Khi CPU thực thi trong SRAM, các lệnh máy được nạp qua bus DCode/SRAM độc lập. Bus Flash AHB hoàn toàn rảnh rỗi, triệt tiêu 100% hiện tượng wait-state deadlock.
-
-           • [TUYẾN 2] CỬA SỔ MỞ KHÓA THANH GHI FPEC SIÊU HẸP (MICROSCOPIC HARDWARE LOCK WINDOW & MAGIC KEYS):
-             - Đây chính là câu trả lời cốt lõi cho cơ chế "Hạn chế tối đa mã lệnh xóa/ghi Flash trong ROM":
-               Trong 99.9999% thời gian hoạt động của ECU, thanh ghi Flash Program and Erase Controller (FPEC) bị KHÓA CỨNG ở cấp độ phần cứng bằng bit `FLASH_CR_LOCK = 1` ([`Fls.c: L250`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L250)).
-             - Khi bit `LOCK` được bật, mọi hành vi ghi vào các bit lập trình (`PG`, `PER`, `STRT`) đều bị mạch điện tử phần cứng chặn đứng (Hardware bus write protection). Ngay cả khi con trỏ lệnh PC có bị nhảy loạn vào RAM hay gọi nhầm hàm, phần cứng vi điều khiển vẫn từ chối xóa/ghi Flash.
-             - Cửa sổ mở khóa chỉ mở trong tích tắc (vài micro-giây) đúng lúc nạp từng chunk dữ liệu trong `Fls_MainFunction()`:
-               1. Mở khóa FPEC bằng chuỗi 2 khóa ma thuật (Magic Keys):
-                  `FLASH->KEYR = 0x45670123;` (`FLASH_KEY1`) ([`Fls.c: L440, L508`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L508))
-                  `FLASH->KEYR = 0xCDEF89AB;` (`FLASH_KEY2`)
-               2. CPU nhảy vào SRAM nạp 1 chunk 8-byte dữ liệu.
-               3. Khóa cứng FPEC lại ngay lập tức:
-                  `FLASH_Lock();` (`FLASH->CR |= FLASH_CR_LOCK;`) ([`Fls.c: L452, L533`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L533)).
-               *Sau mỗi chunk 8-byte, thanh ghi khóa FPEC được bật lại ngay (`FLASH_CR_LOCK = 1`) nhằm ngăn thao tác ghi ngoài ý muốn khi xảy ra lỗi truy cập bộ nhớ.*
-
-           • [TUYẾN 3] KIỂM TRA BIÊN ĐỊA CHỈ PHÂN VÙNG BỘ NHỚ (ADDRESS RANGE VALIDATION):
-             - Trong hàm tiếp nhận job `Fls_Write()` ([`Fls.c: L315`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L315)) và `Fls_Erase()` ([`Fls.c: L260`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L260)), driver cài đặt hàm kiểm tra dải địa chỉ vật lý:
-               `Fls_IsAddressValid(physAddr, length)` ([`Fls.c: L220-L227`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L220-L227)).
-             - Driver bảo vệ nghiêm ngặt ranh giới bộ nhớ: Phân vùng dữ liệu an toàn dành riêng cho Fee nằm ở 8KB cuối Flash (`0x0803E000` đến `0x0803FFFF`). Mọi yêu cầu ghi/xóa vi phạm vào vùng mã nguồn Bootloader (`0x08000000`) hay Application BSW/RTE đều bị chặn ngay từ cổng vào, trả về `E_NOT_OK` và kích hoạt báo lỗi sang DET `Det_ReportError(MODULE_ID_FLS, 0, API_ID, FLS_E_PARAM_ADDRESS)`.
-
-           • [TUYẾN 4] MÁY TRẠNG THÁI PHÂN MẢNH KHÔNG KHÓA (NON-BLOCKING CHUNKING STATE MACHINE):
-             - Thay vì chạy một vòng lặp chặn (blocking loop) giữ chặt CPU trong hàng chục mili-giây như driver thông thường, `Fls_MainFunction()` chia nhỏ tác vụ ghi thành từng mảnh nhỏ: `chunkSize = 8` bytes (4 half-word 16-bit).
-             - Trong mỗi chu kỳ 10ms của OS Task, driver chỉ ghi đúng 1 chunk (tiêu tốn ~200 micro-giây), sau đó thoát ra nhường CPU cho các Task khác.
-
-        3. TRÍCH DẪN NGUYÊN VĂN & GIẢI MÃ TỪNG LỆNH MÁY TRONG HÀM GHI RAM:
-           Dưới đây là mã nguồn C nguyên văn của hàm nạp half-word thực thi 100% trong SRAM trích từ [`arch/stm32f1/mcal/Fls.c: L178-L205`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L178-L205):
-           ```c
-           FLS_RAM_FUNCTION FLASH_Status Fls_LL_ProgramHalfWord_RAM(uint32_t Address, uint16_t Data)
-           {
-               volatile FLASH_Status status = FLASH_COMPLETE;
-
-               /* Chờ giải phóng bit Busy */
-               while ((FLASH->SR & FLASH_SR_BSY) != 0) { }
-
-               /* Bật bit PG (Programming) */
-               FLASH->CR |= FLASH_CR_PG;
-
-               /* Ghi 16-bit dữ liệu vào địa chỉ Flash vật lý */
-               *(__IO uint16_t*)Address = Data;
-
-               /* Vòng lặp chờ ghi hoàn tất (chạy hoàn toàn trong SRAM!) */
-               while ((FLASH->SR & FLASH_SR_BSY) != 0) { }
-
-               /* Kiểm tra cờ lỗi */
-               if ((FLASH->SR & (FLASH_SR_PGERR | FLASH_SR_WRPRTERR)) != 0)
-               {
-                   status = FLASH_ERROR_PG;
-                   FLASH->SR = (FLASH_SR_PGERR | FLASH_SR_WRPRTERR);
-               }
-
-               /* Tắt bit PG để khóa trạng thái ghi */
-               FLASH->CR &= ~FLASH_CR_PG;
-
-               return status;
-           }
-           ```
-           - Chi tiết vi mô tại tầng thanh ghi phần cứng FPEC:
-             * `while ((FLASH->SR & FLASH_SR_BSY) != 0) { }`: CPU đọc thanh ghi trạng thái `FLASH->SR` (Status Register, offset `0x0C`), kiểm tra bit 0 (`BSY`). Vòng lặp polling này chạy hoàn toàn trên bus SRAM, tuyệt đối không chạm vào bus Flash!
-             * `FLASH->CR |= FLASH_CR_PG;`: Bật bit số 0 của thanh ghi `FLASH->CR` (Control Register, offset `0x10`), cấu hình FPEC chuyển sang chế độ nạp điện áp ghi half-word 16-bit.
-             * `*(__IO uint16_t*)Address = Data;`: CPU ghi dữ liệu 16-bit vào bus địa chỉ Flash. Mạch nung điện áp cao (~12V) của STM32F1 tự động kích hoạt, bơm các hạt electron xuyên qua lớp điện môi oxide vào Floating Gate của bóng bán dẫn MOSFET (hiện tượng Fowler-Nordheim Tunneling) để chuyển đổi bit 1 (0xFFFF) thành bit 0.
-             * `while ((FLASH->SR & FLASH_SR_BSY) != 0) { }`: Chờ mạch bơm điện áp hoàn tất quá trình lưu trữ (~50us). Do chạy từ SRAM, nếu có ngắt NVIC xảy ra, CPU vẫn có thể phản hồi kịp thời.
-             * `FLASH->SR & (FLASH_SR_PGERR | FLASH_SR_WRPRTERR)`: Kiểm tra lỗi lập trình (lỗi ghi đè lên cell chưa xóa hoặc ghi vào trang Flash được bảo vệ chống ghi). Nếu có lỗi, xóa cờ bằng cách ghi bit 1 vào thanh ghi `SR`.
-             * `FLASH->CR &= ~FLASH_CR_PG;`: Xóa bit `PG`, đưa bộ điều khiển FPEC về trạng thái nghỉ an toàn.
-
-        4. TIẾN TRÌNH THỜI GIAN THỰC QUA CÁC CHU KỲ OS TASK (CYCLIC TASK TIMELINE):
-           Giả sử Application SWC yêu cầu lưu một khối cấu hình `NvM_Block_Config` kích thước 32 bytes xuống Flash vật lý:
-           * Chu kỳ OS Task 1 (t = 10ms):
-             - `SchM_BswService` gọi `Fls_MainFunction()`.
-             - Mở khóa FPEC -> Gọi `Fls_LL_ProgramHalfWord_RAM` ghi Chunk 1 (Bytes 0..7) -> Khóa FPEC.
-             - Cập nhật: `flashPhysicalAddr += 8; writeSourcePtr += 8; remainingBytes = 24;`.
-             - Trả về (Return) nhả CPU cho các Task khác.
-           * Chu kỳ OS Task 2 (t = 20ms):
-             - `Fls_MainFunction()` tiếp tục mở khóa FPEC -> Ghi Chunk 2 (Bytes 8..15) -> Khóa FPEC.
-             - Cập nhật: `remainingBytes = 16;`.
-             - Trả về (Return) nhả CPU.
-           * Chu kỳ OS Task 3 (t = 30ms):
-             - `Fls_MainFunction()` tiếp tục mở khóa FPEC -> Ghi Chunk 3 (Bytes 16..23) -> Khóa FPEC.
-             - Cập nhật: `remainingBytes = 8;`.
-             - Trả về (Return) nhả CPU.
-           * Chu kỳ OS Task 4 (t = 40ms):
-             - `Fls_MainFunction()` mở khóa FPEC -> Ghi Chunk 4 cuối cùng (Bytes 24..31) -> Khóa FPEC.
-             - Cập nhật: `remainingBytes = 0;`.
-             - Phát hiện đã hoàn tất khối: Chuyển trạng thái `Fls_Global.status = MEMIF_IDLE; Fls_Global.jobResultType = MEMIF_JOB_OK; Fls_Global.jobType = FLS_JOB_NONE;`.
-             - Kích hoạt callback: `Fls_Global.config->FlsJobEndNotification()` (gọi `Fee_JobEndNotification()`), bàn giao kết quả thành công sang Giai đoạn 4!
-
-      - Cập nhật tiến độ sau khi hoàn thành từng chunk:
-        * Dịch con trỏ RAM nguồn: `Fls_Global.writeSourcePtr += chunkSize;` ([POSIX: `Fls.c: L818`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L818) | [STM32F1: `Fls.c: L538`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L538)).
-        * Dịch địa chỉ Flash đích: `Fls_Global.flashPhysicalAddr += chunkSize;` ([POSIX: `Fls.c: L819`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L819) | [STM32F1: `Fls.c: L537`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L537)).
-        * Trừ dần độ dài còn lại: `Fls_Global.remainingBytes -= chunkSize;` ([POSIX: `Fls.c: L820`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L820) | [STM32F1: `Fls.c: L539`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L539)).
-
-      - Điều phối chu trình & Chốt kết quả (Completion & Loop Termination):
-        * **Nếu `Fls_Global.remainingBytes > 0` (Chưa ghi hết):**
-          `Fls_MainFunction()` kết thúc chu kỳ quét hiện tại, thoát về `runMemory()` và giải phóng CPU cho các Task khác. Ở chu kỳ Task kế tiếp (10ms sau), `Fls_MainFunction()` sẽ tiếp tục nạp chunk tiếp theo.
-        * **Nếu `Fls_Global.remainingBytes == 0` (Toàn bộ dữ liệu khối đã ghi xong):**
-          `Fls_Global.jobResultType = MEMIF_JOB_OK;` ([POSIX: `Fls.c: L793`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L793) | [STM32F1: `Fls.c: L545`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L545))
-          `Fls_Global.status = MEMIF_IDLE;` ([POSIX: `Fls.c: L794`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L794) | [STM32F1: `Fls.c: L544`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L544))
-          `Fls_Global.jobType = FLS_JOB_NONE;` ([POSIX: `Fls.c: L795`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L795) | [STM32F1: `Fls.c: L546`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L546))
-          ──► Gọi callback: `Fls_Global.config->FlsJobEndNotification();` ([POSIX: `Fls.c: L796`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L796) | [STM32F1: `Fls.c: L550`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Fls.c#L550))
-          Bàn giao kết quả thành công sang **Giai đoạn 4** (Vòng lặp phản hồi thông báo hoàn tất)!
-      ◄── Trả về (Return): return; (void) (Thoát khỏi `Fls_MainFunction()` về `runMemory()` tại [`SchM.c: L394`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L394)).
-      ◄── Trả về (Return): return; (void) (Thoát khỏi `runMemory()` về `TASK(SchM_BswService)`).
-         │
-         ▼
-9. [TẦNG 0: MẢNG VÙNG NHỚ VẬT LÝ EMBEDDED FLASH (NOR FLASH ARRAY)]
-   • Trên Silicon Thật: Các tế bào nhớ Floating-gate MOSFET tích lũy điện tích âm trên oxide gate qua hiện tượng Tunneling,
-     chuyển đổi trạng thái logic từ bit 1 (Erased state 0xFF) thành bit 0 (Programmed state).
-   • Trên QEMU: Các byte nhị phân được ghi bền vững vào tệp nhị phân ảo `flash.img` trên ổ cứng máy chủ.
-
-==================================================================================================
-  GIAI ĐOẠN 4: VÒNG LẶP PHẢN HỒI KẾT THÚC TÁC VỤ GHI & THÔNG BÁO SWC (Job End Notification Loop)
-==================================================================================================
-
-10. [VÒNG LẶP PHẢN HỒI KẾT THÚC TÁC VỤ GHI & LẦN GỌI NVM THỨ N+1 ĐƯA NVM VỀ IDLE]
-   Sau khi toàn bộ các chunk dữ liệu đã ghi xong an toàn vào Flash vật lý, chuỗi callback thông báo hoàn tất khép kín từ dưới lên trên:
-
-   a) MCAL Fls hoàn tất & Báo Fee:
-      - Trong [`Fls_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L791-L798), khi `Fls_Global.flashWriteInfo.left == 0`:
-        `Fls_Global.jobResultType = MEMIF_JOB_OK; Fls_Global.status = MEMIF_IDLE; Fls_Global.jobType = FLS_JOB_NONE;`
-      - Kích hoạt callback hoàn tất:
-      ──► Gọi: `FEE_JOB_END_NOTIFICATION();` ([`Fls.c: L796`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Fls.c#L796)) gọi sang Fee.
-
-   b) Tầng Fee hoàn tất:
-      - Hàm [`Fee_JobEndNotification()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L1783-L1786) giương cờ: `FlsJobReady = TRUE;`.
-      ◄── Trả về (Return): return; (void) (Thoát về Fls_MainFunction).
-      - Trong chu kỳ `Fee_MainFunction()` tiếp theo, Fee ghi tiếp khối quản trị Admin Block (chứa mã `BlockMagicMaster` và `blockNumber` bù 1 vào `RWBuffer.BlockCtrl.IdPage`).
-      - Khi hoàn tất trọn vẹn toàn bộ khối dữ liệu và khối quản trị, Fee chuyển trạng thái sang `FEE_IDLE`, gọi [`FinishJob(MEMIF_JOB_OK)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L538-L553).
-      - `FinishJob()` gọi hàm callback cấp trên:
-      ──► Gọi: `Fee_Config.General.NvmJobEndCallbackNotificationCallback();` ([`Fee.c: L546`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/Fee/Fee.c#L546)) (ánh xạ tới `NvM_JobEndNotification`).
-
-   c) LẦN GỌI NvM_MainFunction THỨ N+1: XÁC NHẬN HOÀN TẤT, GỌI SWC CALLBACK & ĐƯA NVM VỀ IDLE:
-      - Hàm [`NvM_JobEndNotification()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L2073-L2081) cập nhật:
-        `MemIfJobAdmin.JobFinished = TRUE; MemIfJobAdmin.JobResult = MEMIF_JOB_OK;`
-      ◄── Trả về (Return): return; (void) (Thoát về FinishJob trong Fee.c).
-      - Trong chu kỳ OS Task [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) tiếp theo (Lần gọi thứ N+1):
-      ──► Gọi: [`NvM_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887-L1963)
-        * Bỏ qua `if( nvmState == NVM_IDLE )` (do `nvmState == NVM_WRITE_BLOCK`).
-        * Rẽ nhánh: `switch (nvmState)` vào `case NVM_WRITE_BLOCK:`.
-        ──► Gọi: `DriveBlock(nvmBlock, admBlock, qEntry.dataPtr, true /*write*/, false, false);` ([`NvM.c: L1961`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1961))
-      - Trong `DriveBlock()`:
-        * Kiểm tra: `switch (admPtr->BlockState)` vào `case BLOCK_STATE_MEMIF_PROCESS:` ([`NvM.c: L847`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L847)).
-        ──► Gọi: `jobResult = MemIf_GetJobResult(bPtr->NvramDeviceId);` ([`NvM.c: L850`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L850))
-        * Lần này: `jobResult == MEMIF_JOB_OK` ([`NvM.c: L854`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L854))!
-        * Xử lý hoàn tất ghi:
-          `admPtr->BlockState = BLOCK_STATE_MEMIF_REQ;` ([`NvM.c: L857`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L857))
-          `admPtr->ErrorStatus = NVM_REQ_OK;` ([`NvM.c: L858`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L858))
-          `blockDone = 1;` ([`NvM.c: L859`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L859)) (Kích hoạt hoàn tất khối!).
-        * Thoát switch, chạm khối xử lý hoàn tất: `if( blockDone )` ([`NvM.c: L1150-L1188`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1150-L1188)):
-          - Xóa cờ thay đổi: `admPtr->BlockChanged = FALSE; admPtr->BlockValid = TRUE;` ([`NvM.c: L1155-L1156`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1155-L1156)).
-          - Kích hoạt callback thông báo về SWC (nếu cấu hình `.SingleBlockCallback != NULL`):
-          ──► Gọi: `bPtr->SingleBlockCallback(serviceId, admPtr->ErrorStatus);` ([`NvM.c: L1162`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1162))
-          - Đưa máy trạng thái NvM về trạng thái nghỉ:
-            `nvmState = NVM_IDLE; nvmSubState = 0;` ([`NvM.c: L1185-L1186`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1185-L1186)).
-        ◄── Trả về (Return): return; (void) (DriveBlock thoát về NvM_MainFunction).
-        ◄── Trả về (Return): return; (void) (NvM_MainFunction hoàn tất, NvM sẵn sàng nhận tác vụ mới từ hàng đợi nvmQueue).
-      - Toàn bộ chu trình ghi bộ nhớ Flash bất đồng bộ hai chiều hoàn tất an toàn 100%, bảo vệ dữ liệu chống mất mát khi ECU ngắt nguồn đột ngột!
-```
-
-#### 💡 Tổng Hợp Bản Chất Chu Trình Ghi Bất Đồng Bộ `NvM_WriteBlock` Xuống Flash
-
-> **🎯 Một câu chốt bản chất:** Vì Flash Single-Bank trên STM32 bị khóa đọc lệnh lúc đang nạp và phải xóa cả Sector lớn trước khi ghi, ngăn xếp bộ nhớ **xếp hàng yêu cầu vào `NvM`, ghi nối tiếp chống mòn qua `Fee`, cắt nhỏ thành từng chunk `8 bytes` bởi `Fls` chạy trên SRAM (`.ramtext`)**, và chỉ báo hoàn tất khi chuỗi `JobEndNotification` gọi ngược lên `NvM`.
-
-| Trục Bản Chất | Nội Dung Cốt Lõi |
-|---|---|
-| **1. Nguyên nhân chủ đạo** | • **Giới hạn vật lý Flash (chủ đạo):** NOR Flash Single-Bank khóa mạch đọc lệnh khi đang xóa/nạp (gây RWW Stall nếu code chạy từ Flash), và mỗi Sector chỉ chịu được số lần xóa có hạn.<br>• **Ràng buộc thời gian thực:** Ghi một block vài trăm byte một lần sẽ chặn các Task điều khiển và ngắt CAN. |
-| **2. Cách các chặng giải quyết** | • **Chặng 1 — Xếp hàng & chống mòn (`NvM_WriteBlock` $\rightarrow$ `Fee`):** `NvM` đưa job vào `nvmQueue` và trả `E_OK` ngay; `Fee` ghi nối tiếp bản mới kèm Admin Block giữa 2 Virtual Sectors để tránh xóa Sector liên tục (Wear Leveling).<br>• **Chặng 2 — Cắt nhỏ trên SRAM (`Fls_MainFunction`):** `Fls` chia nhỏ dữ liệu thành từng chunk `8 bytes` mỗi chu kỳ Task; các hàm nạp `Fls_LL_ErasePage_RAM` / `Fls_LL_ProgramHalfWord_RAM` đặt ở `.ramtext` trên SRAM ([`linker-app.lds: L50`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds#L50)) để không treo bus lệnh.<br>• **Chặng 3 — Chốt hoàn tất (`JobEndNotification`):** Chỉ khi chuỗi `FlsJobEndNotification` $\rightarrow$ `Fee_JobEndNotification` $\rightarrow$ `NvM_JobEndNotification` chạy xong, `NvM_MainFunction()` mới hạ `BlockChanged = FALSE` và báo `SingleBlockCallback()`. |
-| **3. Lợi ích đạt được** | • **Không treo CPU & đa nhiệm mượt:** Firmware vẫn chạy ngắt CAN và Task điều khiển bình thường trong lúc Flash nạp dần ở nền.<br>• **Tăng tuổi thọ bộ nhớ:** Cơ chế ghi nối tiếp của `Fee` giúp dàn đều số lần xóa trên toàn bộ vùng Flash thay vì làm hỏng cục bộ 1 Sector. |
-
-### 5.4 Cơ Chế Giả Lập Flash EEPROM (Fee: Virtual Sectors, Wear Leveling, Garbage Collection)
-
-Bộ nhớ Flash có 2 nhược điểm vật lý cố hữu:
-1. **Phải xóa toàn bộ Sector** lớn (ví dụ: 4KB - 64KB) trước khi ghi.
-2. **Tuổi thọ xóa/ghi có giới hạn** (khoảng 10.000 đến 100.000 lần Erase Cycles); việc xóa/ghi lặp lại vào một sector cố định sẽ gây suy giảm tuổi thọ (wear-out) cục bộ.
-
-Module **`Fee`** giải quyết vấn đề này bằng lớp trừu tượng giả lập EEPROM trên Flash:
-* **Virtual Sectors:** Chia Flash thành ít nhất 2 Sector ảo (*Sector 1* và *Sector 2*).
-* **Chunk Allocation:** Khi ứng dụng cập nhật một biến Odometer (12 byte), Fee không xóa Flash. Nó ghi nối tiếp block 12 byte này vào vùng trống (*Appended Chunks*) ngay dưới block cũ, đồng thời đánh dấu block cũ là không còn hiệu lực (Invalidated).
-* **Garbage Collection (Thu gom rác):** Khi Sector 1 gần đầy, Fee tự động kích hoạt tiến trình sao chép các bản dữ liệu *mới nhất và hợp lệ* từ Sector 1 sang Sector 2. Sau khi sao chép xong an toàn, nó mới xóa trắng hoàn toàn Sector 1 để tái sử dụng.
-* Cơ chế này luân phiên sử dụng toàn bộ dung lượng Flash, dàn đều số lần Erase lên khắp bề mặt vật lý, thuật ngữ này gọi là **Wear Leveling**. Tuổi thọ bộ nhớ có thể tăng từ 10.000 lên hàng trăm ngàn vòng đời.
-
-```text
-┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│     CƠ CHẾ GIẢ LẬP EEPROM TRÊN FLASH: QUẢN LÝ VIRTUAL SECTOR & THU GOM RÁC (GARBAGE COLLECTION)   │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   TRƯỚC KHI THU GOM RÁC (GARBAGE COLLECTION):                                                    │
-│                                                                                                  │
-│   VIRTUAL SECTOR 1 [TRẠNG THÁI: ACTIVE - ĐÃ ĐẦY 100%]                                            │
-│   ┌────────────────┬────────────────┬────────────────┬───────────────────────────┐               │
-│   │ Chunk 1 (Cũ)   │ Chunk 2 (Cũ)   │ Chunk 1 (Mới)  │ Dữ liệu khác...           │               │
-│   │ ODO = 10,000km │ ODO = 10,005km │ ODO = 10,020km │ (Configs, DTCs...)        │               │
-│   │ [RÁC / INVALID]│ [RÁC / INVALID]│ [HỢP LỆ/VALID] │ [HỢP LỆ/VALID]            │               │
-│   └────────────────┴────────────────┴───────┬────────┴─────────────┬─────────────┘               │
-│                                             │                      │                             │
-│   VIRTUAL SECTOR 2 [TRẠNG THÁI: ERASED]     │                      │                             │
-│   ┌─────────────────────────────────────────┼──────────────────────┼─────────────┐               │
-│   │ VÙNG BỘ NHỚ TRỐNG (0xFF...FF)           │                      │             │               │
-│   └─────────────────────────────────────────┼──────────────────────┼─────────────┘               │
-│                                             │                      │                             │
-│ ────────────────────────────────────────────┼──────────────────────┼──────────────────────────── │
-│   TIẾN TRÌNH THU GOM RÁC & HOÁN ĐỔI (GARBAGE COLLECTION & SWAPPING):                             │
-│   1. Fee duyệt qua Virtual Sector 1, lọc bỏ toàn bộ các Chunk đã bị vô hiệu hóa (Rác).           │
-│   2. Chỉ sao chép các Chunk hợp lệ mới nhất (Valid Chunks) sang Virtual Sector 2.                │
-│                                             │                      │                             │
-│                                             ▼                      ▼                             │
-│   VIRTUAL SECTOR 2 [CHUYỂN THÀNH: ACTIVE]                                                        │
-│   ┌────────────────────────────────┬───────────────────────────────┬─────────────┐               │
-│   │ Chunk 1 (Mới): ODO = 10,020km  │ Dữ liệu khác... (Hợp lệ)      │ Vùng Trống  │               │
-│   │ [HỢP LỆ / VALID]               │ [HỢP LỆ / VALID]              │ (Sẵn sàng)  │               │
-│   └────────────────────────────────┴───────────────────────────────┴─────────────┘               │
-│                                                                                                  │
-│   3. Virtual Sector 1 được Fls_Erase() xóa trắng toàn bộ -> Chuyển về trạng thái ERASED.         │
-│   VIRTUAL SECTOR 1 [CHUYỂN THÀNH: ERASED (0xFF...FF)] -> Sẵn sàng cho chu kỳ gom rác tiếp theo. │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
 
 ---
 
@@ -2772,22 +2852,22 @@ Lõi CPU ARM Cortex-M được đúc sẵn trong silicon một hành vi vật l�
 * `0x00000004`: Nạp vào thanh ghi con trỏ lệnh `PC` (Program Counter) để nhảy đến lệnh C đầu tiên.
 
 ##### 🚗 Trường Hợp 1: Chế Độ Xe Thật (Production Mode — Chạy Kèm Bootloader `asboot`):
-* `asboot` được biên dịch bằng [`linker-boot.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-boot.lds) với cấu hình: `FLASH.ORIGIN = 0x08000000`. Khi cấp nguồn, CPU đọc địa chỉ `0x08000000` và chạy thẳng vào hàm `reset_handler` của Bootloader.
-* `ascore` được biên dịch bằng [`linker-app.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds) với cấu hình: `FLASH.ORIGIN = 0x08010000` (được đẩy lùi 64KB để nhường đất cho `asboot`). Toàn bộ bảng Vector Table và mã lệnh của `ascore` bắt đầu từ `0x08010000`.
-* Khi cấp nguồn, CPU **không thể tự chạy `ascore` ngay**, mà `asboot` sẽ chạy trước, kiểm tra an toàn CRC, sau đó `asboot` mới thực thi lệnh ghi thanh ghi `SCB->VTOR = 0x08010000` và nhảy vào `ascore`.
+* `asboot` được biên dịch bằng [`linker-boot.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-boot.lds) với cấu hình: `FLASH.ORIGIN` đặt tại `0x08000000`. Khi cấp nguồn, CPU đọc địa chỉ `0x08000000` và chạy thẳng vào hàm `reset_handler` của Bootloader.
+* `ascore` được biên dịch bằng [`linker-app.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds) với cấu hình: `FLASH.ORIGIN` đặt tại `0x08010000` (được đẩy lùi 64KB để nhường đất cho `asboot`). Toàn bộ bảng Vector Table và mã lệnh của `ascore` bắt đầu từ `0x08010000`.
+* Khi cấp nguồn, CPU **không thể tự chạy `ascore` ngay**, mà `asboot` sẽ chạy trước, kiểm tra an toàn CRC, sau đó `asboot` mới thực thi lệnh ghi thanh ghi `SCB->VTOR` bằng `0x08010000` và nhảy vào `ascore`.
 
 ##### 🧪 Trường Hợp 2: Chế Độ Thí Nghiệm / QEMU Debug Nhanh (Loại Bỏ `asboot`, Chỉ Nạp `ascore` — Standalone Mode):
 * Trong quá trình học tập hoặc phát triển tính năng mới (ví dụ viết logic điều khiển xe, kiểm thử ma trận truyền thông CAN), bạn muốn sửa code và kiểm tra kết quả ngay trong 2 giây. Bạn không muốn mỗi lần chạy thử lại phải giả lập toàn bộ tiến trình nạp chẩn đoán UDS phiền phức của Bootloader.
 * Vì vậy, bạn quyết định **chỉ biên dịch và nạp duy nhất file `ascore`** vào máy ảo QEMU hoặc nạp trực tiếp qua ST-Link.
 * 💥 **CHUYỆN GÌ XẢY RA NẾU BẠN KHÔNG SỬA FILE LINKER SCRIPT?**
-  - Nếu bạn vẫn để `ascore` biên dịch với `ORIGIN = 0x08010000` (hoặc `0x00010000` trên QEMU): Toàn bộ code `ascore` nằm tít ở địa chỉ `0x08010000`.
+  - Nếu bạn vẫn để `ascore` biên dịch với `ORIGIN` tại `0x08010000` (hoặc `0x00010000` trên QEMU): Toàn bộ code `ascore` nằm tít ở địa chỉ `0x08010000`.
   - Trong khi đó, tại gốc bộ nhớ `0x08000000` (nơi CPU phần cứng sẽ đọc đầu tiên), do không có `asboot` được nạp vào, vùng nhớ này **HOÀN TOÀN TRỐNG RỖNG** (chứa toàn số `0xFFFFFFFF` hoặc `0x00000000`).
   - Khi bật máy ảo QEMU, CPU đọc tại `0x00000000`, nạp vào PC giá trị `0xFFFFFFFF` ➔ **Hệ thống bị treo cứng và sập ngay lập tức (HardFault Crash) trước khi kịp chạy bất kỳ dòng code nào!**
 * ✅ **VÌ SAO PHẢI SỬA FILE `linker.lds`?**
-  - Để giải quyết vấn đề trên, bạn sửa file [`linker-app.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds) (hoặc [`linker.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.lm3s6965evb/script/linker.lds) trên QEMU): Đổi `ORIGIN = 0x08010000` (hoặc `0x00010000`) lùi về gốc **`ORIGIN = 0x08000000`** (hoặc `0x00000000` trên QEMU).
+  - Để giải quyết vấn đề trên, bạn sửa file [`linker-app.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds) (hoặc [`linker.lds`](../../as/com/as.application/board.lm3s6965evb/script/linker.lds) trên QEMU): Đổi `ORIGIN` từ `0x08010000` (hoặc `0x00010000`) lùi về gốc `0x08000000` (hoặc `0x00000000` trên QEMU).
   - Khi liên kết (Link), bảng Vector Table của `ascore` được đặt **ngay tại vị trí xuất phát đầu tiên của phần cứng CPU**!
   - Khi QEMU bật lên, CPU đọc ngay tại gốc `0x00000000` thấy đúng Entry [0] (`knl_system_stack_top`) và Entry [1] (`reset_handler`) của `ascore`.
-  - `ascore` lập tức tự khởi động, gọi [`EcuM_Init()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/main.c#L68) tự cấu hình ngoại vi từ con số 0, bật hệ điều hành `askar` và chạy mượt mà mà **hoàn toàn không cần đến sự hiện diện của Bootloader!**
+  - `ascore` lập tức tự khởi động, gọi [`EcuM_Init()`](../../as/release/ascore/app/main.c#L68) tự cấu hình ngoại vi từ con số 0, bật hệ điều hành `askar` và chạy mượt mà mà **hoàn toàn không cần đến sự hiện diện của Bootloader!**
 
 ---
 
@@ -2838,7 +2918,7 @@ Trong sản xuất phần mềm ECU ô tô thực tế theo chuẩn AUTOSAR, b�
 
 ### 6.2 Giải Phẫu Cấu Trúc Module Của `asboot` Trong Dự Án `as`
 
-Toàn bộ mã nguồn của Bootloader nằm tại thư mục [`as/com/as.infrastructure/boot/common/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/):
+Toàn bộ mã nguồn của Bootloader nằm tại thư mục [`as/com/as.infrastructure/boot/common/`](../../as/com/as.infrastructure/boot/common/):
 
 ```
 as/com/as.infrastructure/boot/common/
@@ -2850,20 +2930,25 @@ as/com/as.infrastructure/boot/common/
 └── miniblt.h       <-- Định nghĩa cấu trúc khung gói nạp mini bootloader
 ```
 
-#### 1. Module Quản Lý Bộ Nhớ Flash: `bl_core.c` ([`bl_core.c: L73-L79`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_core.c#L73-L79))
+#### 1. Module Quản Lý Bộ Nhớ Flash: `bl_core.c` ([`bl_core.c: L73-L79`](../../as/com/as.infrastructure/boot/common/bl_core.c#L73-L79))
 Bootloader quản lý các phân vùng Flash thông qua mảng cấu trúc tĩnh `blMemoryList[]`. Khi máy chẩn đoán gửi yêu cầu xóa hoặc ghi Flash, hàm `Dcm_CheckMemory()` sẽ đối chiếu địa chỉ để đảm bảo Tester không ghi đè vào chính vùng Bootloader:
 
 ```c
-/* as/com/as.infrastructure/boot/common/bl_core.c */
 static BL_MemoryInfoType blMemoryList[] = {
-    /* STM32F107VC  */ { 0x00010000, 0x00040000, 0xFF, 0x04|0x02|0x01 }, /* Vùng nạp ascore (192KB) */
-    /* VERSATILEPB  */ { 0x00040000, 0x08000000, 0xFF, 0x04|0x02|0x01 },
-    /* MPC56XX      */ { 0x00020000, 0x00180000, 0xFF, 0x04|0x02|0x01 },
-    /* FLASH DRIVER */ { 0x00000000, 0x00001000, 0xFD, 0x04|0x02|0x01 }, /* Vùng RAM chứa Flash Driver */
+	/* STM32F017VC  */ { 0x00010000, 0x00040000, 0xFF, 0x04|0x02|0x01 },
+	/* VERSATILEPB  */ { 0x00040000, 0x08000000, 0xFF, 0x04|0x02|0x01 },
+	/* MPC56XX      */ { 0x00020000, 0x00180000, 0xFF, 0x04|0x02|0x01 },
+	/* MC9S12XEP100 */ { 0x00004000, 0x00FBC000, 0xFF, 0x04|0x02|0x01 },
+	/* FLASH DRIVER */ { 0x00000000, 0x00001000, 0xFD, 0x04|0x02|0x01 },
 };
 ```
 
-#### 2. Module Bảo Mật Seed & Key: `bl_sessec.c` ([`bl_sessec.c: L29-L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_sessec.c#L29-L65))
+> [!NOTE]
+> **Tại sao `asboot` nạp 1 lần cố định và không được tự nạp đè lên chính mình?**
+> - Nhìn vào `blMemoryList[]` trên STM32 (`0x00010000` trở đi): vùng `0x00000000`–`0x0000FFFF` của `asboot` bị khóa không cho phép UDS xóa/ghi. Nếu Bootloader tự xóa chính mình mà mất điện giữa chừng, ECU sẽ mất hẳn chương trình khởi động tối thiểu (brick vĩnh viễn, buộc phải tháo hộp nạp lại bằng JTAG/SWD).
+> - **Ngoại lệ hiếm ngoài thực tế:** Khi hãng xe bắt buộc phải vá lỗi cho Bootloader, họ không để Bootloader tự ghi đè mà nạp một ứng dụng trung gian (**FBL Updater**) vào vùng `ascore`/RAM để ứng dụng đó cập nhật lại vùng Bootloader rồi tự xóa mình đi.
+
+#### 2. Module Bảo Mật Seed & Key: `bl_sessec.c` ([`bl_sessec.c: L29-L65`](../../as/com/as.infrastructure/boot/common/bl_sessec.c#L29-L65))
 Để ngăn ngừa việc nạp phần mềm trái phép vào xe, `asboot` yêu cầu mở khóa bảo mật trước khi cho phép xóa Flash:
 - Khi nhận `$27 01`, `BL_GetProgramSessionSeed()` sinh ra một số ngẫu nhiên 4-byte từ nhịp `GetOsTick()`.
 - Máy chẩn đoán tính toán Key dựa trên thuật toán bí mật và gửi lại qua `$27 02`.
@@ -2929,7 +3014,7 @@ Tiêu chuẩn an toàn chức năng **ISO 26262** và quy định an ninh mạng
   1. Xe đang vận hành bình thường trên đường bằng Firmware tại **Bank A**.
   2. Module FOTA tải bản Firmware mới qua mạng 4G và ghi trực tiếp vào **Bank B** (Background Download). Quá trình này hoàn toàn không làm gián đoạn việc lái xe của tài xế!
   3. Sau khi tải xong, ECU tính toán chữ ký số RSA/SHA256 trên Bank B.
-  4. Khi tài xế dừng xe, về số P và tắt khóa điện, Bootloader chỉ cần ghi 1 bit vào thanh ghi điều khiển Flash của MCU (`FLASH_OPTCR.SWAP_BANK = 1`).
+  4. Khi tài xế dừng xe, về số P và tắt khóa điện, Bootloader chỉ cần ghi bit `SWAP_BANK` bằng `1` trong thanh ghi điều khiển Flash của MCU (`FLASH_OPTCR`).
   5. Phần cứng MCU tự động đảo địa chỉ: Bank B lập tức biến thành gốc `0x08000000`, Bank A trở thành vùng dự phòng. **Thời gian chuyển giao chỉ mất 0.1 giây (Zero Downtime)!**
   6. **Cơ chế Rollback:** Nếu Bank B khởi động bị lỗi làm Watchdog Reset 3 lần liên tiếp, Bootloader tự động xóa bit `SWAP_BANK` để đảo ngược lại Bank A an toàn.
 
@@ -2940,24 +3025,23 @@ Tiêu chuẩn an toàn chức năng **ISO 26262** và quy định an ninh mạng
   1. Dữ liệu nạp mới được ghi toàn bộ vào **Staging Slot**.
   2. Bootloader kiểm tra toàn vẹn CRC32 của Staging Slot. Nếu sai lệch do rớt mạng, hủy bỏ ngay lập tức — phân vùng `ascore` hiện tại vẫn nguyên vẹn 100%.
   3. Nếu CRC32 hợp lệ, `asboot` mới bắt đầu sao chép dữ liệu từ Staging Slot đè sang phân vùng `ascore`.
-  4. Nếu trong quá trình chép đè bị mất nguồn điện, `asboot` phát hiện cờ `UpdateInProgress = TRUE` khi có điện trở lại và **tự động phục hồi lại từ bản sao an toàn (Golden Image)** được lưu trong chip nhớ ngoài SPI Flash / eMMC.
+  4. Nếu trong quá trình chép đè bị mất nguồn điện, `asboot` phát hiện cờ `UpdateInProgress` bằng `TRUE` khi có điện trở lại và **tự động phục hồi lại từ bản sao an toàn (Golden Image)** được lưu trong chip nhớ ngoài SPI Flash / eMMC.
 
 ---
 
 ### 6.5 Cơ Chế Bàn Giao Quyền Thực Thi & Tái Định Vị Vector Table
 
-Trong file [`bl_core.c: L402-L416`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_core.c#L402-L416), hàm `BL_TestJumpToApplicatin()` kích hoạt hàm liên kết `application_main()` để chuyển quyền sang `ascore`. Để quá trình chuyển giao này diễn ra an toàn tuyệt đối mà không bị crash hệ thống, chuỗi thao tác phần cứng sau bắt buộc phải được thực thi:
+Trong file [`bl_core.c: L402-L416`](../../as/com/as.infrastructure/boot/common/bl_core.c#L402-L416), hàm `BL_TestJumpToApplicatin()` kích hoạt hàm liên kết `application_main()` để chuyển quyền sang `ascore`. Để quá trình chuyển giao này diễn ra an toàn tuyệt đối mà không bị crash hệ thống, chuỗi thao tác phần cứng sau bắt buộc phải được thực thi:
 
 ```
 [BƯỚC 1: ĐÓNG BĂNG NGOẠI VI]
-Vô hiệu hóa toàn bộ ngắt trong NVIC: `NVIC->ICER[i] = 0xFFFFFFFF`.
-Xóa sạch toàn bộ cờ ngắt đang chờ: `NVIC->ICPR[i] = 0xFFFFFFFF`.
-Dừng hoàn toàn bộ đếm nhịp SysTick: `SysTick->CTRL = 0`.
+Vô hiệu hóa toàn bộ ngắt trong NVIC (nạp `0xFFFFFFFF` vào `NVIC->ICER[i]`).
+Xóa sạch toàn bộ cờ ngắt đang chờ (nạp `0xFFFFFFFF` vào `NVIC->ICPR[i]`).
+Dừng hoàn toàn bộ đếm nhịp SysTick (gán `SysTick->CTRL` bằng `0`).
      │
      ▼
 [BƯỚC 2: TÁI ĐỊNH VỊ VECTOR TABLE SANG ASCORE]
-Ghi địa chỉ bắt đầu của `ascore` vào thanh ghi VTOR:
-`SCB->VTOR = 0x08010000;`  (Trên STM32) hoặc `0x00010000;` (Trên QEMU).
+Ghi địa chỉ bắt đầu của `ascore` vào thanh ghi `SCB->VTOR` (`0x08010000` trên STM32 hoặc `0x00010000` trên QEMU).
      │
      ▼
 [BƯỚC 3: THIẾT LẬP LẠI ĐỈNH NGĂN XẾP MAIN STACK POINTER (MSP)]
@@ -2966,8 +3050,7 @@ Ghi địa chỉ bắt đầu của `ascore` vào thanh ghi VTOR:
      │
      ▼
 [BƯỚC 4: NHẢY VÀO RESET_HANDLER CỦA ASCORE]
-Đọc con trỏ hàm tại Entry [1] của ascore (địa chỉ hàm `reset_handler` trong startup.S):
-`pFunction app_entry = (pFunction)(*((uint32_t*)0x08010004));`
+Đọc con trỏ hàm tại Entry [1] của ascore (địa chỉ hàm `reset_handler` trong startup.S) vào biến con trỏ hàm `app_entry` (`(pFunction)(*((uint32_t*)0x08010004))`):
 Thực thi lệnh rào cản pipeline và nhảy:
 `__DSB(); __ISB();`
 `app_entry();`  ➔ `ascore` bắt đầu chạy chu trình EcuM_Init() từ con số 0!
@@ -2977,7 +3060,7 @@ Thực thi lệnh rào cản pipeline và nhảy:
 
 ### 6.6 Giải Mã Vòng Lặp for(;;) Trong StartOS() Của `asboot`, Vòng Đời Task OSEK Và Mô Hình Polling vs Preemptive RTOS
 
-Trong quá trình đào sâu mã nguồn Bootloader `asboot` của dự án `Study_AUTOSAR`, một phát hiện kiến trúc rất thú vị xuất hiện tại tệp [`as/com/as.infrastructure/boot/common/main.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c): hàm `StartOS()` lại chứa một vòng lặp vĩnh cửu `for(;;)` tuần hoàn gọi hàng loạt hàm `Can_MainFunction_Read/Write`, `CanTp_MainFunction`, `Dcm_MainFunction`.
+Trong quá trình đào sâu mã nguồn Bootloader `asboot` của dự án `Study_AUTOSAR`, một phát hiện kiến trúc rất thú vị xuất hiện tại tệp [`as/com/as.infrastructure/boot/common/main.c`](../../as/com/as.infrastructure/boot/common/main.c): hàm `StartOS()` lại chứa một vòng lặp vĩnh cửu `for(;;)` tuần hoàn gọi hàng loạt hàm `Can_MainFunction_Read/Write`, `CanTp_MainFunction`, `Dcm_MainFunction`.
 
 Hiện tượng này thoạt nhìn có vẻ mâu thuẫn với nguyên lý điều phối đa nhiệm tiền chiếm (Preemptive Multitasking) của hệ điều hành thời gian thực OSEK/VDX chuẩn AUTOSAR OS trong `ascore`. Mục này sẽ bóc tách toàn diện bản chất kỹ thuật, giải tỏa các hiểu lầm về việc cấp phát bộ nhớ Task, và làm sáng tỏ sự tương phản giữa hai kiến trúc thực thi trong hệ thống.
 
@@ -3004,7 +3087,7 @@ Phục vụ: Nạp Flash UDS / XCP                                Phục vụ: �
 ```
 
 #### 1. Dẫn chứng mã nguồn Bootloader (`asboot`)
-Xem xét trực tiếp hàm `StartOS()` tại [`as/com/as.infrastructure/boot/common/main.c: L171-L205`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L171-L205):
+Xem xét trực tiếp hàm `StartOS()` tại [`as/com/as.infrastructure/boot/common/main.c: L171-L205`](../../as/com/as.infrastructure/boot/common/main.c#L171-L205):
 
 ```c
 #ifdef USE_ANYOS
@@ -3050,7 +3133,7 @@ void StartOS( AppModeType mode )
 Sự tồn tại của vòng lặp này hoàn toàn **bình thường và là một giải pháp thiết kế kinh điển** trong phần mềm nhúng ô tô vì 2 lý do cốt lõi:
 
 1. **Tuân thủ giao diện khởi tạo AUTOSAR EcuM (ECU State Manager):**
-   - Theo chuẩn kiến trúc AUTOSAR, chuỗi khởi động của ECU luôn đi qua hàm [`EcuM_Init()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L216-L253). Sau khi khởi tạo đồng hồ, ngoại vi, CAN Driver và các module BSW, bước cuối cùng của `EcuM_Init()` bắt buộc phải bàn giao quyền điều khiển cho hệ điều hành bằng lời gọi:
+   - Theo chuẩn kiến trúc AUTOSAR, chuỗi khởi động của ECU luôn đi qua hàm [`EcuM_Init()`](../../as/com/as.infrastructure/boot/common/main.c#L216-L253). Sau khi khởi tạo đồng hồ, ngoại vi, CAN Driver và các module BSW, bước cuối cùng của `EcuM_Init()` bắt buộc phải bàn giao quyền điều khiển cho hệ điều hành bằng lời gọi:
      ```c
      StartOS(OSDEFAULTAPPMODE); /* Dòng 251 main.c */
      ```
@@ -3065,7 +3148,7 @@ Sự tồn tại của vòng lặp này hoàn toàn **bình thường và là m�
 
 #### 3. Đối Chiếu Chuyên Sâu: `StartOS()` Bootloader (`asboot`) vs `StartOS()` OSEK RTOS Chuẩn (`ascore`)
 
-Để hiểu rõ sự khác biệt bản chất, hãy đối chiếu hàm `StartOS()` của Bootloader ở trên với hàm `StartOS()` thực sự của hệ điều hành OSEK RTOS trong dự án tại [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L183-L209`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L209):
+Để hiểu rõ sự khác biệt bản chất, hãy đối chiếu hàm `StartOS()` của Bootloader ở trên với hàm `StartOS()` thực sự của hệ điều hành OSEK RTOS trong dự án tại [`as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c: L183-L209`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L183-L209):
 
 ```c
 void StartOS ( AppModeType Mode )
@@ -3093,7 +3176,7 @@ void StartOS ( AppModeType Mode )
 #endif
 	Sched_GetReady();
 	Os_PortStartFirstDispatch();
-	while(1); /* Bẫy phòng thủ - CPU thực tế KHÔNG BAO GIỜ chạy đến dòng này */
+	while(1);
 }
 ```
 
@@ -3108,7 +3191,7 @@ void StartOS ( AppModeType Mode )
 | **Chiếm dụng tài nguyên** | Cực thấp (Flash ~ vài KB, RAM ~ vài trăm bytes). | Cần phân bổ RAM Stack cho từng Extended Task và bảng quản lý TCB của RTOS. |
 
 > [!NOTE]
-> Vòng lặp `while(1);` ở dòng 208 của [`kernel.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L208) là một vòng lặp phòng vệ (Defensive Trap). Trong điều kiện bình thường, `Os_PortStartFirstDispatch()` đã thay đổi Program Counter (PC) của CPU để nhảy vào mã của Task đầu tiên, nên dòng `while(1);` này không bao giờ được chạm tới.
+> Vòng lặp `while(1);` ở dòng 208 của [`kernel.c`](../../as/com/as.infrastructure/system/kernel/askar/kernel/kernel.c#L208) là một vòng lặp phòng vệ (Defensive Trap). Trong điều kiện bình thường, `Os_PortStartFirstDispatch()` đã thay đổi Program Counter (PC) của CPU để nhảy vào mã của Task đầu tiên, nên dòng `while(1);` này không bao giờ được chạm tới.
 
 #### 4. Giải Mã Vòng Đời Task OSEK & Vấn Đề Cấp Phát Bộ Nhớ (RAM vs FLASH)
 
@@ -3176,15 +3259,15 @@ for(;;)
 ```
 
 * **Nhóm 1: Quét liên tục tốc độ tối đa (Continuous Polling):**
-  1. [`BL_HwMonitor()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L154-L159): Làm tươi Watchdog Timer phần cứng, kiểm tra chân phần cứng Boot-Pin để xác định người dùng có ép vào chế độ nạp hay không.
-  2. [`Can_MainFunction_Read()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L183): Quét liên tục cờ nhận của Mailbox CAN phần cứng (bit `FMP` trong thanh ghi `CAN_RF0R`), ngay khi có gói tin mới lập tức chuyển lên [`CanIf_RxIndication()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L88-L105).
-  3. [`Can_MainFunction_Write()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L184): Kiểm tra cờ truyền phần cứng (bit `RQCP` trong thanh ghi `CAN_TSR`) để gọi `CanIf_TxConfirmation()` giải phóng buffer truyền.
+  1. [`BL_HwMonitor()`](../../as/com/as.infrastructure/boot/common/main.c#L154-L159): Làm tươi Watchdog Timer phần cứng, kiểm tra chân phần cứng Boot-Pin để xác định người dùng có ép vào chế độ nạp hay không.
+  2. [`Can_MainFunction_Read()`](../../as/com/as.infrastructure/boot/common/main.c#L183): Quét liên tục cờ nhận của Mailbox CAN phần cứng (bit `FMP` trong thanh ghi `CAN_RF0R`), ngay khi có gói tin mới lập tức chuyển lên [`CanIf_RxIndication()`](../../as/com/as.infrastructure/boot/common/main.c#L88-L105).
+  3. [`Can_MainFunction_Write()`](../../as/com/as.infrastructure/boot/common/main.c#L184): Kiểm tra cờ truyền phần cứng (bit `RQCP` trong thanh ghi `CAN_TSR`) để gọi `CanIf_TxConfirmation()` giải phóng buffer truyền.
 
 * **Nhóm 2: Điều phối định kỳ 1ms bằng cờ Tick (`preTick != OsTickCounter`):**
-  4. [`CanTp_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L193): Quản lý các bộ đếm thời gian truyền nhận đa khung ISO 15765-2 ($N\_Ar, N\_As, N\_Bs, N\_Cr$), đảm bảo phát Flow Control (FC) đúng hạn và kiểm tra timeout giữa các Consecutive Frame (CF).
-  5. [`Dcm_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L196): Quản lý máy trạng thái chẩn đoán UDS (ISO 14229) và các bộ đếm thời gian dịch vụ ($P2Server, P2^*Server, S3Server$). Duy trì phiên nạp `$10 02` (ProgrammingSession) và kiểm soát mở khóa bảo mật `$27` (SecurityAccess Seed & Key).
-  6. [`Xcp_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L199): Quản lý giao thức ASAM XCP on CAN phục vụ đo kiểm hoặc nạp nhanh bộ nhớ.
-  7. [`BL_MainFunction()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/main.c#L201): Tiếp nhận payload từ DCM qua dịch vụ `$34` (RequestDownload) và `$36` (TransferData), ra lệnh cho Flash Driver xóa các Sector đích, ghi nhị phân mới vào Flash, và tính toán CRC checksum (dịch vụ `$31` RoutineControl).
+  4. [`CanTp_MainFunction()`](../../as/com/as.infrastructure/boot/common/main.c#L193): Quản lý các bộ đếm thời gian truyền nhận đa khung ISO 15765-2 ($N\_Ar, N\_As, N\_Bs, N\_Cr$), đảm bảo phát Flow Control (FC) đúng hạn và kiểm tra timeout giữa các Consecutive Frame (CF).
+  5. [`Dcm_MainFunction()`](../../as/com/as.infrastructure/boot/common/main.c#L196): Quản lý máy trạng thái chẩn đoán UDS (ISO 14229) và các bộ đếm thời gian dịch vụ ($P2Server, P2^*Server, S3Server$). Duy trì phiên nạp `$10 02` (ProgrammingSession) và kiểm soát mở khóa bảo mật `$27` (SecurityAccess Seed & Key).
+  6. [`Xcp_MainFunction()`](../../as/com/as.infrastructure/boot/common/main.c#L199): Quản lý giao thức ASAM XCP on CAN phục vụ đo kiểm hoặc nạp nhanh bộ nhớ.
+  7. [`BL_MainFunction()`](../../as/com/as.infrastructure/boot/common/main.c#L201): Tiếp nhận payload từ DCM qua dịch vụ `$34` (RequestDownload) và `$36` (TransferData), ra lệnh cho Flash Driver xóa các Sector đích, ghi nhị phân mới vào Flash, và tính toán CRC checksum (dịch vụ `$31` RoutineControl).
 
 #### 6. Tổng Kết: Sự Tương Phản Giữa Hai Luồng Xử Lý Trong Hệ Thống
 
@@ -3192,7 +3275,7 @@ for(;;)
 | :--- | :--- | :--- |
 | **Chuỗi module tham gia** | `CAN Driver` $\rightarrow$ `CanIf` $\rightarrow$ `PduR` $\rightarrow$ `COM` $\rightarrow$ `RTE` $\rightarrow$ `SWC`. | `CAN Driver` $\rightarrow$ `CanIf` $\rightarrow$ `CanTp` $\rightarrow$ `PduR` $\rightarrow$ `Dcm` $\rightarrow$ `Bootloader (BL)`. |
 | **Sự hiện diện của COM & RTE** | **BẮT BUỘC**. COM giải mã Signal từ I-PDU, RTE điều phối truyền nhận tới SWC. | **HOÀN TOÀN KHÔNG CÓ**. Tầng DCM trao đổi trực tiếp với Bootloader qua Service Handlers. |
-| **Môi trường thực thi (Environment)** | **OSEK RTOS Preemptive Kernel**. Các hàm `Com_MainFunctionRx`, `Can_MainFunction_...` nằm trong Task tuần hoàn [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) kích hoạt bởi Alarm 10ms. | **Bare-metal Super-Loop Polling**. Các hàm `Can_MainFunction_...`, `CanTp_...`, `Dcm_...` nằm trong vòng lặp `for(;;)` của `StartOS(USE_ANYOS)`. |
+| **Môi trường thực thi (Environment)** | **OSEK RTOS Preemptive Kernel**. Các hàm `Com_MainFunctionRx`, `Can_MainFunction_...` nằm trong Task tuần hoàn [`TASK(SchM_BswService)`](../../as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) kích hoạt bởi Alarm 10ms. | **Bare-metal Super-Loop Polling**. Các hàm `Can_MainFunction_...`, `CanTp_...`, `Dcm_...` nằm trong vòng lặp `for(;;)` của `StartOS(USE_ANYOS)`. |
 | **Mục đích sử dụng trên xe** | Vận hành xe bình thường (điều khiển động cơ, phanh ABS, hiển thị đồng hồ tốc độ). | Sửa chữa tại gara (Diagnostic Tester) hoặc cập nhật phần mềm ECU tại nhà máy sản xuất (End-of-Line Flashing / OTA). |
 
 ---
@@ -3221,7 +3304,7 @@ Xe điện (EV) đang đi trên cao tốc, tài xế thấy báo lỗi hệ th�
 ## 8. Các Cạm Bẫy Phổ Biến (Common Pitfalls)
 
 1. ⚠️ **NRC 0x78 Loop:** ECU trả về NRC 0x78 (Response Pending) liên tục mà không có điểm dừng khi thao tác NvM bị kẹt hoặc phần cứng Fls bị lỗi không thể hoàn thành lệnh, làm Tester bị treo vô hạn, ảnh hưởng đến quy trình sản xuất End-Of-Line. ✅ *Khắc phục: Phải cấu hình thông số DcmDspMaxNumOf0x78 trong DCM để giới hạn số vòng lặp tối đa, quá giới hạn thì abort và trả về NRC `0x22` hoặc `0x10`.*
-2. 💀 **Seed=0 Vulnerability:** Thuật toán sinh random trong chip (TRNG - True Random Number Generator) bị lỗi khởi tạo, lúc nào cũng sinh ra `Seed = 0x00000000`. Hacker bắt được gói, dễ dàng tìm được khóa bí mật (SecretKey) nếu thuật toán là hàm toán học đơn giản. ✅ *Khắc phục: Luôn kiểm tra Seed sinh ra, nếu bằng 0 phải sinh lại. Hơn nữa, tích hợp các chuẩn mã hóa HSM (Hardware Security Module) hoặc AES-128 để mã hóa Seed-Key.*
+2. 💀 **Seed=0 Vulnerability:** Thuật toán sinh random trong chip (TRNG - True Random Number Generator) bị lỗi khởi tạo, lúc nào cũng sinh ra `Seed` bằng `0x00000000`. Hacker bắt được gói, dễ dàng tìm được khóa bí mật (SecretKey) nếu thuật toán là hàm toán học đơn giản. ✅ *Khắc phục: Luôn kiểm tra Seed sinh ra, nếu bằng 0 phải sinh lại. Hơn nữa, tích hợp các chuẩn mã hóa HSM (Hardware Security Module) hoặc AES-128 để mã hóa Seed-Key.*
 3. ❌ **NvM Blocking:** Gọi trực tiếp hàm ghi Flash (`Fls_Write`) bên trong một hàm ngắt (Interrupt ISR) hoặc MainFunction đồng bộ của ứng dụng. Điều này chiếm trọn CPU, gây treo Task, OS Watchdog reset ECU. ✅ *Khắc phục: Bắt buộc gọi `NvM_WriteBlock` (Async) để ghi ngầm nền, và cung cấp callback `Rte_Call_NvM_JobFinished()`.*
 4. ⚠️ **Redundant block bị corruption cả 2 bản:** Mất nguồn điện đúng lúc hệ thống đang ghi song song hoặc ghi đè cả hai block dự phòng cùng một lúc. ✅ *Khắc phục: Kiến trúc module MemIf và Fee phải xử lý ghi tuần tự (Sequential). Ghi xong Copy 1 hoàn chỉnh, cập nhật Management byte (trạng thái hợp lệ), xác nhận thành công, rồi mới bắt đầu ghi Copy 2. Vậy nếu mất điện lúc ghi Copy 1, ta còn Copy 2 nguyên vẹn, và ngược lại.*
 5. ❌ **Bỏ qua Negative Response khi Routine Control:** Tester gửi lệnh kích hoạt hàm xả gió phanh ABS (`0x31 0x01 0x02 0x03`), Tester (máy chẩn đoán của thợ) nhận về khung NRC `0x7F 0x31 0x22` (Conditions Not Correct, do ECU từ chối vì xe đang chạy ở tốc độ cao). Tester lại hiển thị cho thợ là "Bắt đầu xả gió thành công" vì lập trình viên quên bắt lỗi. Gây hiểu nhầm vô cùng nguy hiểm.
@@ -3231,8 +3314,8 @@ Xe điện (EV) đang đi trên cao tốc, tài xế thấy báo lỗi hệ th�
 ## 9. Bằng Chứng Mã Nguồn & Định Nghĩa Giao Tiếp
 
 ### 9.1 Cấu Trúc Khối Dữ Liệu NvM: `NvM.h`
-> 📁 **Mã nguồn định nghĩa API:** [`as/com/as.infrastructure/include/NvM.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/NvM.h)  
-> 🔧 **Hiện thực hóa BSW:** [`as/com/as.infrastructure/memory/NvM/NvM.c#L1887`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/NvM/NvM.c#L1887) (`NvM_MainFunction`)
+> 📁 **Mã nguồn định nghĩa API:** [`as/com/as.infrastructure/include/NvM.h`](../../as/com/as.infrastructure/include/NvM.h)  
+> 🔧 **Hiện thực hóa BSW:** [`as/com/as.infrastructure/memory/NvM/NvM.c#L1887`](../../as/com/as.infrastructure/memory/NvM/NvM.c#L1887) (`NvM_MainFunction`)
 
 ```c
 /* Khởi tạo toàn bộ ngăn xếp NvM */
@@ -3273,8 +3356,8 @@ Std_ReturnType NvM_JobFinished_BMS_Config(uint8 ServiceId, NvM_RequestResultType
 ```
 
 ### 9.2 Báo Cáo Lỗi Từ Ứng Dụng Lên DEM: `Dem.h`
-> 📁 **Mã nguồn định nghĩa API:** [`as/com/as.infrastructure/include/Dem.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/Dem.h)  
-> 🔧 **Hiện thực hóa BSW:** [`as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2587`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2587) (`Dem_SetEventStatus`) & [`Dem.c#L3000`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3000) (`Dem_ClearDTC`)
+> 📁 **Mã nguồn định nghĩa API:** [`as/com/as.infrastructure/include/Dem.h`](../../as/com/as.infrastructure/include/Dem.h)  
+> 🔧 **Hiện thực hóa BSW:** [`as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2640`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L2640) (`Dem_SetEventStatus`) & [`Dem.c#L3053`](../../as/com/as.infrastructure/diagnostic/Dem/Dem.c#L3053) (`Dem_ClearDTC`)
 
 ```c
 /* Hàm API cốt lõi để SWC hoặc BSW báo cáo trạng thái lỗi cho DEM */
@@ -3318,43 +3401,48 @@ void BMS_MonitorTemperature(void) {
 ---
 
 ### 9.3 Cấu Trúc Khối Nạp Flash Của Bootloader: `bl_core.c` & `bl_sessec.c`
-> 📁 **Mã nguồn Bootloader:** [`as/com/as.infrastructure/boot/common/bl_core.c: L73-L79`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_core.c#L73-L79) & [`bl_core.c: L402-L416`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/boot/common/bl_core.c#L402-L416)
+> 📁 **Mã nguồn Bootloader:** [`as/com/as.infrastructure/boot/common/bl_core.c: L73-L79`](../../as/com/as.infrastructure/boot/common/bl_core.c#L73-L79) & [`bl_core.c: L402-L416`](../../as/com/as.infrastructure/boot/common/bl_core.c#L402-L416)
 
 ```c
-/* Định nghĩa phân vùng bộ nhớ được phép lập trình Flash */
 static BL_MemoryInfoType blMemoryList[] = {
-    /* STM32F107VC  */ { 0x00010000, 0x00040000, 0xFF, 0x04|0x02|0x01 }, /* ascore */
-    /* MPC56XX      */ { 0x00020000, 0x00180000, 0xFF, 0x04|0x02|0x01 },
-    /* FLASH DRIVER */ { 0x00000000, 0x00001000, 0xFD, 0x04|0x02|0x01 },
+	/* STM32F017VC  */ { 0x00010000, 0x00040000, 0xFF, 0x04|0x02|0x01 },
+	/* VERSATILEPB  */ { 0x00040000, 0x08000000, 0xFF, 0x04|0x02|0x01 },
+	/* MPC56XX      */ { 0x00020000, 0x00180000, 0xFF, 0x04|0x02|0x01 },
+	/* MC9S12XEP100 */ { 0x00004000, 0x00FBC000, 0xFF, 0x04|0x02|0x01 },
+	/* FLASH DRIVER */ { 0x00000000, 0x00001000, 0xFD, 0x04|0x02|0x01 },
 };
+```
+```c
+Std_ReturnType BL_TestJumpToApplicatin(uint8 *inBuffer, uint8 *outBuffer, Dcm_NegativeResponseCodeType *errorCode)
+{
 
-/* Hàm kiểm tra tính hợp lệ của địa chỉ nạp từ Tester */
-boolean Dcm_CheckMemory(uint8 attr, uint8 memoryIdentifier, uint32 memoryAddress, uint32 length);
+	imask_t imask;
 
-/* Hàm chuyển giao quyền thực thi sang application_main() */
-Std_ReturnType BL_TestJumpToApplicatin(uint8 *inBuffer, uint8 *outBuffer, Dcm_NegativeResponseCodeType *errorCode) {
-    imask_t imask;
-    Irq_Save(imask);
-    application_main(); /* Nhảy vào ascore */
-    Irq_Restore(imask);
-    *errorCode = DCM_E_REQUEST_OUT_OF_RANGE;
-    return E_NOT_OK;
+	Irq_Save(imask);
+
+	application_main();
+
+	Irq_Restore(imask);
+	/* impossible return, failed */
+	*errorCode = DCM_E_REQUEST_OUT_OF_RANGE;
+
+	return E_NOT_OK;
 }
 ```
 
 ---
 
 ### 9.4 Cấu Hình Tổng Thể ComStack, Diagnostic & Memory Trong ARXML Sạch
-> 📁 **Tệp cấu hình ARXML sau tiền xử lý (Dùng cho ARXML Tree View):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml)  
-> ⚠️ **Lưu ý kỹ nghệ:** File template nguồn [`as/com/as.application/common/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml) chứa các chỉ thị C-preprocessor `#ifdef`, do đó parser XML chuẩn sẽ báo lỗi. Khi kiểm tra cấu trúc cây AUTOSAR BSW, kỹ sư **bắt buộc mở file sạch sau tiền xử lý** tại thư mục build.
+> 📁 **Tệp cấu hình ARXML sau tiền xử lý (Dùng cho ARXML Tree View):** [`as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml)  
+> ⚠️ **Lưu ý kỹ nghệ:** File template nguồn [`as/com/as.application/common/autosar.arxml`](../../as/com/as.application/common/autosar.arxml) chứa các chỉ thị C-preprocessor `#ifdef`, do đó parser XML chuẩn sẽ báo lỗi. Khi kiểm tra cấu trúc cây AUTOSAR BSW, kỹ sư **bắt buộc mở file sạch sau tiền xử lý** tại thư mục build.
 
 | Module BSW | Vị Trí Dòng Trong `autosar_tree.arxml` | Đối Tượng Cấu Hình Nổi Bật |
 |:---:|:---:|---|
-| **DCM** | [`autosar_tree.arxml: L444-L670`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L444-L670) | `BufferList` (512B), `SessionList` (DS, PRGS, EXTDS), `SecurityList` (L0, L1 Seed/Key, L6 Bootloader), `ProtocolList` (UDS_ON_CAN) |
-| **DEM** | [`autosar_tree.arxml: L1068-L1163`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1068-L1163) | `DTCClassList` (DTCAirbag 0x180001), `ExtendedDataRecordClassList` (Odometer 4B), `FreezeFrameClassList`, `EventParameterList` |
-| **NvM** | [`autosar_tree.arxml: L831-L974`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L831-L974) | `BlockList` (`Time`, `Config`, `DemFreezeFrame`, `DemHealing`), CRC16, NVRAM Device Reference (`Fee`) |
-| **FEE** | [`autosar_tree.arxml: L792-L815`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L792-L815) | `VirtualPageSize` (8 Bytes), Quản lý kích thước Block Flash ảo |
-| **FLS** | [`autosar_tree.arxml: L780-L791`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L780-L791) | Phân vùng Sector `NVM` vật lý trên vi điều khiển |
+| **DCM** | [`autosar_tree.arxml: L444-L670`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L444-L670) | `BufferList` (512B), `SessionList` (DS, PRGS, EXTDS), `SecurityList` (L0, L1 Seed/Key, L6 Bootloader), `ProtocolList` (UDS_ON_CAN) |
+| **DEM** | [`autosar_tree.arxml: L1068-L1163`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L1068-L1163) | `DTCClassList` (DTCAirbag 0x180001), `ExtendedDataRecordClassList` (Odometer 4B), `FreezeFrameClassList`, `EventParameterList` |
+| **NvM** | [`autosar_tree.arxml: L831-L974`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L831-L974) | `BlockList` (`Time`, `Config`, `DemFreezeFrame`, `DemHealing`), CRC16, NVRAM Device Reference (`Fee`) |
+| **FEE** | [`autosar_tree.arxml: L792-L815`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L792-L815) | `VirtualPageSize` (8 Bytes), Quản lý kích thước Block Flash ảo |
+| **FLS** | [`autosar_tree.arxml: L780-L791`](../../as/build/nt/stm32f107vc/ascore/config/autosar_tree.arxml#L780-L791) | Phân vùng Sector `NVM` vật lý trên vi điều khiển |
 
 ---
 
@@ -3388,26 +3476,49 @@ Std_ReturnType BL_TestJumpToApplicatin(uint8 *inBuffer, uint8 *outBuffer, Dcm_Ne
 
 ---
 
-## 11. Bộ Câu Hỏi Phỏng Vấn (Interview Questions)
+## 11. Bộ Câu Hỏi Phỏng Vấn (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)
 
-**Q1:** Sự khác biệt cốt lõi giữa hàm `NvM_WriteBlock` và `NvM_WriteAll` là gì? Khi nào dùng cái nào?
-> *Trả lời:* `NvM_WriteBlock` là hàm lưu 1 block dữ liệu cụ thể một cách bất đồng bộ, thường được gọi bởi SWC khi đang chạy bình thường để lưu ngay một dữ liệu quan trọng. Trái lại, `NvM_WriteAll` là hàm lưu đồng loạt toàn bộ các block RAM bị thay đổi (có cờ Block Changed) xuống Flash. Nó chỉ được gọi một lần duy nhất bởi BSW Manager (`EcuM`) trong pha Shutdown Phase lúc tắt máy. Dùng WriteBlock liên tục quá nhiều sẽ làm mòn Flash, còn dùng WriteAll thì phải đảm bảo ECU không bị ngắt điện đột ngột trước khi quá trình ghi hàng loạt hoàn tất (cần Power Hold Relay).
+> 💡 **Bối cảnh buổi phỏng vấn:** Các câu hỏi dưới đây được đặt theo đúng văn phong thực tế của Senior BSW tại Việt Nam khi phỏng vấn kỹ sư đã làm Bare-metal / FreeRTOS / Linux nhảy ngang sang AUTOSAR — ít hỏi thuộc lòng từ khóa học thuật, tập trung vào **lý do kiến trúc, khác biệt với RTOS/Linux, và xử lý sự cố phần cứng trên xe**.
 
-**Q2:** Hãy giải thích ý nghĩa và sự liên kết của bit 3 (ConfirmedDTC) và bit 0 (TestFailed) trong DTC Status Byte?
-> *Trả lời:* Bit 0 biểu thị lỗi đang thực sự xảy ra ngay tại khoảnh khắc hệ thống lấy mẫu hiện tại. Bit 3 biểu thị lỗi đã từng tồn tại đủ lâu để vượt qua bộ lọc đếm thời gian/số lần (Debounce Filter) và đã được ghi nhận chính thức vào bộ nhớ phi bốc hơi. 
-> - Nếu bit 0 = 1 và bit 3 = 0: Lỗi mới chớm xuất hiện, đang chờ đếm Debounce, chưa lưu.
-> - Nếu bit 0 = 1 và bit 3 = 1: Lỗi đang xảy ra và đã được ghi nhận.
-> - Nếu bit 0 = 0 nhưng bit 3 = 1: Lỗi đã từng xảy ra và được xác nhận trước đây, nhưng hiện tại hệ thống cảm biến đã ổn định và không còn lỗi (Ví dụ: tuột giắc cắm nhưng thợ đã cắm lại). Lỗi này gọi là lỗi lịch sử.
+**Q1 (So sánh RTOS/Linux vs AUTOSAR BSW):** *"Em từng làm FreeRTOS/Linux rồi — bình thường ghi Flash thì tạo một thread riêng hoặc cho task ngủ (`sleep`/semaphore) chờ ghi xong là được. Sao trong AUTOSAR lại phải viết `switch-case` cắt nhỏ ghi từng mảnh 8 byte mỗi nhịp 10ms mà không cho nó ngủ chờ luôn cho gọn?"*
+> *Gợi ý trả lời ghi điểm:* Trên FreeRTOS hay Linux, mỗi thread có **stack riêng sống suốt vòng đời**, nên hàm ghi có thể ngủ giữa chừng (`vTaskDelay`, `xSemaphoreTake`, `wait_event`) rồi OS tự khôi phục đúng dòng code đó. Còn trong AUTOSAR Classic, các module hạ tầng (`NvM`, `Fee`, `Fls`, `Can`, `Com`, `Dcm`...) thường chạy nối tiếp trong **cùng một Basic Task định kỳ (như 10ms)** chạy một mạch tới hết hàm rồi thoát sạch stack. Nếu cho `Fls` ngủ chờ Flash 50ms ở giữa, toàn bộ truyền nhận CAN và giám sát an toàn phía sau sẽ bị treo theo; còn nếu tách 25 thread riêng chỉ để ngủ chờ thì sẽ ngốn sạch RAM quý giá của MCU ô tô. Vì vậy BSW buộc phải dùng **máy trạng thái + cắt chunk nhỏ theo từng tick 10ms**.
 
-**Q3:** Cơ chế Wear Leveling của module Fee hoạt động như thế nào để bảo vệ Flash khỏi hiện tượng hao mòn do ghi lặp lại?
-> *Trả lời:* Module Fee sử dụng khái niệm các "Virtual Sectors". Thay vì xóa toàn bộ Sector khi có một byte thay đổi (làm tăng số chu kỳ Erase và giảm tuổi thọ cell nhớ), Fee sử dụng cơ chế "Chunk Allocation" để ghi nối tiếp các block mới cập nhật vào vùng trống tiếp theo của Sector hiện tại, đồng thời đánh dấu block cũ là invalid. Khi Sector hiện tại đã đầy, cơ chế "Garbage Collection" kích hoạt: sao chép các block dữ liệu hợp lệ mới nhất sang Sector mới, rồi thực hiện "Erase" toàn bộ Sector cũ để xoay vòng không gian ghi. Điều này dàn trải chu kỳ xóa/ghi (Erase/Write cycles) đều lên toàn bộ bề mặt vật lý của Flash, tránh suy giảm tuổi thọ (wear-out) cục bộ tại một sector cố định.
+**Q2 (Phần cứng Flash nội & Linker Script):** *"Nếu MCU chỉ có 1 bank Flash nội vừa chạy code chương trình vừa dùng để lưu mã lỗi/cấu hình, lúc xóa hoặc ghi Flash có nguy cơ gì làm xe mất kết nối CAN hoặc reset Watchdog? Em xử lý thế nào ở tầng driver và Linker?"*
+> *Gợi ý trả lời ghi điểm:* Đây là xung đột **đọc-trong-khi-ghi (RWW Stall)**. Trên Flash Single-Bank, khi mạch bơm cao áp đang xóa hoặc nạp cell nhớ, toàn bộ mạch đọc của Flash bị khóa — nếu CPU vẫn lấy lệnh từ Flash thì bus lệnh bị đóng băng, làm đứng toàn bộ ngắt CAN, timer và Watchdog. Cách xử lý gồm 3 lớp: (1) dùng macro đặt hàm thao tác thanh ghi Flash (như hàm nạp/xóa mức thấp) vào section riêng (`.ramcode` / `.ramtext`) trong **Linker Script** để startup copy từ Flash lên **RAM** chạy hoàn toàn trên bus SRAM; (2) chỉ mở khóa bộ điều khiển Flash ngay trước khi ghi 1 chunk rồi khóa cứng lại ngay (`FLASH_Lock()`); (3) cắt nhỏ theo chunk 8 bytes mỗi nhịp 10ms để giữ thời gian chiếm CPU ở mức vài trăm micro-giây.
 
-**Q4:** NRC 0x78 (Response Pending) được gửi trong hoàn cảnh nào? Làm sao để Tester không bị treo vô hạn?
-> *Trả lời:* NRC 0x78 được gửi bởi module DCM khi nó đã nhận một Request hợp lệ, nhưng quá trình thực thi cần nhiều thời gian hơn P2 timeout (ví dụ: đang gọi NvM_WriteBlock để ghi DID xuống Flash, thao tác I/O này mất hàng trăm ms). DCM sẽ phát NRC 0x78 để "xin" Tester cấp thêm thời gian P2*. Để ngăn chặn vòng lặp 0x78 vô tận khi phần cứng Flash bị treo, ta phải cấu hình thuộc tính `DcmDspMaxNumOf0x78` (số lần phát NRC 0x78 tối đa). Nếu vượt quá số lần này mà Job chưa xong, DCM tự động abort tác vụ và trả về NRC 0x10 hoặc 0x22 (General Reject), giải phóng kết nối cho Tester.
+**Q3 (Giả lập EEPROM trên Flash — `Fee`):** *"Chip trên mạch không có EEPROM rời, phải dùng Flash nội để lưu số km hay thông số thay đổi liên tục. Nếu cứ sửa vài byte lại xóa cả sector Flash thì nhanh hỏng chip lắm — tầng phần mềm giải quyết bài toán này bằng mẹo gì?"*
+> *Gợi ý trả lời ghi điểm:* Tầng **`Fee` (Flash EEPROM Emulation)** tạo ra một lớp vỏ phần mềm đánh lừa tầng trên (`NvM`) như đang dùng EEPROM. Thay vì xóa sector cũ mỗi lần cập nhật, `Fee` **ghi nối tiếp bản mới vào vùng trống kế tiếp** trên Flash (gồm phần thông tin quản trị + dữ liệu + cờ chốt xác nhận hợp lệ) rồi cập nhật bảng trỏ địa chỉ mới nhất trên RAM. Chỉ khi một vùng nhớ ảo (Virtual Sector) đầy 100%, `Fee` mới chép những bản **mới nhất còn hợp lệ** sang Virtual Sector thứ hai rồi mới xóa trắng cả sector cũ một lần duy nhất — giúp dàn đều số lần xóa khắp vùng Flash (**Wear Leveling**).
 
-**Q5:** Trong kiến trúc ECU ô tô, tại sao `asboot` lại không sử dụng hệ điều hành RTOS/AUTOSAR OS mà chạy theo mô hình Polling tuần tự?
-> *Trả lời:* Bootloader là thành phần cứu hộ an toàn mức thấp nhất (Safety-critical / Fail-safe recovery). Nếu tích hợp RTOS vào Bootloader, kích thước mã máy sẽ phình to (vượt ngưỡng 32-64KB của sector đầu Flash), thời gian khởi động (Startup latency) bị kéo dài vượt quá mức cho phép (yêu cầu xe phải phản hồi CAN trong vòng 20-50ms), và tiềm ẩn nguy cơ Deadlock hoặc Stack Overflow trong nhân OS khi Flash bị lỗi. Chạy Polling đơn luồng đảm bảo tính đơn giản tuyệt đối (Deterministic execution), dễ dàng chứng minh chứng chỉ an toàn ISO 26262 ASIL-D.
+**Q4 (Lưu lúc tắt máy & chống mất dữ liệu khi cúp điện):** *"Đang chạy thì dữ liệu lưu tạm trên RAM cho nhanh, vậy lúc tài xế tắt chìa khóa thì ECU lưu xuống Flash bằng cách nào? Nếu người ta rút cọc bình ắc quy đúng lúc đang ghi dở thì dữ liệu cũ có bị hỏng theo không?"*
+> *Gợi ý trả lời ghi điểm:* Khi tắt chìa khóa (Key-Off), mạch phần cứng giữ nguồn (**Power Hold**) vẫn nuôi MCU thêm vài trăm mili-giây để quản lý nguồn (`EcuM`) gọi `NvM_WriteAll` ghi đồng loạt các block có đánh dấu thay đổi xuống Flash rồi mới ngắt điện. Để chống hỏng dữ liệu nếu cúp điện giữa chừng khi đang ghi dở: `Fee` **không ghi đè lên bản cũ** mà ghi sang chỗ trống mới theo 3 bước, chỉ khi ghi xong dữ liệu mới đóng dấu xác nhận ở bước cuối cùng; nếu mất điện giữa chừng thì bản mới thiếu dấu xác nhận sẽ bị bỏ qua khi bật máy lại, ECU tự khôi phục về bản cũ hợp lệ (hoặc dùng **Redundant Block** lưu 2 bản + kiểm tra **CRC16** / fallback về **ROM mặc định**).
 
-**Q6:** Trình bày cơ chế chống Brick ECU khi thực hiện nâng cấp FOTA qua kiến trúc Dual-Bank Flash A/B Swapping?
-> *Trả lời:* Trong kiến trúc Dual-Bank, bộ nhớ Flash chia thành Bank A (đang chạy) và Bank B (dự phòng). Firmware mới được ghi ngầm vào Bank B trong lúc xe vẫn chạy bình thường trên Bank A. Sau khi nạp xong, hệ thống kiểm tra chữ ký số RSA/SHA256 trên Bank B. Khi đỗ xe và tắt máy, Bootloader cấu hình thanh ghi phần cứng MCU tráo đổi địa chỉ (`SWAP_BANK`), biến Bank B thành địa chỉ gốc để khởi động App mới. Nếu App mới bị lỗi khiến Watchdog reset liên tục (vượt quá `MAX_BOOT_ATTEMPTS`), Bootloader phát hiện và tự động xóa cờ `SWAP_BANK` để Rollback quay trở lại Bank A, đảm bảo ECU phục hồi khả năng vận hành an toàn.
+**Q5 (Lọc nhiễu & đọc lỗi thực tế — `DEM`):** *"Xe đi qua ổ gà làm giắc cảm biến chập chờn vài mili-giây, chẳng lẽ cứ chớm lỗi là lưu ngay xuống Flash? Và khi thợ cắm máy chẩn đoán vào đọc lỗi, ECU đọc thẳng từ Flash hay đọc từ RAM — tại sao?"*
+> *Gợi ý trả lời ghi điểm:* Không lưu ngay vì vừa báo lỗi giả vừa mòn Flash. Tầng quản lý lỗi (`DEM`) chạy bộ lọc rung (**Debouncing**, thường là đếm tăng/giảm bước): lỗi phải xuất hiện đủ ngưỡng mới bật cờ lỗi hiện hành và chụp dữ liệu cảm biến lúc đó (**Freeze Frame**), thậm chí phải lặp lại qua nhiều chu kỳ bật chìa khóa mới chốt thành lỗi chính thức (`ConfirmedDTC`). Khi máy chẩn đoán hỏi đọc lỗi (`UDS 0x19`), ECU **đọc trực tiếp từ bảng RAM** (tốc độ micro-giây) chứ không chọc xuống Flash — vì toàn bộ lỗi lịch sử dưới Flash đã được kéo sẵn lên RAM lúc vừa bật máy (`NvM_ReadAll()` $\rightarrow$ `Dem_Init()`), nên RAM luôn là bản đầy đủ nhất gồm cả lỗi cũ lẫn lỗi mới vừa phát sinh chưa kịp ghi xong xuống Flash.
+
+**Q6 (Giao tiếp chẩn đoán khi Flash ghi chậm — `DCM`):** *"Máy chẩn đoán gửi lệnh qua CAN yêu cầu ECU ghi dữ liệu xuống Flash mất 200ms mới xong, trong khi chuẩn giao tiếp quy định ECU phải trả lời trong 50ms. Em xử lý sao để bên kia không báo timeout mà cũng không bị treo chờ vô tận?"*
+> *Gợi ý trả lời ghi điểm:* Khi tầng xử lý nhận thấy thao tác mất nhiều thời gian hơn khung P2 (50ms), `DCM` chủ động phát mã phản hồi chờ **`NRC 0x78` (*ResponsePending*)** ra CAN để báo máy chẩn đoán *"đã nhận lệnh, đang xử lý, hãy mở rộng thời gian chờ sang P2*"*. Để tránh kẹt vòng lặp `0x78` vô tận nếu phần cứng Flash bị treo, hệ thống cấu hình giới hạn số lần phát `0x78` tối đa; quá ngưỡng này thì tự hủy lệnh và trả mã lỗi từ chối để giải phóng đường truyền chẩn đoán.
+
+**Q7 (Bootloader trên xe — tại sao viết đơn giản & cấm tự ghi đè):** *"Tại sao phần Flash Bootloader (FBL) nạp firmware qua CAN lại thường chạy vòng lặp polling đơn luồng chứ không nhét OS vào? Và tại sao Bootloader lại cấm không cho nạp đè lên chính vùng nhớ của nó?"*
+> *Gợi ý trả lời ghi điểm:* Bootloader là lớp cứu hộ an toàn cuối cùng khi phần mềm chính bị lỗi: chạy polling đơn luồng giúp kích thước nhỏ gọn (vừa 32–64KB đầu Flash), khởi động cực nhanh để kịp phản hồi CAN ngay trong 20–50ms sau khi cấp nguồn, và loại bỏ rủi ro deadlock/tràn stack của OS. Bootloader khóa vùng nhớ của chính nó không cho UDS xóa/ghi vì nếu mất điện giữa lúc đang tự xóa chính mình, MCU sẽ mất luôn chương trình khởi động tối thiểu và **biến thành cục gạch** (chỉ cứu được bằng cách tháo hộp cắm mạch nạp JTAG/SWD).
+
+**Q8 (Cập nhật phần mềm FOTA chống "cục gạch"):** *"Nếu đang cập nhật firmware cho ECU mà xe sụt bình hoặc đứt kết nối giữa chừng, làm thế nào lần bật máy sau ECU vẫn chạy được bình thường?"*
+> *Gợi ý trả lời ghi điểm:* Không xóa trắng bản đang chạy để ghi đè trực tiếp, mà dùng **vùng dự phòng (Dual-Bank A/B hoặc Staging Slot)**. Bản mới được tải và ghi âm thầm vào **Bank B** trong lúc xe vẫn chạy bằng **Bank A**; sau khi kiểm tra toàn vẹn (CRC / chữ ký số) ổn thỏa mới đổi cờ/thanh ghi tráo Bank khi đỗ xe tắt máy. Nếu firmware mới ở Bank B bị lỗi làm Watchdog reset liên tục vượt ngưỡng số lần thử khởi động, Bootloader tự động **rollback** quay về Bank A để xe vẫn vận hành an toàn.
+
+**Q9 (Bảo mật chẩn đoán `UDS 0x27` Security Access):** *"Làm nhúng bình thường ai cắm cáp UART/CAN vào cũng đọc/ghi được. Trên xe thật, làm sao ngăn người lạ dùng máy chẩn đoán xóa lỗi hoặc nạp lại firmware trái phép?"*
+> *Gợi ý trả lời ghi điểm:* UDS dùng cơ chế bắt tay **Seed & Key (`0x27`)**: máy chẩn đoán phải chuyển sang phiên mở rộng (`0x10 0x03`) hoặc phiên lập trình (`0x10 0x02`), rồi gửi yêu cầu xin *Seed* (chuỗi số ngẫu nhiên do ECU sinh ra). Máy chẩn đoán tính *Key* từ Seed bằng thuật toán mật mã bí mật rồi gửi trả lại ECU xác thực; nếu gửi sai key quá số lần cấu hình (ví dụ 3 lần), `DCM` khóa tính năng mở khóa trong một khoảng thời gian trễ (*Security Delay Timer*) để chống dò mật khẩu vét cạn.
+
+**Q10 (Duy trì phiên chẩn đoán `UDS 0x3E` TesterPresent):** *"Khi kỹ sư mở phiên chẩn đoán mở rộng để test xe rồi bận tay nhìn màn hình 10 giây không bấm lệnh gì, sao ECU lại tự đá về phiên mặc định?"*
+> *Gợi ý trả lời ghi điểm:* Để đảm bảo an toàn, các phiên đặc biệt (như phiên điều khiển I/O trực tiếp hoặc phiên lập trình) có bộ đếm hết giờ (**`S3_Server`**, thường là 5 giây). Nếu quá 5 giây không nhận được gói tin chẩn đoán nào, `DCM` tự động đưa ECU về `DefaultSession` và nhả lại quyền điều khiển bình thường cho xe. Muốn giữ phiên luôn mở, máy chẩn đoán phải định kỳ gửi lệnh nhẹ **`0x3E` (*TesterPresent*)** (thường kèm bit *SuppressPosMsg* để đỡ tốn băng thông phản hồi).
+
+**Q11 (Truyền gói tin dài qua CAN — `CanTp`):** *"Khung CAN thường chỉ chứa tối đa 8 byte, vậy khi đọc mã lỗi hoặc nạp firmware hàng chục KB qua UDS thì tầng `CanTp` chia gói và kiểm soát tốc độ nhận kiểu gì?"*
+> *Gợi ý trả lời ghi điểm:* Nếu gói UDS vừa khít 7 byte dữ liệu trở xuống thì đi bằng **Single Frame (SF)**. Nếu dài hơn, `CanTp` cắt ra: gửi **First Frame (FF)** báo tổng độ dài, rồi dừng lại chờ bên nhận gửi khung điều khiển **Flow Control (FC)**. Khung FC quy định 2 thông số rất quan trọng là **Block Size (`BS`)** (được bắn liên tiếp bao nhiêu khung **Consecutive Frame (CF)** rồi phải chờ FC tiếp) và **`STmin`** (khoảng nghỉ tối thiểu giữa 2 khung CF) để bên nhận chậm không bị tràn bộ đệm.
+
+**Q12 (Tự xóa mã lỗi cũ — Aging & Healing trong `DEM`):** *"Nếu một lỗi nhỏ từng xảy ra do giắc hơi lỏng rồi người dùng cắm chặt lại và chạy xe bình thường suốt nhiều tuần, mã lỗi đó có nằm mãi trong bộ nhớ không?"*
+> *Gợi ý trả lời ghi điểm:* Không nằm vĩnh viễn. Trong `DEM` có cơ chế **Healing** (tắt đèn báo lỗi MIL sau số chu kỳ lái xe liên tiếp kiểm tra đạt chuẩn mà không tái lỗi) và **Aging** (xóa hẳn mã lỗi khỏi bộ nhớ lịch sử sau một số chu kỳ bật/tắt khóa xe — ví dụ 40 chu kỳ lái xe sạch hoàn toàn không phát sinh lại lỗi đó). Nhờ vậy bộ nhớ DTC không bị đầy rác bởi các lỗi thoáng qua từ nhiều năm trước.
+
+**Q13 (Khởi động `NvM_ReadAll` & Khôi phục khi Flash lỗi CRC):** *"Lúc vừa bật chìa khóa, ECU kéo toàn bộ dữ liệu từ Flash lên RAM bằng `NvM_ReadAll`. Nếu đúng lúc đó một block bị sai CRC (do lỗi bit hoặc chưa từng ghi lần nào trên xe mới xuất xưởng), ECU có bị treo hoặc dùng dữ liệu rác không?"*
+> *Gợi ý trả lời ghi điểm:* Không dùng dữ liệu rác. Nếu cấu hình có tính năng kiểm tra CRC và thất bại ở bản chính: (1) nếu là **Redundant Block**, `NvM` tự động thử đọc sang bản dự phòng thứ hai; (2) nếu cả hai đều hỏng hoặc là chip trắng lần đầu xuất xưởng, `NvM` tự động nạp giá trị mặc định an toàn từ vùng **ROM Default Block** (hoặc gọi callback khởi tạo mặc định của ứng dụng) lên RAM Mirror rồi báo trạng thái cho tầng trên xử lý an toàn.
+
+**Q14 (Chi phí ẩn của `Fee` — Garbage Collection):** *"Dùng `Fee` ghi xoay vòng giúp tăng tuổi thọ Flash, nhưng lúc thực hiện gom rác (Sector Switch / Garbage Collection) phải xóa cả sector vật lý mất hàng chục mili-giây. Điều gì xảy ra nếu đúng lúc xe đang chạy mà `Fee` bận gom rác thì `NvM` có một yêu cầu ghi mới?"*
+> *Gợi ý trả lời ghi điểm:* Nếu thuật toán gom rác thiết kế chạy ngầm chia nhỏ từng bước, yêu cầu ghi mới từ `NvM` vẫn phải xếp hàng đợi trong `nvmQueue` với trạng thái `MEMIF_BUSY` cho tới khi `Fee` chép xong các block hợp lệ sang sector mới và xóa xong sector cũ. Do đó khi thiết kế thực tế, kỹ sư tích hợp phải tính dư kích thước Virtual Sector để hạn chế tối đa việc kích hoạt Sector Switch lúc xe đang vận hành cao tải, hoặc ưu tiên đẩy thao tác dọn rác về pha tắt máy (`Shutdown`).
 

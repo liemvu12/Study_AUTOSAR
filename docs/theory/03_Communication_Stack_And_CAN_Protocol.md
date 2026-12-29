@@ -3,8 +3,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** 🟢 Newbie đến 🔴 Expert (Universal Learning Resource)  
 > **Tiêu chuẩn tham chiếu:** AUTOSAR ComStack SWS (Release 4.x / R22-11), ISO 11898-1/2 (CAN/CAN-FD), ISO 15765-2 (DoCAN / CanTp)  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [`as/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/communication/`)  
-> **Vị trí tài liệu:** [`docs/theory/03_Communication_Stack_And_CAN_Protocol.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/03_Communication_Stack_And_CAN_Protocol.md)  
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [`as/`](../../as) (`com/as.infrastructure/communication/`)  
+> **Vị trí tài liệu:** [`docs/theory/03_Communication_Stack_And_CAN_Protocol.md`](../../docs/theory/03_Communication_Stack_And_CAN_Protocol.md)  
 
 ---
 
@@ -376,7 +376,7 @@ Nếu trong vùng giám sát (từ SOF đến hết CRC Sequence) mà xuất hi�
 3. **Cơ chế lan truyền lỗi (Error Propagation):** 
    - Node phát hiện lỗi lập tức phát ra **Active Error Flag gồm 6 bit Dominant liên tiếp (`000000`)**.
    - Chuỗi 6 bit 0 này **cố tình vi phạm trắng trợn quy tắc Bit Stuffing trên toàn đường bus**, buộc mọi ECU còn lại trên mạng cũng đồng loạt nhận diện lỗi Stuff Error và hủy bỏ ngay lập tức gói tin bị lỗi.
-   - Node phát vi phạm sẽ tăng bộ đếm lỗi truyền `TEC += 8`, kích hoạt cơ chế tự cô lập lỗi ([Fault Confinement](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/03_Communication_Stack_And_CAN_Protocol.md#L403-L448)).
+   - Node phát vi phạm sẽ tăng bộ đếm lỗi truyền `TEC` thêm `8`, kích hoạt cơ chế tự cô lập lỗi ([Fault Confinement](../../docs/theory/03_Communication_Stack_And_CAN_Protocol.md#L403-L448)).
 
 ##### F. Tính Toán Tải Trọng Bus Load & Chiều Dài Khung Cực Đại (Worst-Case)
 Do số lượng bit nhồi phụ thuộc hoàn toàn vào nội dung dữ liệu nhị phân, độ dài thực tế của một khung truyền CAN luôn biến thiên:
@@ -548,7 +548,7 @@ Cần phân biệt rạch ròi giữa:
      - Byte chứa các bit trọng số cao (MSB) của tín hiệu được đặt ở **Byte có chỉ số nhỏ hơn** (Byte 0). Byte chứa các bit trọng số thấp (LSB) nằm ở **Byte có chỉ số lớn hơn** (Byte 1).
      - $\implies$ Các bit trọng số cao (MSB) của tín hiệu sẽ bay ra bus **TRƯỚC**, các bit trọng số thấp bay ra sau.
 
-**Bảng Đối Chiếu Thực Tế: Tín Hiệu 16-bit `EngineSpeed = 0x1234` ($4660\text{ RPM}$)**
+**Bảng Đối Chiếu Thực Tế: Tín Hiệu 16-bit `EngineSpeed` bằng `0x1234` ($4660\text{ RPM}$)**
 
 | Tiêu Chí So Sánh | Chuẩn Motorola (Big-Endian) | Chuẩn Intel (Little-Endian) |
 | :--- | :---: | :---: |
@@ -749,7 +749,7 @@ Cơ chế xác nhận tức thời theo thời gian thực tại tầng liên k�
   - **Phía Tất Cả Các Node Nhận (Receivers):** Mọi ECU nhận được khung tin trên bus (bất kể ID có được chấp nhận bởi Acceptance Filter hay không), miễn là tính toán mã CRC nội bộ trùng khớp 100% với CRC Sequence nhận được, sẽ **chủ động kéo bus xuống mức Dominant (Mức 0)** ngay tại thời điểm ACK Slot này.
   - **Xác lập trạng thái:**
     - Nếu Transmitter đọc về thấy mức **Dominant (0)**: Bản tin đã được ít nhất một ECU trên mạng tiếp nhận thành công mà không có lỗi bit.
-    - Nếu Transmitter đọc về vẫn thấy mức **Recessive (1)**: Không có bất kỳ ECU nào kéo bus (do không có node nào nghe thấy hoặc tất cả các node nhận đều tính sai CRC). Transmitter lập tức kích hoạt lỗi **ACK Error**, tự động tăng bộ đếm lỗi truyền `TEC += 8`, và chuẩn bị phát lại khung truyền.
+    - Nếu Transmitter đọc về vẫn thấy mức **Recessive (1)**: Không có bất kỳ ECU nào kéo bus (do không có node nào nghe thấy hoặc tất cả các node nhận đều tính sai CRC). Transmitter lập tức kích hoạt lỗi **ACK Error**, tự động tăng bộ đếm lỗi truyền `TEC` thêm `8`, và chuẩn bị phát lại khung truyền.
 - **ACK Delimiter (1 bit):**
   - **Mức logic:** Luôn là **1 bit Recessive (Mức 1)**.
   - **Chức năng:** Tách biệt khe thời gian ACK Slot với phần kết thúc khung truyền.
@@ -901,8 +901,8 @@ Mỗi ECU trên xe luôn có hai thành phần phần cứng cốt lõi được
 
 ##### 2. Nguyên Lý Vòng Lặp Phần Cứng (Hardware Loopback)
 - **Nhánh phát (`TxD`):**
-  - Khi Controller xuất `TxD = 0` (Dominant): Transceiver kích hoạt 2 transistor kéo `CAN_H` lên $3.5\text{V}$ và `CAN_L` xuống $1.5\text{V}$ ($V_{\text{diff}} = 2.0\text{V}$).
-  - Khi Controller xuất `TxD = 1` (Recessive): Transceiver ngắt hoàn toàn 2 transistor (trạng thái trở kháng cao Hi-Z), điện trở $120\Omega$ kéo điện áp 2 dây về cân bằng $2.5\text{V}$ ($V_{\text{diff}} = 0\text{V}$).
+  - Khi Controller xuất chân `TxD` ở mức `0` (Dominant): Transceiver kích hoạt 2 transistor kéo `CAN_H` lên $3.5\text{V}$ và `CAN_L` xuống $1.5\text{V}$ ($V_{\text{diff}} = 2.0\text{V}$).
+  - Khi Controller xuất chân `TxD` ở mức `1` (Recessive): Transceiver ngắt hoàn toàn 2 transistor (trạng thái trở kháng cao Hi-Z), điện trở $120\Omega$ kéo điện áp 2 dây về cân bằng $2.5\text{V}$ ($V_{\text{diff}} = 0\text{V}$).
 - **Nhánh thu (`RxD`):**
   - Bộ so sánh vi sai (Differential Comparator) bên trong Transceiver **KHÔNG BAO GIỜ bị ngắt**, kể cả khi node đang tích cực phát.
   - Nó liên tục giám sát điện áp thực tế trên cặp dây vi sai và xuất kết quả ra chân `RxD` với độ trễ chỉ vài nano giây:
@@ -927,8 +927,8 @@ Dựa trên nguyên lý vật lý **Wired-AND** (mức Trội Dominant 0 luôn �
 | **4** | Chuẩn 2.0A<br>(11-bit ID) | Mở rộng 2.0B<br>(29-bit ID) | Phụ thuộc bit thứ 12 & 13 | Đọc `0` (Khớp) | Đọc `0` (**Lệch!**) | **Trùng 11 bit Base ID ban đầu:**<br>- Tại bit thứ 12: Khung 2.0A Data Frame mang $RTR = 0$ (DOM), trong khi 2.0B mang $SRR = 1$ (REC) $\to$ **Khung 2.0A thắng ngay tại bit 12!**<br>- Nếu 2.0A là Remote Frame ($RTR=1$), tại bit 13: 2.0A mang $IDE = 0$ (DOM) trong khi 2.0B mang $IDE = 1$ (REC) $\to$ **Khung 2.0A lại thắng tại bit 13!**<br>$\implies$ Khung chuẩn 11-bit luôn luôn ưu tiên cao hơn khung mở rộng 29-bit khi trùng Base ID. |
 | **5** | Data Frame<br>(Mang data) | Remote Frame<br>(Yêu cầu data) | `0` (DOM) tại bit RTR | Đọc `0` (Khớp) | Đọc `0` (**Lệch!**) | **Cùng CAN ID:** Sau các bit ID, đến bit thứ 12 (`RTR`):<br>- Data Frame phát $RTR = 0$ (DOM).<br>- Remote Frame phát $RTR = 1$ (REC).<br>$\implies$ **Data Frame luôn thắng!** Dữ liệu thực tế luôn được ưu tiên hơn bản tin xin dữ liệu. |
 | **6** | Trùng ID, DLC & Payload Data | Trùng ID, DLC & Payload Data | Trùng $100\%$ từng bit | Đọc khớp từ đầu đến cuối | Đọc khớp từ đầu đến cuối | **Trùng lặp hoàn hảo ($100\%$):** Cả hai node phân xử hòa suốt từ SOF đến hết CRC. Đến khe ACK, cả hai cùng thả bus để lắng nghe ACK. Cả hai node đều ngỡ rằng mình đã truyền thành công đơn lẻ! Không xảy ra lỗi bus, nhưng gây lãng phí băng thông. |
-| **7** | Trùng ID nhưng **KHÁC DATA** | Trùng ID nhưng **KHÁC DATA** | DOM tại bit dữ liệu khác biệt đầu tiên | Node phát `0` thấy khớp | Node phát `1` đọc về `0` (**BÁO ĐỘNG**) | **Kịch Bản Nguy Hiểm Nhất (Vi Phạm Kiến Trúc):**<br>- Cả hai node đều thắng phân xử ID và cùng bước vào `Data Field`.<br>- Đến bit dữ liệu đầu tiên mà hai node khác nhau (ví dụ Node A phát `1`, Node B phát `0`): Bus bị kéo về `0`.<br>- Theo chuẩn ISO 11898-1: **Phân xử CHỈ ĐƯỢC PHÉP TRONG ARBITRATION FIELD**. Trong Data Field, việc phát 1 đọc về 0 bị xem là **LỖI BIT (BIT ERROR)**!<br>- Node A lập tức bắn **Active Error Frame (6 bit Dominant)** phá hủy toàn bộ bản tin của cả 2 node, tăng `TEC += 8`!<br>👉 **Quy tắc thiết kế mạng ô tô:** **MỖI BẢN TIN TRÊN MẠNG CAN PHẢI CÓ MỘT CAN ID DUY NHẤT TRÊN TOÀN XE**. Tuyệt đối không gán cùng ID cho 2 ECU phát dữ liệu khác nhau. |
-| **8** | `0` (DOM) | Không ai phát | `1` (REC) (**Bất thường!**) | Phát `0` đọc về `1` | — | **Sự Cố Phần Cứng Vật Lý:** Node đã bật transistor kéo Dominant mà bus vẫn trôi về Recessive $\implies$ Chắc chắn do phần cứng hỏng (chập dây bus lên nguồn, đứt chân Transceiver, sụt áp nguồn). Node lập tức báo **Bit Error**, tăng `TEC += 8` và sẽ bị cô lập vào trạng thái **Bus-Off**. |
+| **7** | Trùng ID nhưng **KHÁC DATA** | Trùng ID nhưng **KHÁC DATA** | DOM tại bit dữ liệu khác biệt đầu tiên | Node phát `0` thấy khớp | Node phát `1` đọc về `0` (**BÁO ĐỘNG**) | **Kịch Bản Nguy Hiểm Nhất (Vi Phạm Kiến Trúc):**<br>- Cả hai node đều thắng phân xử ID và cùng bước vào `Data Field`.<br>- Đến bit dữ liệu đầu tiên mà hai node khác nhau (ví dụ Node A phát `1`, Node B phát `0`): Bus bị kéo về `0`.<br>- Theo chuẩn ISO 11898-1: **Phân xử CHỈ ĐƯỢC PHÉP TRONG ARBITRATION FIELD**. Trong Data Field, việc phát 1 đọc về 0 bị xem là **LỖI BIT (BIT ERROR)**!<br>- Node A lập tức bắn **Active Error Frame (6 bit Dominant)** phá hủy toàn bộ bản tin của cả 2 node, tăng `TEC` thêm `8`!<br>👉 **Quy tắc thiết kế mạng ô tô:** **MỖI BẢN TIN TRÊN MẠNG CAN PHẢI CÓ MỘT CAN ID DUY NHẤT TRÊN TOÀN XE**. Tuyệt đối không gán cùng ID cho 2 ECU phát dữ liệu khác nhau. |
+| **8** | `0` (DOM) | Không ai phát | `1` (REC) (**Bất thường!**) | Phát `0` đọc về `1` | — | **Sự Cố Phần Cứng Vật Lý:** Node đã bật transistor kéo Dominant mà bus vẫn trôi về Recessive $\implies$ Chắc chắn do phần cứng hỏng (chập dây bus lên nguồn, đứt chân Transceiver, sụt áp nguồn). Node lập tức báo **Bit Error**, tăng `TEC` thêm `8` và sẽ bị cô lập vào trạng thái **Bus-Off**. |
 
 ---
 
@@ -1158,7 +1158,7 @@ Trong kỹ nghệ nhúng ô tô, **CAN (Controller Area Network)** và **I2C (In
 
 > 📖 **Tài Liệu Bổ Trợ Chuyên Sâu:**  
 > Để tìm hiểu chi tiết toàn diện từ lý thuyết mô hình mạng, cơ chế đóng gói phân cấp $PDU = SDU + PCI$, giải thuật Shadow Buffer trong mã nguồn C đến các câu hỏi phỏng vấn Senior Architect, xem tài liệu:  
-> 👉 [`docs/supplementary_knowledge/05_OSI_7_Layers_vs_TCP_IP_And_AUTOSAR_ComStack.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/supplementary_knowledge/05_OSI_7_Layers_vs_TCP_IP_And_AUTOSAR_ComStack.md)
+> 👉 [`docs/supplementary_knowledge/05_OSI_7_Layers_vs_TCP_IP_And_AUTOSAR_ComStack.md`](../../docs/supplementary_knowledge/05_OSI_7_Layers_vs_TCP_IP_And_AUTOSAR_ComStack.md)
 
 
 Mô hình đối chiếu dòng chảy dữ liệu giữa **Kiến trúc 4 tầng AUTOSAR** và các đơn vị dữ liệu ComStack:
@@ -1232,12 +1232,12 @@ Nếu bạn đã quen với môi trường Linux Automotive:
 
 3. **Tầm quan trọng sống còn của File DBC:**
    - **Là "Hợp Đồng Giao Tiếp" (Communication Contract) giữa Hãng xe (OEM) và Nhà cung cấp (Tier-1):** Hãng xe (VinFast, BMW, Toyota) thiết kế mạng CAN, tạo ra file DBC và gửi cho các đối tác phụ tùng (Bosch, Denso, LG VS). Mọi ECU xuất xưởng bắt buộc phải phát/nhận đúng $100\%$ theo file DBC này.
-   - **Đầu vào sinh mã tự động cho Tầng COM:** Tool cấu hình (Vector DaVinci Configurator, EB tresos) nạp file DBC/ARXML để tự động sinh ra mã nguồn C cho module `COM` ([`Com_PBcfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PBcfg.c)), đóng gói các hàm `Com_SendSignal()` / `Com_ReceiveSignal()`.
+   - **Đầu vào sinh mã tự động cho Tầng COM:** Tool cấu hình (Vector DaVinci Configurator, EB tresos) nạp file DBC/ARXML để tự động sinh ra mã nguồn C cho module `COM` ([`Com_PBcfg.c`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PBcfg.c)), đóng gói các hàm `Com_SendSignal()` / `Com_ReceiveSignal()`.
    - **Công cụ kiểm thử & Chẩn đoán xe:** Kỹ sư HIL Test, kỹ sư thử nghiệm xe đường trường cắm máy tính vào xe chỉ cần load file DBC là theo dõi được toàn bộ trạng thái xe trên đồ thị thời gian thực.
 
 > 📚 **Đọc thêm tài liệu chuyên sâu & Thực hành:**
-> * Toàn bộ cú pháp chi tiết file DBC (`VERSION`, `BU_`, `BO_`, `SG_`), lập trình Python giải mã với thư viện `cantools`: Xem tại 👉 [docs/theory/10_CAN_DBC_Format_And_Tools.md](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/10_CAN_DBC_Format_And_Tools.md).
-> * Hướng dẫn thực hành nạp DBC vào phần mềm **SavvyCAN** để đón frame từ ECU ảo và vẽ đồ thị tín hiệu: Xem tại 👉 [docs/hands_on_tasks/01_Architecture_VFB_Tasks.md (Bước 5)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/01_Architecture_VFB_Tasks.md#L154-L170).
+> * Toàn bộ cú pháp chi tiết file DBC (`VERSION`, `BU_`, `BO_`, `SG_`), lập trình Python giải mã với thư viện `cantools`: Xem tại 👉 [docs/theory/10_CAN_DBC_Format_And_Tools.md](../../docs/theory/10_CAN_DBC_Format_And_Tools.md).
+> * Hướng dẫn thực hành nạp DBC vào phần mềm **SavvyCAN** để đón frame từ ECU ảo và vẽ đồ thị tín hiệu: Xem tại 👉 [docs/hands_on_tasks/01_Architecture_VFB_Tasks.md (Bước 5)](../../docs/hands_on_tasks/01_Architecture_VFB_Tasks.md#L154-L170).
 
 ---
 
@@ -1302,7 +1302,7 @@ ComStack **không phải là một tầng (layer) đơn lẻ**, mà là một **
 
 | Tiêu Chí Kỹ Thuật | Lập Trình Bare-Metal Truyền Thống | Giải Pháp Chuẩn Hóa AUTOSAR ComStack |
 | :--- | :--- | :--- |
-| **Độc lập phần cứng (Hardware Independence)** | ❌ Code ứng dụng chọc thẳng thanh ghi: `CAN1->sTxMailBox[0].TDLR = speed;`. Khi đổi dòng MCU (ví dụ STM32 sang NXP S32K hay Infineon AURIX), **phải viết lại toàn bộ code ứng dụng**. | ✅ Code ứng dụng chỉ gọi API RTE trừu tượng. Khi đổi MCU, **chỉ cần thay đổi duy nhất module MCAL Can Driver**. Toàn bộ ComStack và App giữ nguyên vẹn 100%. |
+| **Độc lập phần cứng (Hardware Independence)** | ❌ Code ứng dụng chọc thẳng thanh ghi `CAN1->sTxMailBox[0].TDLR` để nạp biến `speed`. Khi đổi dòng MCU (ví dụ STM32 sang NXP S32K hay Infineon AURIX), **phải viết lại toàn bộ code ứng dụng**. | ✅ Code ứng dụng chỉ gọi API RTE trừu tượng. Khi đổi MCU, **chỉ cần thay đổi duy nhất module MCAL Can Driver**. Toàn bộ ComStack và App giữ nguyên vẹn 100%. |
 | **Độc lập loại bus (Network Independence)** | ❌ Code gắn cứng với CAN. Nếu tín hiệu chuyển sang Ethernet hay LIN, phải tìm và sửa đổi code ứng dụng ở nhiều nơi. | ✅ Tầng ứng dụng độc lập 100% với môi trường truyền thông. Việc tín hiệu đi ra CAN, LIN hay Ethernet do bảng định tuyến tĩnh tại **PduR** quyết định. |
 | **Chuẩn hóa gói tin dài (ISO-TP Transport)** | ❌ Gói chẩn đoán UDS (ISO 14229) dài từ vài chục đến hàng nghìn byte. Tự viết thuật toán chia gói dễ lỗi tràn bộ đệm, không chuẩn hóa. | ✅ **CanTp** chuẩn hóa ISO 15765-2, tự động chia nhỏ (Segmentation), kiểm soát luồng (Flow Control) và ghép mảnh (Reassembly). |
 | **Khả năng mở rộng & Sinh code tự động** | ❌ Xe có hàng nghìn tín hiệu. Viết tay các phép dịch bit (`>>`, `<<`) và hẹn giờ chu kỳ dễ gây quá tải CPU và bug ngầm. | ✅ Toàn bộ code cấu hình ComStack (`Com_Cfg.c`, `CanIf_Cfg.c`, `PduR_Cfg.c`) được **sinh tự động từ file DBC / ARXML** bằng tool cấu hình (DaVinci, EB Tresos). Không cần viết tay code đóng bit. |
@@ -1568,7 +1568,7 @@ ComStack được tổ chức theo cấu trúc phân tầng nghiêm ngặt với
       Can_ReturnType Can_Write(Can_HwHandleType Hth, const Can_PduType* PduInfo);
       Can_ReturnType Can_SetControllerMode(uint8 Controller, Can_ControllerStateType Transition);
       ```
-    * Nhờ chuẩn hóa này, file mã nguồn [`CanIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c) thuộc tầng BSW Static Core **chỉ gọi thẳng `Can_Write()` như một hàm C thông thường**. Mã nguồn tĩnh của CanIf hoàn toàn **SẠCH BÓNG `#ifdef` của các hãng chip** và có thể dùng chung nguyên vẹn 100% cho mọi dòng vi điều khiển trên thị trường.
+    * Nhờ chuẩn hóa này, file mã nguồn [`CanIf.c`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c) thuộc tầng BSW Static Core **chỉ gọi thẳng `Can_Write()` như một hàm C thông thường**. Mã nguồn tĩnh của CanIf hoàn toàn **SẠCH BÓNG `#ifdef` của các hãng chip** và có thể dùng chung nguyên vẹn 100% cho mọi dòng vi điều khiển trên thị trường.
 
   **2. Kịch bản Đa Driver (Multi-Driver Scenario) — Giải Quyết Bằng Vendor Infix & Function Pointer Table:**
   * *Tình huống thực tế:* Một hộp điều khiển Gateway hoặc VCU cần quản lý đồng thời:
@@ -1580,7 +1580,7 @@ ComStack được tổ chức theo cấu trúc phân tầng nghiêm ngặt với
     * Driver SPI ngoại vi: `Can_Mcp2518_Write(...)`
   * *Cơ chế điều phối (Dispatching) — Kỹ sư hoàn toàn KHÔNG VIẾT TAY WRAPPER:*
     1. Kỹ sư chỉ khai báo trên phần mềm cấu hình (EB tresos Studio / DaVinci Configurator): Kênh CAN0/1 gán cho Driver FlexCAN, Kênh CAN2 gán cho Driver Mcp2518.
-    2. Tool cấu hình tự động sinh ra file [`CanIf_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c) chứa **Bảng con trỏ hàm (Function Pointer Dispatch Table)**:
+    2. Tool cấu hình tự động sinh ra file [`CanIf_Cfg.c`](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c) chứa **Bảng con trỏ hàm (Function Pointer Dispatch Table)**:
        ```c
        /* MÃ NGUỒN DO TOOL CẤU HÌNH TỰ ĐỘNG SINH RA 100% TRONG CanIf_Cfg.c */
        const CanIf_DispatchConfigType CanIf_DriverTable[] = {
@@ -1666,10 +1666,10 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
 1. **Nhiệm vụ 1: Neo con trỏ cấu hình (Pointer Anchoring):**
    * **Mục đích:** Lưu con trỏ cấu hình `ConfigPtr` vào biến `static` nội bộ để toàn bộ các hàm runtime sau đó truy xuất trực tiếp bảng cấu hình với độ phức tạp $O(1)$ mà không phải truyền lại tham số.
    * **Bằng chứng mã nguồn trên đĩa:**
-     - [`Can_Init(&Can_ConfigData)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L403-L413): Gán `Can_Global.config = config;` và `Can_Global.initRun = CAN_READY;` (nhận con trỏ `&Can_ConfigData` định nghĩa tại [Can_Lcfg.c: L83](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Lcfg.c#L83)).
-     - [`CanIf_Init(&CanIf_Config)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L480): Gán `CanIf_ConfigPtr = ConfigPtr;` (neo mảng `CanIfRxPduConfigData` và `CanIfTxPduConfigData`).
-     - [`PduR_Init(&PduR_Config)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR.c#L66): Gán `PduRConfig = ConfigPtr;` (neo ma trận định tuyến `RoutingPaths[]`).
-     - [`Com_Init(&ComConfiguration)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c#L236): Gán `ComConfig = config;` (neo bảng `ComIPduConfig[]` và `ComSignalConfig[]`).
+     - [`Can_Init(&Can_ConfigData)`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L403-L413): Gán `Can_Global.config = config;` và `Can_Global.initRun = CAN_READY;` (nhận con trỏ `&Can_ConfigData` định nghĩa tại [Can_Lcfg.c: L83](../../as/com/as.application/board.stm32f107vc/common/Can_Lcfg.c#L83)).
+     - [`CanIf_Init(&CanIf_Config)`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L480): Gán `CanIf_ConfigPtr = ConfigPtr;` (neo mảng `CanIfRxPduConfigData` và `CanIfTxPduConfigData`).
+     - [`PduR_Init(&PduR_Config)`](../../as/com/as.infrastructure/communication/PduR/PduR.c#L66): Gán `PduRConfig = ConfigPtr;` (neo ma trận định tuyến `RoutingPaths[]`).
+     - [`Com_Init(&ComConfiguration)`](../../as/com/as.infrastructure/communication/Com/Com.c#L236): Gán `ComConfig = config;` (neo bảng `ComIPduConfig[]` và `ComSignalConfig[]`).
 
 2. **Nhiệm vụ 2: Liên kết Bộ đệm RAM (RAM Buffer Binding) & Nguyên Tắc Bộ Nhớ Tĩnh 100%:**
    * **Nguyên lý cốt tử trong Automotive Safety (MISRA-C:2012 Rule 21.3 & ISO 26262 ASIL-D):**
@@ -1679,33 +1679,33 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
      - *Nhóm 1 - Network-Dependent Buffers (Sinh thẳng vào file Config `*_PbCfg.c`):* Áp dụng cho các tầng mà kích thước và số lượng bộ đệm phụ thuộc trực tiếp vào ma trận mạng CAN trong ARXML (điển hình: COM và PduR Gateway).
      - *Nhóm 2 - Generic Pre-compiled Buffers (Khai báo `static` trong BSW `*.c`, kích thước chốt qua `*_Cfg.h`):* Áp dụng cho các tầng có thuật toán hàng đợi đệm generic (CanIf RingBuffer, CanTp multi-frame session, MCAL Can controller data), kích thước tối đa được cấu hình hóa qua macro trong Header sinh mã.
    * **Bằng chứng mã nguồn thực tế & vị trí khai báo mảng tĩnh qua từng tầng trong ComStack:**
-     - **Tầng Truyền thông COM ([communication/Com/Com.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c)):**
-       * *Mảng RAM tĩnh được sinh ra:* Trong file cấu hình sinh mã [`as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c: L136-L139`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L136-L139), trình CodeGen đọc ARXML và sinh trực tiếp các mảng RAM tĩnh:
+     - **Tầng Truyền thông COM ([communication/Com/Com.c](../../as/com/as.infrastructure/communication/Com/Com.c)):**
+       * *Mảng RAM tĩnh được sinh ra:* Trong file cấu hình sinh mã [`as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c: L136-L139`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L136-L139), trình CodeGen đọc ARXML và sinh trực tiếp các mảng RAM tĩnh:
          ```c
          static uint8 RxMsgAbsInfo_IPduBuffer[8];
          static uint8 TxMsgBmsStatus_IPduBuffer[8];
          ```
-       * *Mảng trạng thái runtime trong RAM:* [`Com_PbCfg.c: L529 & L562`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L529):
+       * *Mảng trạng thái runtime trong RAM:* [`Com_PbCfg.c: L529 & L562`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L529):
          `static Com_Arc_IPdu_type Com_Arc_IPdu[];` (quản lý timer truyền chu kỳ) và `Com_Arc_Signal_type Com_Arc_Signal[];` (lưu cờ cập nhật tín hiệu).
-       * *Liên kết cấu hình ROM sang RAM:* [`Com_PbCfg.c: L505`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L505):
-         `.ComIPduDataPtr = TxMsgBmsStatus_IPduBuffer,`
-       * *Hành vi khởi tạo:* Trong [`Com_Init: L274`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c#L274), con trỏ `IPdu->ComIPduDataPtr` được nạp giá trị byte mặc định `ComTxIPduUnusedAreasDefault` bằng lệnh:
+       * *Liên kết cấu hình ROM sang RAM:* [`Com_PbCfg.c: L505`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L505):
+         trường `.ComIPduDataPtr` trỏ tới `TxMsgBmsStatus_IPduBuffer`.
+       * *Hành vi khởi tạo:* Trong [`Com_Init: L274`](../../as/com/as.infrastructure/communication/Com/Com.c#L274), con trỏ `IPdu->ComIPduDataPtr` được nạp giá trị byte mặc định `ComTxIPduUnusedAreasDefault` bằng lệnh:
          `memset((void *)IPdu->ComIPduDataPtr, IPdu->ComTxIPdu.ComTxIPduUnusedAreasDefault, IPdu->ComIPduSize);`
-     - **Tầng CAN Interface ([communication/CanIf/CanIf.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c)):**
-       * *Kích thước chốt từ Config Header:* [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h: L27-L28`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h#L27-L28):
+     - **Tầng CAN Interface ([communication/CanIf/CanIf.c](../../as/com/as.infrastructure/communication/CanIf/CanIf.c)):**
+       * *Kích thước chốt từ Config Header:* [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h: L27-L28`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h#L27-L28):
          `#define CANIF_RX_FIFO_SIZE 32` và `#define CANIF_TX_FIFO_SIZE 32`.
-       * *Khai báo mảng RAM tĩnh bằng Macro:* [`CanIf.c: L141-L143`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L141-L143):
+       * *Khai báo mảng RAM tĩnh bằng Macro:* [`CanIf.c: L141-L143`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L141-L143):
          `RB_DECLARE(canifRx, CanIf_RxPduType, CANIF_RX_FIFO_SIZE);`
          `RB_DECLARE(canifTx, CanIf_TxPduType, CANIF_TX_FIFO_SIZE);`
          `RB_DECLARE(canifTxInd, PduIdType, CANIF_TX_FIFO_SIZE);`
-       * *Cơ chế bung mảng RAM:* Trong [`ringbuffer.h: L24-L38`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/libraries/ringbuffer/ringbuffer.h#L24-L38), macro trên bung thành:
+       * *Cơ chế bung mảng RAM:* Trong [`ringbuffer.h: L24-L38`](../../as/com/as.infrastructure/libraries/ringbuffer/ringbuffer.h#L24-L38), macro trên bung thành:
          `static CanIf_RxPduType rbBuf_canifRx[32];`
-         với mỗi phần tử `CanIf_RxPduType` chứa `uint32 canid`, `uint16 hrh`, `uint8 dlc`, `uint8 data[8]` ([CanIf.c: L98-L103](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L98-L103)), chiếm cố định đúng $32 \times 16 = 512$ bytes RAM `.bss`.
-       * *Hành vi khởi tạo:* Trong [`CanIf_Init: L496-L498`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L496-L498), các con trỏ quản lý RingBuffer được gán: `RB_INIT(canifRx); RB_INIT(canifTx); RB_INIT(canifTxInd);`, đồng thời mảng trạng thái kênh `CanIf_Global.channelData[i]` được đưa về `CANIF_CS_STOPPED` ([CanIf.c: L484](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L484)).
-     - **Tầng CAN Transport Layer ([communication/CanTp/CanTp.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c)):**
-       * *Kích thước chốt từ Config Header:* [`as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h: L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h#L23):
+         với mỗi phần tử `CanIf_RxPduType` chứa `uint32 canid`, `uint16 hrh`, `uint8 dlc`, `uint8 data[8]` ([CanIf.c: L98-L103](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L98-L103)), chiếm cố định đúng $32 \times 16 = 512$ bytes RAM `.bss`.
+       * *Hành vi khởi tạo:* Trong [`CanIf_Init: L496-L498`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L496-L498), các con trỏ quản lý RingBuffer được gán: `RB_INIT(canifRx); RB_INIT(canifTx); RB_INIT(canifTxInd);`, đồng thời mảng trạng thái kênh `CanIf_Global.channelData[i]` được đưa về `CANIF_CS_STOPPED` ([CanIf.c: L484](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L484)).
+     - **Tầng CAN Transport Layer ([communication/CanTp/CanTp.c](../../as/com/as.infrastructure/communication/CanTp/CanTp.c)):**
+       * *Kích thước chốt từ Config Header:* [`as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h: L23`](../../as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h#L23):
          `#define CANTP_NSDU_RUNTIME_LIST_SIZE 4` (cho phép tối đa 4 phiên ghép nối đồng thời).
-       * *Khai báo mảng RAM tĩnh:* [`CanTp.c: L213-L217`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L213-L217):
+       * *Khai báo mảng RAM tĩnh:* [`CanTp.c: L213-L217`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L213-L217):
          ```c
          typedef struct {
              boolean initRun;
@@ -1714,25 +1714,25 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
          } CanTp_RunTimeDataType;
          static CanTp_RunTimeDataType CanTpRunTimeData;
          ```
-         Mỗi kênh trong `runtimeDataList[4]` sở hữu sẵn một bộ đệm SDU tạm thời trong RAM: `CanIfSduType canFrameBuffer;` $\rightarrow$ `uint8 data[8];` ([CanTp.c: L177 & L206](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L177)) và con trỏ `pdurBuffer` trỏ tới RAM của DCM.
-       * *Hành vi khởi tạo:* Trong [`CanTp_Init: L1107-L1120`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1107-L1120), hàm liên kết kênh ROM sang RAM:
+         Mỗi kênh trong `runtimeDataList[4]` sở hữu sẵn một bộ đệm SDU tạm thời trong RAM: `CanIfSduType canFrameBuffer;` $\rightarrow$ `uint8 data[8];` ([CanTp.c: L177 & L206](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L177)) và con trỏ `pdurBuffer` trỏ tới RAM của DCM.
+       * *Hành vi khởi tạo:* Trong [`CanTp_Init: L1107-L1120`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1107-L1120), hàm liên kết kênh ROM sang RAM:
          `runtimeData = &CanTpRunTimeData.runtimeDataList[txConfigParams->CanTpTxChannel];`
-         và reset các con đếm: `pdurBufferCount = 0; transferCount = 0; transferTotal = 0;` ([CanTp.c: L333-L335](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L333-L335)).
-     - **Tầng MCAL CAN ([arch/stm32f1/mcal/Can.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c)):**
+         và reset các con đếm: `pdurBufferCount = 0; transferCount = 0; transferTotal = 0;` ([CanTp.c: L333-L335](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L333-L335)).
+     - **Tầng MCAL CAN ([arch/stm32f1/mcal/Can.c](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c)):**
        * *Bản chất của HTH, HTHs, HRH, HOH (Trừu tượng hóa Silicon Mailbox):*
-         - **HOH (Hardware Object Handle):** Là định danh đối tượng phần cứng CAN tổng quát, trừu tượng hóa các hộp thư phần cứng (**Hardware Mailboxes**) hoặc bộ đệm **Receive FIFO** của bộ điều khiển CAN (CAN Controller Silicon). Cấu trúc HOH được định nghĩa tại [`Can_Cfg.h: L101-L121`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L101-L121).
+         - **HOH (Hardware Object Handle):** Là định danh đối tượng phần cứng CAN tổng quát, trừu tượng hóa các hộp thư phần cứng (**Hardware Mailboxes**) hoặc bộ đệm **Receive FIFO** của bộ điều khiển CAN (CAN Controller Silicon). Cấu trúc HOH được định nghĩa tại [`Can_Cfg.h: L101-L121`](../../as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L101-L121).
          - **HTH (Hardware Transmit Handle):** Là định danh đối tượng phần cứng dùng riêng cho tác vụ **PHÁT (Transmit)** dữ liệu. HTH đại diện cho các Transmit Mailbox phần cứng (ví dụ STM32F107 bxCAN có 3 Transmit Mailbox: `Tx Mailbox 0, 1, 2`).
-         - **HTHs (viết hoa HTHS):** Là dạng số nhiều trong tiếng Anh của HTH (**Hardware Transmit Handles**). Trong mã nguồn BSW (ArcCore/AS), số lượng các HTH được định nghĩa bằng macro enum `NUM_OF_HTHS` (**Number of HTHs**) tại [`Can_Cfg.h: L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L65).
-         - **HRH (Hardware Receive Handle):** Là định danh đối tượng phần cứng dùng cho tác vụ **NHẬN (Receive)** dữ liệu, đại diện cho các Receive FIFO phần cứng (`Receive FIFO 0, 1`). Số lượng HRH được chốt bằng `NUM_OF_HRHS` tại [`Can_Cfg.h: L71`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L71).
-         - *Tại sao CanIf chỉ làm việc với Hth?* CanIf ở tầng trên **hoàn toàn không cần biết** thanh ghi Mailbox nào đang rảnh hay địa chỉ phần cứng `CAN_TI0R` nằm ở đâu. CanIf chỉ cần gọi `Can_Write(Hth = 0, &PduInfo)`. Driver MCAL CAN sẽ chịu trách nhiệm bóc tách Hth để tìm Mailbox rảnh và nạp frame xuống silicon.
-       * *Kích thước chốt từ Config Header:* [`as/com/as.application/board.stm32f107vc/common/Can_Cfg.h: L41 & L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L41):
-         `CAN_CONTROLLER_CNT = 2` (tối đa 2 CAN controller CAN1, CAN2 trên STM32F107) và `NUM_OF_HTHS = 1`.
-       * *Khai báo mảng RAM tĩnh:* [`Can.c: L141 & L162`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L141):
+         - **HTHs (viết hoa HTHS):** Là dạng số nhiều trong tiếng Anh của HTH (**Hardware Transmit Handles**). Trong mã nguồn BSW (ArcCore/AS), số lượng các HTH được định nghĩa bằng macro enum `NUM_OF_HTHS` (**Number of HTHs**) tại [`Can_Cfg.h: L65`](../../as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L65).
+         - **HRH (Hardware Receive Handle):** Là định danh đối tượng phần cứng dùng cho tác vụ **NHẬN (Receive)** dữ liệu, đại diện cho các Receive FIFO phần cứng (`Receive FIFO 0, 1`). Số lượng HRH được chốt bằng `NUM_OF_HRHS` tại [`Can_Cfg.h: L71`](../../as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L71).
+         - *Tại sao CanIf chỉ làm việc với Hth?* CanIf ở tầng trên **hoàn toàn không cần biết** thanh ghi Mailbox nào đang rảnh hay địa chỉ phần cứng `CAN_TI0R` nằm ở đâu. CanIf chỉ cần gọi `Can_Write()` với `Hth` bằng `0` và `&PduInfo`. Driver MCAL CAN sẽ chịu trách nhiệm bóc tách Hth để tìm Mailbox rảnh và nạp frame xuống silicon.
+       * *Kích thước chốt từ Config Header:* [`as/com/as.application/board.stm32f107vc/common/Can_Cfg.h: L41 & L65`](../../as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L41):
+         `CAN_CONTROLLER_CNT` bằng `2` (tối đa 2 CAN controller CAN1, CAN2 trên STM32F107) và `NUM_OF_HTHS` bằng `1`.
+       * *Khai báo mảng RAM tĩnh:* [`Can.c: L141 & L162`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L141):
          `Can_UnitType CanUnit[CAN_CONTROLLER_CNT];` (quản lý trạng thái `state`, cờ `lock_cnt`, số liệu thống kê `stats`).
          `Can_Arc_ObjectHOHMapType CanHTHMap[NUM_OF_HTHS];` (bảng ánh xạ HTH sang Hardware Mailbox).
-       * *Hành vi khởi tạo:* Trong [`Can_Init: L423-L464`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L423-L464), hàm liên kết con trỏ `canUnit = GET_PRIVATE_DATA(ctlrId);` và nạp mảng `Can_Global.CanHTHMap[hoh->CanObjectId]` để hàm phát runtime `Can_Write()` tra cứu $O(1)$.
+       * *Hành vi khởi tạo:* Trong [`Can_Init: L423-L464`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L423-L464), hàm liên kết con trỏ `canUnit = GET_PRIVATE_DATA(ctlrId);` và nạp mảng `Can_Global.CanHTHMap[hoh->CanObjectId]` để hàm phát runtime `Can_Write()` tra cứu $O(1)$.
 
-     - **Tầng PDU Router ([communication/PduR/PduR.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR.c)):**
+     - **Tầng PDU Router ([communication/PduR/PduR.c](../../as/com/as.infrastructure/communication/PduR/PduR.c)):**
        * *Giải Phẫu 2 Cơ Chế Routing & Triết Lý Thiết Kế AUTOSAR (Tại sao lại "đẻ ra 2 loại"?):*
          - **Bài toán thực tế trong kiến trúc ô tô:** Một chiếc xe hơi có từ 70 đến hơn 100 hộp ECU. Trong đó, hơn 80% là các **ECU nút lá đơn nhánh (Leaf Nodes)** như ECU cảm biến, đèn xe, táp-lô, BMS chỉ kết nối vào duy nhất 1 mạng CAN. Ngược lại, chỉ có số ít **ECU Cổng kết nối (Central Gateway)** kết nối đồng thời 5-8 mạng bus khác nhau (CAN 500k, CAN 125k, LIN, Ethernet).
          - **Tại sao một chiếc xe không dùng 1 bus CAN duy nhất mà xẻ thành 4-8 bus CAN độc lập? (4 Trụ Cột Phân Mạng):**
@@ -1741,15 +1741,15 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
            3. *Cách ly lỗi & An toàn chức năng (Fault Containment & ASIL Isolation):* Kể cả khi 2 thiết bị *có liên quan mật thiết* (ví dụ: Hộp Động cơ gửi vận tốc xe sang Hộp Khóa cửa để auto-lock khi chạy > 20 km/h) vẫn bắt buộc phải tách ra 2 bus vật lý riêng qua Gateway. Cụm khóa cửa ở bản lề rất dễ chập mass/12V khi dây điện bị kẹp đứt; nhờ tách bus, chập điện cửa chỉ làm sập Body CAN, còn Powertrain CAN (Phanh, Lái ASIL-D) vẫn an toàn 100%.
            4. *Tối ưu hóa Bó dây & Trọng lượng (Wiring Harness Optimization):* Gom cụm cảm biến cục bộ theo vùng địa lý giúp giảm hàng chục kg dây đồng kéo về táp-lô.
          - **Cơ chế 1: Direct / Zero-Cost Routing (Dành cho ECU Nút Lá):**
-           + *Lựa chọn qua ARXML:* Đặt thuộc tính `PduRZeroCostOperation = true` hoặc trong từng tuyến đặt `PduRQueueDepth = 0` (`TxBufferRef = NULL`).
-           + *Bản chất thực thi:* Bộ tiền xử lý C (Preprocessor) sẽ **macro hóa toàn bộ PduR** ([`as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h: L100-L104`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L100-L104)):
+           + *Lựa chọn qua ARXML:* Đặt thuộc tính `PduRZeroCostOperation` bằng `true` hoặc trong từng tuyến đặt `PduRQueueDepth` bằng `0` (`TxBufferRef` bằng `NULL`).
+           + *Bản chất thực thi:* Bộ tiền xử lý C (Preprocessor) sẽ **macro hóa toàn bộ PduR** ([`as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h: L100-L104`](../../as/build/nt/stm32f107vc/ascore/config/PduR_Cfg.h#L100-L104)):
              `#define PduR_CanIfRxIndication Com_RxIndication`
              `#define PduR_ComTransmit CanIf_Transmit`
            + *Ưu điểm:* Tiêu tốn **0 byte RAM** đệm trung gian, độ trễ thực thi xấp xỉ **0 nanosecond** (không tốn chu kỳ CPU tra bảng routing, không tốn stack gọi hàm trung gian). Giúp các dòng chip vi điều khiển giá rẻ có RAM nhỏ (16KB-64KB) chạy mượt mà như mã C trần (bare-metal)!
            + *Nhược điểm:* Hoàn toàn không thể chuyển tiếp bản tin giữa các bus lệch tốc độ.
          - **Cơ chế 2: Gateway / Buffered Routing (Dành cho Central Gateway ECU):**
-           + *Lựa chọn qua ARXML:* Đặt `PduRZeroCostOperation = false` và cấu hình độ sâu hàng đợi `PduRQueueDepth > 0` (`TxBufferRef != NULL`).
-           + *Bản chất thực thi:* PduR cấp phát các hàng đợi FIFO tĩnh trong RAM `PduRTxBuffer_type` ([`PduR.c: L90-L130`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR.c#L90-L130)) và vận hành thuật toán hàng đợi qua `PduR_BufferQueue()` / `PduR_BufferDeQueue()`.
+           + *Lựa chọn qua ARXML:* Đặt `PduRZeroCostOperation` bằng `false` và cấu hình độ sâu hàng đợi `PduRQueueDepth > 0` (`TxBufferRef` khác `NULL`).
+           + *Bản chất thực thi:* PduR cấp phát các hàng đợi FIFO tĩnh trong RAM `PduRTxBuffer_type` ([`PduR.c: L90-L130`](../../as/com/as.infrastructure/communication/PduR/PduR.c#L90-L130)) và vận hành thuật toán hàng đợi qua `PduR_BufferQueue()` / `PduR_BufferDeQueue()`.
            + *Ưu điểm:* **Chống nghẽn và giải quyết triệt để lệch tốc độ mạng (Speed Mismatch)**. Khi bus CAN 500 kbps (Powertrain) bắn liên tục dữ liệu sang bus CAN 125 kbps (Body) chậm hơn, PduR sẽ đệm dữ liệu vào RAM FIFO làm "hồ điều hòa", chờ bus chậm rảnh mới đẩy đi, chống mất mát dữ liệu (Data Loss) và hỗ trợ định tuyến 1-nhiều (1-to-N Multicast).
            + *Nhược điểm:* Tốn dung lượng RAM tĩnh (`Depth * Length` bytes cho mỗi tuyến) và tăng thời gian xử lý của CPU (phải tra cứu bảng `PduRRoutingPath` và sao chép `memcpy` vào FIFO dưới sự bảo vệ của ngắt `Irq_Save`).
        * *Bảng so sánh chi tiết giữa 2 cơ chế định tuyến:*
@@ -1757,7 +1757,7 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
          | Tiêu Chí So Sánh | Cơ Chế 1: Direct / Zero-Cost Routing | Cơ Chế 2: Gateway / Buffered Routing |
          | :--- | :--- | :--- |
          | **Đối tượng ECU** | Single-Bus Leaf Node (BMS, Inverter, Táp-lô, Cảm biến) | Central Gateway, Body Control Module (BCM) |
-         | **Cấu hình ARXML** | `PduRZeroCostOperation = true`<br>hoặc `TxBufferRef = NULL` ([`PduR_PbCfg.c: L47`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L47)) | `PduRZeroCostOperation = false`<br>`PduRQueueDepth > 0` (`TxBufferRef != NULL`) |
+         | **Cấu hình ARXML** | `PduRZeroCostOperation` bằng `true`<br>hoặc `TxBufferRef` bằng `NULL` ([`PduR_PbCfg.c: L47`](../../as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L47)) | `PduRZeroCostOperation` bằng `false`<br>`PduRQueueDepth > 0` (`TxBufferRef` khác `NULL`) |
          | **Tiêu tốn RAM** | **0 byte RAM** (Zero-Copy) | **Tốn nhiều RAM tĩnh** (FIFO hàng đợi) |
          | **Độ trễ (Latency)** | **Gần như bằng 0** (Gọi hàm trực tiếp / Macro) | **Cao hơn** (Tra cứu bảng ma trận và `memcpy` FIFO) |
          | **Xử lý lệch tốc bus**| Không hỗ trợ (Bus chậm sẽ bị tràn / drop frame) | **Rất tốt** (Hàng đợi FIFO lưu tạm an toàn) |
@@ -1765,19 +1765,19 @@ Khi hệ thống khởi động qua `EcuM_Init()` và `EcuM_StartupTwo()`, các 
 
      | Tầng BSW | Tên Mảng RAM Tĩnh Được Khai Báo | Nơi Khai Báo Mảng RAM | Nơi Quy Định Kích Thước | Hàm Init Thực Thi Binding |
      | :--- | :--- | :--- | :--- | :--- |
-     | **COM** | `TxMsgBmsStatus_IPduBuffer[8]`, `Com_Arc_IPdu[]` | [`Com_PbCfg.c: L139, L529`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L139) | Sinh trực tiếp từ ARXML | [`Com_Init (Com.c: L274)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c#L274) |
-     | **CanIf** | `rbBuf_canifRx[32]`, `rbBuf_canifTx[32]` | [`CanIf.c: L141-L143`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L141-L143) | [`CanIf_Cfg.h: L27-L28`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h#L27-L28) | [`CanIf_Init (CanIf.c: L496)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L496) |
-     | **CanTp** | `CanTpRunTimeData.runtimeDataList[4]` | [`CanTp.c: L217`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L217) | [`CanTp_Cfg.h: L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h#L23) | [`CanTp_Init (CanTp.c: L1107)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1107) |
-     | **MCAL CAN** | `CanUnit[2]`, `CanHTHMap[1]` | [`Can.c: L141, L162`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L141) | [`Can_Cfg.h: L41, L65`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L41) | [`Can_Init (Can.c: L423)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L423) |
-     | **PduR** | Zero-Copy (`NULL`) hoặc `PduR_Buffer_X[]` | [`PduR_PbCfg.c: L47`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L47) | Ma trận định tuyến ARXML | [`PduR_Init (PduR.c: L66)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR.c#L66) |
+     | **COM** | `TxMsgBmsStatus_IPduBuffer[8]`, `Com_Arc_IPdu[]` | [`Com_PbCfg.c: L139, L529`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L139) | Sinh trực tiếp từ ARXML | [`Com_Init (Com.c: L274)`](../../as/com/as.infrastructure/communication/Com/Com.c#L274) |
+     | **CanIf** | `rbBuf_canifRx[32]`, `rbBuf_canifTx[32]` | [`CanIf.c: L141-L143`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L141-L143) | [`CanIf_Cfg.h: L27-L28`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.h#L27-L28) | [`CanIf_Init (CanIf.c: L496)`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L496) |
+     | **CanTp** | `CanTpRunTimeData.runtimeDataList[4]` | [`CanTp.c: L217`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L217) | [`CanTp_Cfg.h: L23`](../../as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.h#L23) | [`CanTp_Init (CanTp.c: L1107)`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1107) |
+     | **MCAL CAN** | `CanUnit[2]`, `CanHTHMap[1]` | [`Can.c: L141, L162`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L141) | [`Can_Cfg.h: L41, L65`](../../as/com/as.application/board.stm32f107vc/common/Can_Cfg.h#L41) | [`Can_Init (Can.c: L423)`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L423) |
+     | **PduR** | Zero-Copy (`NULL`) hoặc `PduR_Buffer_X[]` | [`PduR_PbCfg.c: L47`](../../as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L47) | Ma trận định tuyến ARXML | [`PduR_Init (PduR.c: L66)`](../../as/com/as.infrastructure/communication/PduR/PduR.c#L66) |
 
 3. **Nhiệm vụ 3: Thiết lập giá trị ban đầu & Nạp thanh ghi (Initial State Setup):**
    * **Hành vi MCAL:** `Can_Init()` đọc tham số Baudrate (BRP, TS1, TS2) từ file cấu hình nạp thẳng vào thanh ghi phần cứng `CAN_BTR` và thiết lập các Hardware Filter Mask trong thanh ghi `CAN_FMR`.
-   * **Hành vi COM:** `Com_Init()` duyệt toàn bộ danh sách tín hiệu, đọc trường `InitialValue` trong ARXML để nạp giá trị khởi động ban đầu (ví dụ: gán tín hiệu `BatterySoc = 85`), đồng thời nạp giá trị chu kỳ ban đầu cho các bộ đếm thời gian `ComTxModeTimePeriodTimer = 20ms`.
+   * **Hành vi COM:** `Com_Init()` duyệt toàn bộ danh sách tín hiệu, đọc trường `InitialValue` trong ARXML để nạp giá trị khởi động ban đầu (ví dụ: gán tín hiệu `BatterySoc` bằng `85`), đồng thời nạp giá trị chu kỳ ban đầu cho các bộ đếm thời gian `ComTxModeTimePeriodTimer` bằng `20ms`.
 
 4. **Nhiệm vụ 4: Kích hoạt Máy trạng thái (FSM State Transition & DET Validation):**
    * **Mục đích:** Toàn bộ các API runtime của ComStack đều chứa macro kiểm tra trạng thái của Development Error Tracer (DET).
-   * **Ví dụ:** Trong [`CanIf.c: L1152`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1152), hàm nhận ngắt kiểm tra:
+   * **Ví dụ:** Trong [`CanIf.c: L1152`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L1152), hàm nhận ngắt kiểm tra:
      ```c
      VALIDATE_NO_RV(CanIf_Global.initRun, CANIF_RXINDICATION_ID, CANIF_E_UNINIT);
      ```
@@ -1864,7 +1864,7 @@ Mục này trình bày hai case study chuyên sâu chuẩn mực dành cho kỹ 
 
 > 🎯 **ĐẶC TẢ TARGET BUILD XÁC THỰC (TARGET BUILD SPECIFICATION):**  
 > • **Target Build Áp Dụng:** `BOARD="stm32f107vc"`, `RELEASE="ascore"` (Vi điều khiển STM32F107VC ARM Cortex-M3 Physical Target).  
-> • **Thư Mục Cấu Hình Sinh Mã Tương Ứng:** [`as/build/nt/stm32f107vc/ascore/config/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/).  
+> • **Thư Mục Cấu Hình Sinh Mã Tương Ứng:** [`as/build/nt/stm32f107vc/ascore/config/`](../../as/build/nt/stm32f107vc/ascore/config/).  
 > • **Bản chất kiến trúc (Architecture Context):**  
 >   Khác với mô hình **USB-CAN Gateway Dongle** trên `board.stm32f107vc` (nơi ngắt CAN phần cứng bị chuyển tiếp ra USB `canout` để giao tiếp với máy tính PC chạy SavvyCAN), đây là **Luồng AUTOSAR ComStack Chuẩn Truyền Thống (Classic Standalone AUTOSAR ECU Architecture)** được thiết kế cho một hộp điều khiển ô tô độc lập.  
 > 🛠️ **HƯỚNG DẪN CHUẨN BỊ FULL CODE TRƯỚC KHI ĐỌC FLOW (HOW TO GENERATE & VIEW FULL CODE):**  
@@ -1881,21 +1881,41 @@ Mục này trình bày hai case study chuyên sâu chuẩn mực dành cho kỹ 
 > # (Hoặc trên Command Prompt cmd / Linux):
 > set BOARD=stm32f107vc && set RELEASE=ascore && scons -h
 > ```
-> *(Ghi chú: Lệnh `scons -h` hoặc `scons --force` sẽ tự động kích hoạt bộ sinh mã `xcc.py` / `GenOS.py` và `argen`, sinh ra toàn bộ các tệp `.c` và `.h` cấu hình vào thư mục [`as/build/nt/stm32f107vc/ascore/config/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/) mà không cần phải compile hoàn tất nhị phân).*
+> *(Ghi chú: Lệnh `scons -h` hoặc `scons --force` sẽ tự động kích hoạt bộ sinh mã `xcc.py` / `GenOS.py` và `argen`, sinh ra toàn bộ các tệp `.c` và `.h` cấu hình vào thư mục [`as/build/nt/stm32f107vc/ascore/config/`](../../as/build/nt/stm32f107vc/ascore/config/) mà không cần phải compile hoàn tất nhị phân).*
 > 
 > **Bước 2 — Mở và đối chiếu các tệp Full Code đã sinh ra:**
-> 1. Mở [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L1025-L1047`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1025-L1047) để thấy mảng `tisr_pc[68]`:
+> 1. Mở [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L1025-L1047`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1025-L1047) để thấy mảng `tisr_pc[68]`:
 >    - Tại dòng 1047 (Vector 20 = `CAN1_RX0_IRQn`), bạn sẽ thấy trực tiếp: `ISR_ADDR(CAN1_RX0_IRQHandler)` được nạp sẵn.
-> 2. Mở [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: L340-L357`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L340-L357) để thấy bảng `CanIf_RxPduConfigData` khớp CAN ID `0x102`.
-> 3. Mở [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L222`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L222) để thấy thân hàm `Can_1_RxIsr()`.
+> 2. Mở [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: L340-L357`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L340-L357) để thấy bảng `CanIf_RxPduConfigData` khớp CAN ID `0x102`.
+> 3. Mở [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L222`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L222) để thấy thân hàm `Can_1_RxIsr()`.
 > 
 > Sau khi đã sinh và mở các file trên, hãy đọc chuỗi gọi hàm Step-by-Step dưới đây để đối chiếu từng dòng mã:
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   TỔNG QUAN ZOOM-OUT: LUỒNG NHẬN COMSTACK (CAN1_RX0 ISR -> CANIF -> PDUR -> COM/SWC & CANTP/DCM) │
+├──────────────────────────────┬───────────────────────────────────────────────────────────────────┤
+│ TASK / ISR                   │ FLOW TỔNG QUAN & CHUYỂN ĐỔI DỮ LIỆU                               │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ CAN1_RX0 ISR2 (Exception 36) │ startup.S (Vector 20) -> knl_isr_handler -> tisr_pc[20]()         │
+│   [Tầng 0-4 — MCAL & CanIf]  │   ├─► Can_1_RxIsr -> Can_RxIsr -> CAN_Receive(FIFO0)              │
+│                              │   └─► CanIf_RxIndication() lọc ID:                                │
+│                              │        • 0x102 -> PduR_CanIfRxIndication() -> Com_RxIndication()  │
+│                              │        • 0x731 -> CanTp_RxIndication() -> PduR -> Dcm_RxIndication│
+│                              │        • 0x400 -> CanIf_OsekNmUserRxIndication()                  │
+├──────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+│ TaskApp (Periodic Runnable)  │ Gauge_Run() -> sample_pointer() (Swc_Gauge.c:L30-L158)            │
+│   [Tầng 6 — SWC Gauge]       │   └─► Com_ReceiveSignal(Speed/Tacho) -> Stmo_SetPosDegree ✔       │
+└──────────────────────────────┴───────────────────────────────────────────────────────────────────┘
+```
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
 │  🌐 CHUỖI GỌI HÀM COMSTACK TRUYỀN THỐNG: TỪ PHẦN CỨNG ĐẾN COM/SWC GAUGE & CANTP/DCM/RTE        │
 │  [TARGET XÁC THỰC: BOARD="stm32f107vc", RELEASE="ascore" (Silicon bxCAN FIFO0 IRQ 20)]         │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+─── [CONTEXT: CAN1_RX0 ISR2 (Vector 20 / Exception 36) | Can_1_RxIsr -> CanIf -> PduR/CanTp] ───────
 
 1. [TẦNG 0: CHÂN VI ĐIỀU KHIỂN & BỘ THU PHÁT VẬT LÝ]
    • Cặp dây vi sai CAN_H / CAN_L đưa tín hiệu điện áp vào CAN Transceiver (VD: TJA1042).
@@ -1915,74 +1935,95 @@ Mục này trình bày hai case study chuyên sâu chuẩn mực dành cho kỹ 
          ▼
 3. [TẦNG 2: BẢNG VECTOR & LỚP BỌC NGẮT OS (TRAP & DISPATCHER)]
    • Vector Table startup.S: L87 xác định ngắt 36 (IRQ 20) nạp địa chỉ hàm nhãn:
-     .word     knl_isr_process                      /* 36: CAN1_RX0_IRQn (Vector 20 + 16) */
+     .word     knl_isr_process                      /* 36: */
    • Lớp bọc hợp ngữ OS (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portableS.S: L232-L240):
      knl_isr_process:
-         mov r3, lr
-         bl  EnterISR         /* Lưu {r4-r11} vào RunningVar, ISR2Counter++, chuyển SP sang knl_system_stack_top */
-         mrs r0, ipsr         /* Đọc số hiệu Exception từ thanh ghi IPSR: r0 = 36 */
-         bl  knl_isr_handler  /* Gọi hàm điều phối C với intno = 36 */
-         b   ExitISR          /* Xử lý cướp quyền (Preemption) khi hàm C trả về */
+     	mov r3,lr
+     	bl EnterISR
+     	mrs     r0, ipsr                             /* r0 = dintno */
+     	bl knl_isr_handler
+     	b  ExitISR
    • Hàm điều phối C (as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/portable.c: L118-L130):
-     void knl_isr_handler(int intno) {
+     void knl_isr_handler(int intno)
+     {
      #if (ISR_NUM > 0)
-         if ((intno > 15) && (intno < (16 + ISR_NUM)) && (tisr_pc[intno - 16] != NULL)) {
-             tisr_pc[intno - 16]();  /* intno = 36 => 36 - 16 = 20 => gọi tisr_pc[20]() */
-         }
+     	if( (intno>15) &&  (intno<(16+ISR_NUM)) && (tisr_pc[intno-16]!=NULL))
+     	{
+     		tisr_pc[intno-16]();
+     	}
+     	else
      #endif
+     	{
+     		ShutdownOS(0xFF);
+     	}
      }
+   (Với intno = 36 => 36 - 16 = 20 => gọi tisr_pc[20]()).
          │
          ▼
 4. [TẦNG 3: TRÌNH ĐIỀU KHIỂN MCAL CAN NGUYÊN BẢN (arch/stm32f1/mcal/Can.c)]
    • Con trỏ tisr_pc[20]() gọi trực tiếp hàm ISR đã đăng ký (Os_Cfg.c: L1048):
-     - Trong bản build chuẩn hóa AUTOSAR MCAL thuần túy (xem tài liệu [Task Fix 08](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/08_fix_stm32f107_pure_autosar_mcal_migration/README.md)), vector ngắt 20 gắn trực tiếp vào hàm [Can_1_RxIsr()](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L222) (liên kết tại địa chỉ `0x00000800`):
+     - Trong bản build chuẩn hóa AUTOSAR MCAL thuần túy (xem tài liệu [Task Fix 08](../../docs/hands_on_tasks/task_fix/08_fix_stm32f107_pure_autosar_mcal_migration/README.md)), vector ngắt 20 gắn trực tiếp vào hàm [Can_1_RxIsr()](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L222) (liên kết tại địa chỉ `0x00000800`):
        void Can_1_RxIsr(void) {
            Can_RxIsr(CAN_CTRL_1);
        }
      > 💡 **Ghi chú kiến trúc:** Trước khi chuẩn hóa, cấu hình gốc của repo từng bật module USB_CAN làm thiết bị Dongle, dẫn tới việc kéo theo CubeMX HAL `CAN1_RX0_IRQHandler()`. Sau khi áp dụng Rule 4 và chỉnh sửa SConscript, codebase đã hoàn toàn trở về chuẩn mực AUTOSAR Classic với `Can_1_RxIsr()`.
-   • Hàm xử lý ngắt MCAL CAN (as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L308-L355):
-     static void Can_RxIsr(int unit) {
-         CAN_HW_t *canHw = GetController(unit);
-         CanRxMsg RxMessage;
-         CAN_Receive(canHw, CAN_FIFO0, &RxMessage); /* Đọc trực tiếp thanh ghi phần cứng Mailbox FIFO0 */
-         
-         /* Trích xuất ID và DLC */
-         Can_IdType id = (RxMessage.IDE != CAN_ID_STD) ? (RxMessage.ExtId | 0x80000000) : RxMessage.StdId;
-         
-         /* Kích hoạt hàm gọi lại tiếp nhận lớp trên (Top-Half) */
-         if (GET_CALLBACKS()->RxIndication != NULL) {
-             GET_CALLBACKS()->RxIndication(hohObj->CanObjectId, id, RxMessage.DLC, (uint8*)&RxMessage.Data[0]);
-         }
-     }
+   • Hàm xử lý ngắt MCAL CAN (as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L329-L355):
+     do {
+     	++hohObj;
+
+     	if (hohObj->CanObjectType == CAN_OBJECT_TYPE_RECEIVE)
+     	{
+     	    Can_IdType id=0;
+
+     	    // According to autosar MSB shuould be set if extended
+     		if (RxMessage.IDE != CAN_ID_STD) {
+     		  id = RxMessage.ExtId;
+     		  id |= 0x80000000;
+     		} else {
+     		  id = RxMessage.StdId;
+     		}
+
+     		if (GET_CALLBACKS()->RxIndication != NULL)
+     		{
+     		  GET_CALLBACKS()->RxIndication(hohObj->CanObjectId,
+     										id,
+     										RxMessage.DLC,
+     										(uint8 *)&RxMessage.Data[0] ); // Next layer will copy
+     		}
+     		// Increment statistics
+     		canUnit->stats.rxSuccessCnt++;
+     	}
+     } while ( !hohObj->Can_Arc_EOL);
    • Con trỏ hàm GET_CALLBACKS()->RxIndication liên kết tĩnh trực tiếp tới hàm CanIf_RxIndication()!
          │
          ▼
 5. [TẦNG 4: GIAO DIỆN CAN TRUNG GIAN (communication/CanIf/CanIf.c)]
-   • Hàm tiếp nhận CanIf (as/com/as.infrastructure/communication/CanIf/CanIf.c: L380-L442):
-     void CanIf_RxIndication(uint8 Hrh, Can_IdType CanId, uint8 CanDlc, const uint8 *CanSduPtr) {
-         CanIf_RxPduConfigType *entry = (CanIf_RxPduConfigType *)&CanIf_ConfigPtr->RxPduConfig[0];
-         for (int i = 0; i < CanIf_ConfigPtr->Arc_NumRxPdu; i++) {
-             /* 1. Lọc phần mềm: So khớp Mask & ID */
-             if ((CanId & entry->CanIfCanRxPduCanIdMask) == entry->CanIfCanRxPduCanId) {
-                 switch (entry->CanIfRxUserType) {
-                 case CANIF_USER_TYPE_CAN_PDUR:
-                     PduInfoType pduInfo;
-                     pduInfo.SduLength = CanDlc;
-                     pduInfo.SduDataPtr = (uint8 *)CanSduPtr;
-                     PduR_CanIfRxIndication(entry->CanIfCanRxPduId, &pduInfo); /* CHUYỂN TIẾP LÊN PDUR */
-                     return;
-                 case CANIF_USER_TYPE_CAN_SPECIAL:
-                     ((CanIf_FuncTypeCanSpecial)(entry->CanIfUserRxIndication))(
-                         entry->CanIfCanRxPduHrhRef->CanIfCanControllerHrhIdRef,
-                         entry->CanIfCanRxPduId, CanSduPtr, CanDlc, CanId);
-                     return;
-                 ...
-                 }
-             }
-             entry++;
-         }
-     }
-   • Đối chiếu bảng cấu hình sinh mã tĩnh ([as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: L303-L370](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L303-L370)):
+   • Hàm tiếp nhận CanIf (as/com/as.infrastructure/communication/CanIf/CanIf.c: L348-L418):
+     	for (i = 0;
+     			i < CanIf_ConfigPtr->InitConfig->CanIfNumberOfCanRxPduIds; i++) {
+     ...
+     			switch (entry->CanIfRxUserType) {
+     			case CANIF_USER_TYPE_CAN_SPECIAL:
+     			{
+     				((CanIf_FuncTypeCanSpecial) (entry->CanIfUserRxIndication))(
+     						entry->CanIfCanRxPduHrhRef->CanIfCanControllerHrhIdRef,
+     						entry->CanIfCanRxPduId, CanSduPtr, CanDlc, CanId);
+     				return;
+     			}
+     			break;
+     ...
+     			case CANIF_USER_TYPE_CAN_PDUR:
+     #if defined(USE_PDUR) && (PDUR_CANIF_SUPPORT == STD_ON)
+     			{
+     				PduInfoType pduInfo;
+     				pduInfo.SduLength = CanDlc;
+     				pduInfo.SduDataPtr = (uint8 *)CanSduPtr;
+     				PduR_CanIfRxIndication(entry->CanIfCanRxPduId,&pduInfo);
+     				return;
+     			}
+     #endif
+     			break;
+   • Đối chiếu bảng cấu hình sinh mã tĩnh ([as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: L303-L370](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L303-L370)):
      - Với CAN ID 0x102 (PDUR_ID_RxMsgAbsInfo, dòng 341-357): entry->CanIfRxUserType = CANIF_USER_TYPE_CAN_PDUR.
        ──► Gọi hàm PduR_CanIfRxIndication() (Đi theo Nhánh 1: Direct Signal Routing $\le$ 8 bytes).
      - Với CAN ID 0x731 (CANTP_ID_RxDiagP2P, dòng 303-319) & CAN ID 0x743 (CANTP_ID_RxDiagP2A, dòng 321-338): entry->CanIfRxUserType = CANIF_USER_TYPE_CAN_TP.
@@ -1991,81 +2032,89 @@ Mục này trình bày hai case study chuyên sâu chuẩn mực dành cho kỹ 
        ──► Gọi hàm CanIf_OsekNmUserRxIndication().
           │
           ▼
+─── [CONTEXT: CAN1_RX0 ISR2 (tiếp) | PduR rẽ nhánh COM (0x102) hoặc CanTp -> DCM (0x731)] ──────
 6. [TẦNG 5: ĐỊNH TUYẾN PDU ROUTER (PduR) & TẦNG TRUYỀN THÔNG COM / DCM (ĐA NHÁNH DIRECT & CANTP)]
    > 📌 **Ghi chú kiến trúc:** Cả **COM** và **DCM** đều thuộc **Tầng 2.3: Service Layer** (Upper Modules của PduR). CanIf phân luồng: khung đơn thông thường đi qua PduR lên COM, khung tin đa khung chuyển sang CanTp lắp ghép rồi qua PduR chuyển tiếp lên DCM.
 
    ┌────────────────────────────────────────────────────────────────────────────────────────┐
    │ 🚗 NHÁNH 1: ĐỊNH TUYẾN TÍN HIỆU COM TIÊU CHUẨN (CANIF ──► PDUR ──► COM <= 8 BYTES)      │
    └────────────────────────────────────────────────────────────────────────────────────────┘
-   • Hàm tiếp nhận PduR ([as/com/as.infrastructure/communication/PduR/PduR_CanIf.c: L21-L23](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_CanIf.c#L21-L23)):
+   • Hàm tiếp nhận PduR ([as/com/as.infrastructure/communication/PduR/PduR_CanIf.c: L21-L23](../../as/com/as.infrastructure/communication/PduR/PduR_CanIf.c#L21-L23)):
      void PduR_CanIfRxIndication(PduIdType CanRxPduId, const PduInfoType* PduInfoPtr) {
          PduR_ARC_RxIndication(CanRxPduId, PduInfoPtr, 0x01);
      }
-   • Hàm định tuyến trực tiếp Zero-Cost ([as/com/as.infrastructure/communication/PduR/PduR_Logic.c: L182-L189](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L182-L189)):
-     void PduR_ARC_RxIndicationDirect(const PduRDestPdu_type * destination, const PduInfoType *PduInfo) {
-         /* Tra cứu bảng RoutingPath: RxMsgAbsInfo_PduRRoutingPath (PduR_PbCfg.c: L208-L215) trỏ tới Com_RxIndication */
-         Com_RxIndication(destination->DestPduId, PduInfo);
+   • Hàm định tuyến tầng trên của PduR ([as/com/as.infrastructure/communication/PduR/PduR_Logic.c: L274-L275](../../as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L274-L275) & [`PduR_Routing.c: L108-L115`](../../as/com/as.infrastructure/communication/PduR/PduR_Routing.c#L108-L115)):
+     (Khi `PduR_IsUpModule(destination->DestModule)` đúng cho `RxMsgAbsInfo_PduRRoutingPath` tại `PduR_PbCfg.c:L208-L215`, `PduR_ARC_RxIndication()` gọi `PduR_ARC_RouteRxIndication(destination, PduInfo);` rồi `case ARC_PDUR_COM:` gọi:)
+     Com_RxIndication(destination->DestPduId, PduInfo);
+   • Hàm tiếp nhận của module COM ([as/com/as.infrastructure/communication/Com/Com_Com.c: L263-L295](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295)):
+     	memcpy(IPdu->ComIPduDataPtr, PduInfoPtr->SduDataPtr, IPdu->ComIPduSize);
+
+     	Com_RxProcessSignals(IPdu,Arc_IPdu);
+   • Giải nén bit & Cập nhật Signal ([as/com/as.infrastructure/communication/Com/Com_misc.c: L338-L369](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L338-L369)):
+     void Com_RxProcessSignals(const ComIPdu_type *IPdu,Com_Arc_IPdu_type *Arc_IPdu) {
+     	const ComSignal_type *comSignal;
+     	for (uint8 i = 0; IPdu->ComIPduSignalRef[i] != NULL; i++) {
+     		comSignal = IPdu->ComIPduSignalRef[i];
+     		Com_Arc_Signal_type * Arc_Signal = GET_ArcSignal(comSignal->ComHandleId);
+
+     		// If this signal uses an update bit, then it is only considered if this bit is set.
+     		if ( (!comSignal->ComSignalArcUseUpdateBit) ||
+     			( (comSignal->ComSignalArcUseUpdateBit) && (TESTBIT(IPdu->ComIPduDataPtr, comSignal->ComUpdateBitPosition)) ) ) {
+
+     			if (comSignal->ComTimeoutFactor > 0) { // If reception deadline monitoring is used.
+     				// Reset the deadline monitoring timer.
+     				Arc_Signal->Com_Arc_DeadlineCounter = comSignal->ComTimeoutFactor;
+     			}
+
+     			// Check the signal processing mode.
+     			if (IPdu->ComIPduSignalProcessing == COM_IMMEDIATE) {
+     				// If signal processing mode is IMMEDIATE, notify the signal callback.
+     				if (IPdu->ComIPduSignalRef[i]->ComNotification != NULL) {
+     					IPdu->ComIPduSignalRef[i]->ComNotification();
+     				}
+
+     			} else {
+     				// Signal processing mode is COM_DEFERRED, mark the signal as updated.
+     				Arc_Signal->ComSignalUpdated = 1;
+     			}
+
+     		} else {
+     			ASLOG(LOW, ("Com_RxIndication: Ignored signal %d of I-PD %d since its update bit was not set\n",  comSignal->ComHandleId, 0x000));
+     		}
+     	}
      }
-   • Hàm tiếp nhận của module COM ([as/com/as.infrastructure/communication/Com/Com_Com.c: L263-L295](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295)):
-     void Com_RxIndication(PduIdType ComRxPduId, const PduInfoType* PduInfoPtr) {
-         const ComIPdu_type *IPdu = GET_IPdu(ComRxPduId);
-         Com_Arc_IPdu_type *Arc_IPdu = GET_ArcIPdu(ComRxPduId);
-         ...
-         /* 1. Sao chép dữ liệu khung tin vào RxMsgAbsInfo_IPduBuffer (Com_PbCfg.c: L136, L449) */
-         memcpy(IPdu->ComIPduDataPtr, PduInfoPtr->SduDataPtr, IPdu->ComIPduSize);
-         
-         /* 2. Kích hoạt giải nén tín hiệu */
-         Com_RxProcessSignals(IPdu, Arc_IPdu);
-     }
-   • Giải nén bit & Cập nhật Signal ([as/com/as.infrastructure/communication/Com/Com_misc.c: L338-L368](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L338-L368)):
-     void Com_RxProcessSignals(const ComIPdu_type *IPdu, Com_Arc_IPdu_type *Arc_IPdu) {
-         /* Cập nhật các tín hiệu VehicleSpeed, TachoSpeed (định nghĩa tại Com_PbCfg.c: L405-L410) */
-         for (uint8 i = 0; IPdu->ComIPduSignalRef[i] != NULL; i++) {
-             comSignal = IPdu->ComIPduSignalRef[i];
-             Arc_Signal = GET_ArcSignal(comSignal->ComHandleId);
-             
-             /* Cập nhật giám sát thời hạn (Deadline Monitoring) */
-             if (comSignal->ComTimeoutFactor > 0) {
-                 Arc_Signal->Com_Arc_DeadlineCounter = comSignal->ComTimeoutFactor;
-             }
-             
-             /* Đánh dấu tín hiệu đã được cập nhật dữ liệu mới */
-             Arc_Signal->ComSignalUpdated = 1;
-             
-             /* Nếu cấu hình COM_IMMEDIATE: kích hoạt callback thông báo */
-             if (IPdu->ComIPduSignalProcessing == COM_IMMEDIATE && comSignal->ComNotification != NULL) {
-                 comSignal->ComNotification();
-             }
-         }
-     }
-   • 🚀 **Tiếp tục luồng (Signal Data Path):** Sau khi COM cập nhật xong bộ đệm RAM của tín hiệu (`Arc_Signal->ComSignalUpdated = 1`), dữ liệu tín hiệu của **Nhánh 1 sẽ chảy tiếp thẳng xuống [TẦNG 6: TẦNG ỨNG DỤNG CẤP CAO NHẤT (APPLICATION SWC GAUGE)]** ở Mục 7 bên dưới, nơi runnable `Swc_Gauge_Step()` gọi `Com_ReceiveSignal()` để đọc vận tốc và hiển thị lên táp-lô.
+     (Lưu ý: `RxMsgAbsInfo` trong `Com_PbCfg.c:L434` cấu hình `.ComIPduSignalProcessing` bằng `COM_DEFERRED`, nên thực thi nhánh `else` đặt `Arc_Signal->ComSignalUpdated = 1;` cho các tín hiệu tại `Com_PbCfg.c:L405-L412`.)
+   • 🚀 **Tiếp tục luồng (Signal Data Path):** Sau khi COM cập nhật xong bộ đệm RAM của tín hiệu (`Arc_Signal->ComSignalUpdated = 1`), dữ liệu tín hiệu của **Nhánh 1 sẽ chảy tiếp thẳng xuống [TẦNG 6: TẦNG ỨNG DỤNG CẤP CAO NHẤT (APPLICATION SWC GAUGE)]** ở Mục 7 bên dưới, nơi runnable `Gauge_Run()` gọi `sample_pointer()` -> `Com_ReceiveSignal()` để đọc vận tốc và hiển thị lên táp-lô.
 
    ┌────────────────────────────────────────────────────────────────────────────────────────┐
    │ 🏥 NHÁNH 2: GHÉP NỐI ĐA KHUNG CANTP & HỘI TỤ VỀ PDUR (CANIF ──► CANTP ──► PDUR ──► DCM) │
    └────────────────────────────────────────────────────────────────────────────────────────┘
-   • Khi nhận frame chẩn đoán UDS (ví dụ CAN ID 0x731 `CANTP_ID_RxDiagP2P`), CanIf gọi sang CanTp ([as/com/as.infrastructure/communication/CanIf/CanIf.c: L409-L418](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L409-L418)):
+   • Khi nhận frame chẩn đoán UDS (ví dụ CAN ID 0x731 `CANTP_ID_RxDiagP2P`), CanIf gọi sang CanTp ([as/com/as.infrastructure/communication/CanIf/CanIf.c: L409-L418](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L409-L418)):
      CanTp_RxIndication(entry->CanIfCanRxPduId, &CanTpRxPdu);
    • CanTp tiếp nhận và quản lý phiên ghép nối đa khung (ISO 15765-2 DoCAN):
-     1. [Xin bộ đệm từ PduR]: Khi nhận First Frame (FF) hoặc Single Frame (SF), CanTp gọi ngược lên PduR ([as/com/as.infrastructure/communication/CanTp/CanTp.c: L361](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L361)):
+     1. [Xin bộ đệm từ PduR]: Khi nhận First Frame (FF) hoặc Single Frame (SF), CanTp gọi ngược lên PduR ([as/com/as.infrastructure/communication/CanTp/CanTp.c: L361](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L361)):
         ret = PduR_CanTpProvideRxBuffer(rxConfig->PduR_PduId, rxRuntime->transferTotal, &rxRuntime->pdurBuffer);
         ──► PduR chuyển tiếp tới DCM (`Dcm_ProvideRxBuffer`) để cấp vùng nhớ RAM nhận bản tin UDS.
      2. [Kiểm soát dòng chảy & Nhận CF]: CanTp phát khung Flow Control (FC) xuống bus và thu nhận tuần tự các Consecutive Frame (CF) chở từng mảnh 8-byte dữ liệu vào bộ đệm RAM vừa xin.
-     3. [Báo cáo hoàn tất ghép nối lên PduR]: Khi toàn bộ gói tin UDS lớn (ví dụ: khối dữ liệu Seed/Key 0x27 hoặc Flash Firmware 0x36) được ghép nối đủ 100%, CanTp gọi ([as/com/as.infrastructure/communication/CanTp/CanTp.c: L601](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L601)):
+     3. [Báo cáo hoàn tất ghép nối lên PduR]: Khi toàn bộ gói tin UDS lớn (ví dụ: khối dữ liệu Seed/Key 0x27 hoặc Flash Firmware 0x36) được ghép nối đủ 100%, CanTp gọi ([as/com/as.infrastructure/communication/CanTp/CanTp.c: L601](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L601)):
         PduR_CanTpRxIndication(rxConfig->PduR_PduId, NTFRSLT_OK);
    • PduR tiếp nhận từ CanTp và hoàn tất định tuyến lên DCM:
-     1. Hàm chuyển tiếp PduR ([as/com/as.infrastructure/communication/PduR/PduR_CanTp.c: L30-L32](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_CanTp.c#L30-L32)):
+     1. Hàm chuyển tiếp PduR ([as/com/as.infrastructure/communication/PduR/PduR_CanTp.c: L30-L32](../../as/com/as.infrastructure/communication/PduR/PduR_CanTp.c#L30-L32)):
         void PduR_CanTpRxIndication(PduIdType CanTpRxPduId, NotifResultType Result) {
             PduR_ARC_TpRxIndication(CanTpRxPduId, Result, 0x04);
         }
-     2. PduR phân giải máy định tuyến ([as/com/as.infrastructure/communication/PduR/PduR_Logic.c: L250](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L250)):
+     2. PduR phân giải máy định tuyến ([as/com/as.infrastructure/communication/PduR/PduR_Logic.c: L250](../../as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L250)):
         PduR_ARC_RxIndication(PduId, &PduInfo, serviceId);
-     3. Tra cứu bảng định tuyến sinh tự động ([as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c: L163-L170](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L163-L170)):
+     3. Tra cứu bảng định tuyến sinh tự động ([as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c: L163-L170](../../as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L163-L170)):
         const PduRRoutingPath_type RxDiagP2P_PduRRoutingPath = {
-            .SrcPduId     = CANTP_ID_RxDiagP2P,
-            .SrcModule    = ARC_PDUR_CANTP,
-            .PduRDestPdus = RxDiagP2P_PduRDestinations /* Trỏ tới PduR_PduRDestination[1]: DestModule = ARC_PDUR_DCM */
+            /*.SduLength =*/  8,
+            /*.TpChunkSize =*/ -1,
+            /*.PduRDefaultValue =*/ {-1, NULL},
+            /*.SrcPduId =*/  CANTP_ID_RxDiagP2P,
+            /*.SrcModule =*/  ARC_PDUR_CANTP,
+            /*.PduRDestPdus =*/  RxDiagP2P_PduRDestinations
         };
-     4. Kích hoạt module chẩn đoán DCM ([as/com/as.infrastructure/communication/PduR/PduR_Routing.c: L116-L120](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Routing.c#L116-L120)):
+     4. Kích hoạt module chẩn đoán DCM ([as/com/as.infrastructure/communication/PduR/PduR_Routing.c: L116-L120](../../as/com/as.infrastructure/communication/PduR/PduR_Routing.c#L116-L120)):
         Dcm_RxIndication(destination->DestPduId, *PduInfo->SduDataPtr);
         ──► Gói tin chẩn đoán UDS nguyên vẹn chính thức trao tay cho Diagnostic Communication Manager (DCM) thực thi!
    • 🏁 **Đích Đến Thực Tế Của Nhánh Chẩn Đoán (Diagnostic Data Path Destination):**
@@ -2084,35 +2133,35 @@ Mục này trình bày hai case study chuyên sâu chuẩn mực dành cho kỹ 
           Các dịch vụ quản trị phiên (`0x10 DiagnosticSessionControl`), kiểm tra bảo mật (`0x27 SecurityAccess Seed & Key`), hoặc giữ phiên (`0x3E TesterPresent`) được DCM xử lý trực tiếp ngay trong BSW, sau đó gọi `PduR_DcmTransmit()` để phát phản hồi UDS Response ngược lại ra mạng CAN cho Tester.
           │ (Luồng dữ liệu tín hiệu từ Nhánh 1 của COM)
           ▼
+─── [CONTEXT: TaskApp / Periodic Runnable | Gauge_Run() -> sample_pointer() -> Com_ReceiveSignal()] ──
 7. [TẦNG 6: TẦNG ỨNG DỤNG CẤP CAO NHẤT (APPLICATION SWC GAUGE)]
-   • Hàm xử lý chu kỳ của linh kiện táp-lô (as/com/as.application/swc/gauge/Swc_Gauge.c: L48-L80):
-     void Swc_Gauge_Step(void) {
-         static Stmo_DegreeType speed = 0;
-         static Stmo_DegreeType tacho = 0;
-         
-         /* 1. Gọi API của COM để đọc dữ liệu tín hiệu đã được giải nén */
-         (void)Com_ReceiveSignal(COM_SID_VehicleSpeed, &VehicleSpeed);
-         (void)Com_ReceiveSignal(COM_SID_TachoSpeed, &TachoSpeed);
-         
-         /* 2. Thực thi thuật toán điều khiển kim đồng hồ tốc độ */
-         speed = VehicleSpeed;
-         tacho = TachoSpeed;
-         
-         /* 3. Truyền góc quay sang mô-tơ bước táp-lô hiển thị cho tài xế */
-         Stmo_SetPos(STMO_SPEED_GAUGE_ID, speed);
-         Stmo_SetPos(STMO_TACHO_GAUGE_ID, tacho);
+   • Hàm xử lý chu kỳ của linh kiện táp-lô (as/com/as.application/swc/gauge/Swc_Gauge.c: L30-L158):
+     void Gauge_Run(void)
+     {
+     #ifdef USE_STMO
+     	sample_pointer();
+     #endif
      }
+     /* Bên trong sample_pointer() (Swc_Gauge.c: L49, L76, L145-L146): */
+     	(void)Com_ReceiveSignal(COM_SID_TachoSpeed,&TachoSpeed);
+     	tacho = TachoSpeed;
+     	...
+     	(void)Com_ReceiveSignal(COM_SID_VehicleSpeed,&VehicleSpeed);
+     	speed = VehicleSpeed;
+     	...
+     	Stmo_SetPosDegree(STMO_ID_SPEED,speed);
+     	Stmo_SetPosDegree(STMO_ID_TACHO,tacho);
 ```
 
 ---
 
-##### 4.3.1.1 Bóc Tách Bit-Level Mapping Từ ARXML Sang C Code Sinh Tự Động ([Com_PbCfg.c](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c))
+##### 4.3.1.1 Bóc Tách Bit-Level Mapping Từ ARXML Sang C Code Sinh Tự Động ([Com_PbCfg.c](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c))
 
-Toàn bộ mối liên hệ giữa các bit nhị phân trên đường truyền bus CAN và các biến số có ý nghĩa thực tế trong mã nguồn C đều được định nghĩa trong mô hình dữ liệu ARXML và được công cụ sinh mã (`argen` / `xcc.py`) biên dịch thành mảng cấu hình tĩnh trong [`as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c).
+Toàn bộ mối liên hệ giữa các bit nhị phân trên đường truyền bus CAN và các biến số có ý nghĩa thực tế trong mã nguồn C đều được định nghĩa trong mô hình dữ liệu ARXML và được công cụ sinh mã (`argen` / `xcc.py`) biên dịch thành mảng cấu hình tĩnh trong [`as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c).
 
 Dưới đây là phân tích chứng minh cụ thể trên khung tin thực tế **`RxMsgAbsInfo` (CAN ID: `0x102`, Độ dài: 8 Bytes)**:
 
-1. **Cấu hình I-PDU Tiếp Nhận ([Com_PbCfg.c: L428-L450](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L428-L450)):**
+1. **Cấu hình I-PDU Tiếp Nhận ([Com_PbCfg.c: L428-L450](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L428-L450)):**
    ```c
    static const ComIPdu_type ComIPdu[] = {
        {
@@ -2131,7 +2180,7 @@ Dưới đây là phân tích chứng minh cụ thể trên khung tin thực t�
    };
    ```
 
-2. **Danh sách các tín hiệu thành phần ([Com_PbCfg.c: L405-L412](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L405-L412)):**
+2. **Danh sách các tín hiệu thành phần ([Com_PbCfg.c: L405-L412](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L405-L412)):**
    ```c
    static const ComSignal_type * const RxMsgAbsInfo_SignalRefs[] = {
        &ComSignal[ COM_SID_VehicleSpeed ], /* Tín hiệu vận tốc xe */
@@ -2143,19 +2192,19 @@ Dưới đây là phân tích chứng minh cụ thể trên khung tin thực t�
    };
    ```
 
-3. **Đặc tả Bit-Level của từng tín hiệu ([Com_PbCfg.c: L144-L230](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L144-L230)):**
-   - **Tín hiệu `VehicleSpeed` ([Com_PbCfg.c: L144-L169](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L144-L169)):**
+3. **Đặc tả Bit-Level của từng tín hiệu ([Com_PbCfg.c: L144-L230](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L144-L230)):**
+   - **Tín hiệu `VehicleSpeed` ([Com_PbCfg.c: L144-L169](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L144-L169)):**
      * `.ComBitPosition = 7`: Vị trí bit bắt đầu (Start Bit).
      * `.ComBitSize = 16`: Độ dài 16 bit (2 bytes).
      * `.ComSignalEndianess = COM_BIG_ENDIAN`: Thứ tự byte Motorola (Big-Endian chuẩn mạng ô tô).
      * `.ComSignalType = COM_SIGNAL_TYPE_UINT16`: Kiểu dữ liệu số nguyên không dấu 16-bit.
-     * `.ComTimeoutFactor = (100 + COM_MAIN_FUNCTION_RX_PERIOD - 1) / COM_MAIN_FUNCTION_RX_PERIOD`: Bộ đếm giám sát mất tín hiệu (100ms).
-   - **Tín hiệu `TachoSpeed` ([Com_PbCfg.c: L171-L196](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L171-L196)):**
+     * `.ComTimeoutFactor` tính theo `(100 + COM_MAIN_FUNCTION_RX_PERIOD - 1) / COM_MAIN_FUNCTION_RX_PERIOD`: Bộ đếm giám sát mất tín hiệu (100ms).
+   - **Tín hiệu `TachoSpeed` ([Com_PbCfg.c: L171-L196](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L171-L196)):**
      * `.ComBitPosition = 23`: Vị trí bit bắt đầu (Start Bit).
      * `.ComBitSize = 16`: Độ dài 16 bit (2 bytes).
      * `.ComSignalEndianess = COM_BIG_ENDIAN`: Thứ tự byte Motorola.
      * `.ComSignalType = COM_SIGNAL_TYPE_UINT16`: Kiểu số nguyên không dấu 16-bit.
-   - **Tín hiệu `Led1Sts` ([Com_PbCfg.c: L199-L223](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L199-L223)):**
+   - **Tín hiệu `Led1Sts` ([Com_PbCfg.c: L199-L223](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L199-L223)):**
      * `.ComBitPosition = 39`: Vị trí bit bắt đầu.
      * `.ComBitSize = 2`: Độ dài 2 bit (chỉ chiếm 2 bit trong byte thứ 5).
      * `.ComSignalType = COM_SIGNAL_TYPE_UINT8`: Kiểu số nguyên không dấu 8-bit.
@@ -2180,7 +2229,7 @@ Byte \ Bit │  7  │  6  │  5  │  4  │  3  │  2  │  1  │  0  │ T
 
 ##### 4.3.1.2 Phân Tích Logic Xử Lý Tín Hiệu: Vòng Lặp Com_RxProcessSignals & Cờ ComSignalUpdated
 
-Khi một khung tin CAN mới được đưa vào COM qua hàm [`Com_RxIndication()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295), COM thực hiện sao chép nguyên trạng 8 byte vào `RxMsgAbsInfo_IPduBuffer`, sau đó gọi ngay [`Com_RxProcessSignals()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L338-L368):
+Khi một khung tin CAN mới được đưa vào COM qua hàm [`Com_RxIndication()`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295), COM thực hiện sao chép nguyên trạng 8 byte vào `RxMsgAbsInfo_IPduBuffer`, sau đó gọi ngay [`Com_RxProcessSignals()`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L338-L368):
 
 ```c
 // as/com/as.infrastructure/communication/Com/Com_misc.c: L338-L368
@@ -2220,7 +2269,7 @@ void Com_RxProcessSignals(const ComIPdu_type *IPdu, Com_Arc_IPdu_type *Arc_IPdu)
 
 Chuỗi thực thi định kỳ đúng mỗi 10ms của `Com_MainFunctionRx()` được chứng minh bằng chuỗi mã nguồn liên kết 4 tầng chặt chẽ sau:
 
-1. **Tầng 1: Cấu hình chu kỳ SchM trong [`SchM_cfg.h: L24-L50`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/config/SchM_cfg.h#L24-L50):**
+1. **Tầng 1: Cấu hình chu kỳ SchM trong [`SchM_cfg.h: L24-L50`](../../as/com/as.application/common/config/SchM_cfg.h#L24-L50):**
    ```c
    #define SCHM_MAIN_FUNCTION_PERIOD        10                              /* Chu kỳ cơ sở: 10 mili-giây */
    #define SCHM_MAIN_ALARM_CYCLE            MS2TICKS(SCHM_MAIN_FUNCTION_PERIOD) /* Đổi sang số tick OS */
@@ -2228,24 +2277,24 @@ Chuỗi thực thi định kỳ đúng mỗi 10ms của `Com_MainFunctionRx()` �
    #define SCHM_MAINFUNCTION_CYCLE_COMRX    SCHM_CYCLE_MAIN                 /* COM RX chạy mỗi 1 tick (10ms) */
    ```
 
-2. **Tầng 2: Ánh xạ hàm SchM sang API COM trong [`SchM_Com.h: L20`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM_Com.h#L20):**
+2. **Tầng 2: Ánh xạ hàm SchM sang API COM trong [`SchM_Com.h: L20`](../../as/com/as.infrastructure/system/SchM/SchM_Com.h#L20):**
    ```c
    #define SCHM_MAINFUNCTION_COMRX()        SCHM_MAINFUNCTION(COMRX, Com_MainFunctionRx())
    ```
 
 3. **Tầng 3: Thiết lập Alarm và Task định kỳ trong OSEK OS:**
-   - Trong [`as/com/as.infrastructure/system/SchM/SchM.c: L433`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L433):
+   - Trong [`as/com/as.infrastructure/system/SchM/SchM.c: L433`](../../as/com/as.infrastructure/system/SchM/SchM.c#L433):
      ```c
      SetRelAlarm(ALARM_ID_Alarm_BswService, 10, SCHM_MAIN_ALARM_CYCLE);
      ```
      Hệ thống khởi động Alarm lặp lại vô hạn mỗi `SCHM_MAIN_ALARM_CYCLE` (10ms).
-   - Trong tệp cấu hình OS sinh tự động [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L701-L704`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L701-L704):
+   - Trong tệp cấu hình OS sinh tự động [`as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c: L701-L704`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L701-L704):
      ```c
      static void Alarm_BswService_Action(void) {
          (void)ActivateTask(TASK_ID_SchM_BswService); /* Đánh thức Task SchM_BswService mỗi 10ms */
      }
      ```
-   - Trong thân hàm Task BSW [`as/com/as.infrastructure/system/SchM/SchM.c: L491-L521`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521):
+   - Trong thân hàm Task BSW [`as/com/as.infrastructure/system/SchM/SchM.c: L491-L521`](../../as/com/as.infrastructure/system/SchM/SchM.c#L491-L521):
      ```c
      TASK(SchM_BswService) {
          ...
@@ -2254,7 +2303,7 @@ Chuỗi thực thi định kỳ đúng mỗi 10ms của `Com_MainFunctionRx()` �
      }
      ```
 
-4. **Tầng 4: Logic thực thi bên trong `Com_MainFunctionRx()` ([Com_Sched.c: L75-L92](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Sched.c#L75-L92)):**
+4. **Tầng 4: Logic thực thi bên trong `Com_MainFunctionRx()` ([Com_Sched.c: L75-L92](../../as/com/as.infrastructure/communication/Com/Com_Sched.c#L75-L92)):**
    ```c
    void Com_MainFunctionRx(void) {
        ...
@@ -2291,12 +2340,12 @@ Chuỗi thực thi định kỳ đúng mỗi 10ms của `Com_MainFunctionRx()` �
 
 ##### 4.3.1.4 Giải Thuật Trích Xuất Bit Nhị Phân Thành Biến Số Vật Lý Trong Mã Nguồn MCAL/COM
 
-Khi tầng ứng dụng [`Swc_Gauge_Step()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/gauge/Swc_Gauge.c#L48-L80) gọi hàm:
+Khi tầng ứng dụng [`Swc_Gauge_Step()`](../../as/com/as.application/swc/gauge/Swc_Gauge.c#L48-L80) gọi hàm:
 ```c
 (void)Com_ReceiveSignal(COM_SID_VehicleSpeed, &VehicleSpeed);
 ```
 
-1. **Hàm điều phối API tiếp nhận [`Com_ReceiveSignal()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L72-L96):**
+1. **Hàm điều phối API tiếp nhận [`Com_ReceiveSignal()`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L72-L96):**
    ```c
    uint8 Com_ReceiveSignal(Com_SignalIdType SignalId, void* SignalDataPtr) {
        const ComSignal_type * Signal = GET_Signal(SignalId);
@@ -2312,7 +2361,7 @@ Khi tầng ứng dụng [`Swc_Gauge_Step()`](file:///C:/Users/liem.vu/Liem.vuOD/
    }
    ```
 
-2. **Giải thuật trích xuất bit nhị phân [`Com_Internal_ReadSignalDataFromPdu()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L28-L53):**
+2. **Giải thuật trích xuất bit nhị phân [`Com_Internal_ReadSignalDataFromPdu()`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L28-L53):**
    ```c
    // as/com/as.infrastructure/communication/Com/Com_misc.c: L46-L53
    if (endian == COM_BIG_ENDIAN) {
@@ -2337,8 +2386,8 @@ Khi tầng ứng dụng [`Swc_Gauge_Step()`](file:///C:/Users/liem.vu/Liem.vuOD/
 
 * **Ví dụ dòng chảy dữ liệu thực tế:**  
   Giả sử trên bus CAN xuất hiện khung tin mang 8 byte: `[0x00, 0x50, 0x0C, 0x80, 0xC0, 0x5A, 0x5A, 0x5A]`.
-  - Byte 0 & Byte 1 là `0x00, 0x50`. Qua giải thuật trên, `pduData = 0x0050 = 80`. Biến `uint16 VehicleSpeed` nhận giá trị `80` (tương ứng xe đang chạy `80 km/h`).
-  - Byte 2 & Byte 3 là `0x0C, 0x80`. Qua giải thuật trên, `pduData = 0x0C80 = 3200`. Biến `uint16 TachoSpeed` nhận giá trị `3200` (tương ứng động cơ quay `3200 RPM`).
+  - Byte 0 & Byte 1 là `0x00, 0x50`. Qua giải thuật trên, `pduData` bằng `0x0050` (`80`). Biến `uint16 VehicleSpeed` nhận giá trị `80` (tương ứng xe đang chạy `80 km/h`).
+  - Byte 2 & Byte 3 là `0x0C, 0x80`. Qua giải thuật trên, `pduData` bằng `0x0C80` (`3200`). Biến `uint16 TachoSpeed` nhận giá trị `3200` (tương ứng động cơ quay `3200 RPM`).
   - Byte 4 là `0xC0 = 11000000b`. Tín hiệu `Led1Sts` (vị trí 39..38, 2 bit cao nhất) trích xuất được `0b11 = 3`. Biến `uint8 Led1Sts` nhận giá trị `3` (LED bật sáng).
 
 ---
@@ -2350,7 +2399,7 @@ Tại Tầng 6 (Application Layer), kiến trúc AUTOSAR hỗ trợ hai mô hìn
 | Tiêu Chí So Sánh | Mô Hình 1: Quét Định Kỳ (Periodic Polling Model) | Mô Hình 2: Hướng Sự Kiện (Event-Driven Callback Model) |
 | :--- | :--- | :--- |
 | **Cách Thức Hoạt Động** | Task ứng dụng (VD: `Swc_Gauge_Step()`) được OSEK Alarm kích hoạt định kỳ (VD: 20ms hoặc 50ms). Runnable chủ động gọi `Com_ReceiveSignal()` / `Rte_Read()`. | Tầng COM tự động kích hoạt callback `comSignal->ComNotification()` khi phát hiện cờ `ComSignalUpdated = 1`. Callback này phát sự kiện RTE `Rte_DataReceivedEvent`. |
-| **Vị Trí Gọi Trong Code** | [`Swc_Gauge.c: L53-L54`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/gauge/Swc_Gauge.c#L53-L54) | [`Com_Sched.c: L86-L88`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Sched.c#L86-L88) (trong `Com_MainFunctionRx`) |
+| **Vị Trí Gọi Trong Code** | [`Swc_Gauge.c: L53-L54`](../../as/com/as.application/swc/gauge/Swc_Gauge.c#L53-L54) | [`Com_Sched.c: L86-L88`](../../as/com/as.infrastructure/communication/Com/Com_Sched.c#L86-L88) (trong `Com_MainFunctionRx`) |
 | **Tính Tiền Định (Determinism)** | **Cực cao**. Tải CPU ổn định và cố định theo chu kỳ Timer, không phụ thuộc vào tần số xuất hiện của frame trên bus CAN. | Tùy biến theo mạng. Tần suất kích hoạt Runnable phụ thuộc vào tốc độ gửi frame của các ECU khác trên bus CAN. |
 | **Độ Trễ Phản Ứng (Latency)** | Bị trễ một khoảng từ 0 đến $T_{period}$ của Task ứng dụng (Worst-case latency = $T_{period}$). | Phản ứng gần như tức thì ngay sau khi `Com_MainFunctionRx()` xử lý xong (tối đa 10ms). |
 | **Trường Hợp Ứng Dụng** | Các cơ cấu điều khiển hiển thị liên tục: Đồng hồ táp-lô, góc quay kim tốc độ, bộ điều khiển vòng lặp kín PID. | Các tín hiệu mang tính sự kiện: Nhấn nút bấm Start/Stop, chuyển cần số, phát hiện va chạm túi khí, cảnh báo lỗi chẩn đoán. |
@@ -2367,16 +2416,16 @@ Tại Tầng 6 (Application Layer), kiến trúc AUTOSAR hỗ trợ hai mô hìn
 >    • **Lệnh sinh Full Code:**  
 >      - Windows PowerShell: `$env:BOARD="lm3s6965evb"; $env:RELEASE="ascore"; scons -h`  
 >      - Command Prompt (cmd) / Linux: `set BOARD=lm3s6965evb && set RELEASE=ascore && scons -h`  
->    • **Thư mục cấu hình sinh mã C:** [`as/build/nt/lm3s6965evb/ascore/config/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/).  
->    • **File mã nguồn ứng dụng & kích hoạt chu kỳ:** [`as/release/ascore/app/app.c: L550-L606`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L550-L606).  
->    • **Driver MCAL CAN:** [`as/com/as.infrastructure/arch/common/mcal/SCan.c: L83`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/common/mcal/SCan.c#L83) (Mô phỏng mạng CAN ảo qua giao thức SLCAN ASCII truyền nhận qua cổng UART1 của QEMU).  
+>    • **Thư mục cấu hình sinh mã C:** [`as/build/nt/lm3s6965evb/ascore/config/`](../../as/build/nt/lm3s6965evb/ascore/config/).  
+>    • **File mã nguồn ứng dụng & kích hoạt chu kỳ:** [`as/release/ascore/app/app.c: L550-L606`](../../as/release/ascore/app/app.c#L550-L606).  
+>    • **Driver MCAL CAN:** [`as/com/as.infrastructure/arch/common/mcal/SCan.c: L83`](../../as/com/as.infrastructure/arch/common/mcal/SCan.c#L83) (Mô phỏng mạng CAN ảo qua giao thức SLCAN ASCII truyền nhận qua cổng UART1 của QEMU).  
 > 
 > 2. **Target B: Vi Điều Khiển Phần Cứng Thực Tế (Physical Silicon STM32F107 Target):**  
 >    • **Lệnh sinh Full Code:**  
 >      - Windows PowerShell: `$env:BOARD="stm32f107vc"; $env:RELEASE="ascore"; scons -h`  
 >      - Command Prompt (cmd) / Linux: `set BOARD=stm32f107vc && set RELEASE=ascore && scons -h`  
->    • **Thư mục cấu hình sinh mã C:** [`as/build/nt/stm32f107vc/ascore/config/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/).  
->    • **Driver MCAL CAN:** [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L741-L798`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798) (Tương tác trực tiếp với các thanh ghi phần cứng Mailbox `sTxMailBox[0]` của khối bxCAN trên chip STM32F107VC).  
+>    • **Thư mục cấu hình sinh mã C:** [`as/build/nt/stm32f107vc/ascore/config/`](../../as/build/nt/stm32f107vc/ascore/config/).  
+>    • **Driver MCAL CAN:** [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c: L741-L798`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798) (Tương tác trực tiếp với các thanh ghi phần cứng Mailbox `sTxMailBox[0]` của khối bxCAN trên chip STM32F107VC).  
 > 
 > **Tính Nhất Quán Kiến Trúc AUTOSAR:** Toàn bộ tầng Ứng dụng SWC BMS, RTE, COM, PduR và CanIf sử dụng chung cấu trúc logic độc lập phần cứng (Hardware Independent). Sự khác biệt duy nhất nằm ở tầng MCAL CAN (`SCan.c` trên mô phỏng QEMU vs `Can.c` trên silicon phần cứng thật).
 
@@ -2388,27 +2437,25 @@ Dưới đây là chuỗi gọi hàm thời gian thực chi tiết cho ca sử d
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 8 TẦNG PHÁT TÍN HIỆU BATTERYSOC (SWC BMS -> RTE -> COM -> PDUR -> CANIF -> CAN) │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Tầng 6-5: SWC BMS & RTE (Swc_Bms_Tx_Step -> Com_SendSignal)]                                  │
-│    • Task 20ms gọi Swc_Bms_Tx_Step() -> (RTE Rte_Write) -> Com_SendSignal(COM_SID_BatterySoc)    │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Tầng 4: COM — Signal Packing (Giai đoạn 1) & Cyclic Tx (Giai đoạn 2)]                         │
-│    • GĐ1: Com_WriteSignalDataToPdu() đóng gói giá trị 85 (0x55) vào RAM Com_IPduBuffer           │
-│    • GĐ2: Com_MainFunctionTx() -> Com_Internal_TriggerIPduSend() -> PduR_ComTransmit()           │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Tầng 3-2: Định Tuyến PduR & CanIf]                                                            │
-│    • PduR_ARC_Transmit() -> PduR_ARC_RouteTransmit() -> CanIf_Transmit() -> Can_Write()          │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Tầng 1-0 & Vòng Lặp Xác Nhận (MCAL -> Hardware -> Tx Confirmation Loop)]                      │
-│    • SCan.c (QEMU SLCAN UART) / Can.c (STM32 bxCAN sTxMailBox[0]) phát khung CAN ID 0x200        │
-│    • Ngắt/Callback Can_TxIsr() -> CanIf_TxConfirmation() -> PduR_CanIfTxConfirmation() -> Com    │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: LUỒNG GỬI BATTERYSOC (SWC BMS -> COM -> PDUR -> CANIF -> CAN -> TX CONF)   │
+├──────────────────────────────────┬───────────────────────────────────────────────────────────────┤
+│ TASK / ISR (CALL #)              │ FLOW TỔNG QUAN & CHUYỂN ĐỔI DỮ LIỆU                           │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Task_Bms_Tx_20ms (20ms, Call #1) │ Swc_Bms_Tx_Step() (app.c: L573) -> Com_SendSignal(6, &soc)    │
+│   [Tầng 6-4: SWC -> COM RAM]     │   └─► Com_WriteSignalDataToPdu() ghi 85 (0x55) vào            │
+│                                  │       TxMsgBmsStatus_IPduBuffer[0]; COM_PENDING -> E_OK       │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ SchM_BswService (10ms, Call #2)  │ SCHM_MAINFUNCTION_COMTX() (SchM.c: L522) -> Com_MainFunctionTx│
+│   [Tầng 4-0: Cyclic Tx 20ms]     │   ├─► Timer 20ms == 0 -> Com_Internal_TriggerIPduSend()       │
+│                                  │   ├─► PduR_ComTransmit(5) -> PduR_ARC_RouteTransmit()         │
+│                                  │   └─► CanIf_Transmit(4) -> Can_Write(0, &canPdu) ID 0x200     │
+│                                  │        • Target A (QEMU): SCan.c đẩy SLCAN ra UART1 (Mcu.c)   │
+│                                  │        • Target B (STM32): Can.c nạp sTxMailBox[0] + TXRQ     │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ CAN1_TX ISR2 (Target B STM32)    │ Vector 19 (Os_Cfg.c: L1047) -> Can_1_TxIsr() -> Can_TxIsr()   │
+│   [& TASK(TaskCanIf) Tx Conf]    │   └─► CanIf_TxConfirmation(4) -> OsActivateTask(TaskCanIf)    │
+│                                  │   └─► TaskCanIf -> PduR_CanIfTxConfirmation -> Com_TxConf ✔   │
+└──────────────────────────────────┴───────────────────────────────────────────────────────────────┘
 ```
 
 Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi tín hiệu dung lượng pin `BatterySoc` được phát từ Application SWC BMS ra bus mạng, được đối chiếu chi tiết theo từng Target Build:
@@ -2419,11 +2466,13 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
 │  [TARGET A: BOARD="lm3s6965evb" (QEMU SLCAN) | TARGET B: BOARD="stm32f107vc" (Silicon bxCAN)] │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
 
+─── [CONTEXT: TASK(Task_Bms_Tx_20ms) — Chu kỳ 20ms (app.c: L599-L603), Call #1: Signal Packing] ───
+
 1. [TẦNG 6: APPLICATION SWC BMS (Swc_Bms.c & app.c)]
    • Hệ điều hành kích hoạt Task định kỳ 20ms:
-     - Trên Target A (QEMU): Alarm ALARM_ID_Alarm_Bms_Tx_20ms (ID 3 trong Os_Cfg.h: L94)
-       kích hoạt TASK(Task_Bms_Tx_20ms) trong release/ascore/app/app.c: L591-L596.
-     - Task gọi hàm Runnable của BMS:
+     - Trên Target B / cấu hình `stm32f107vc`: Alarm `ALARM_ID_Alarm_Bms_Tx_20ms` (ID `3` trong [`stm32f107vc/ascore/config/Os_Cfg.h: L96`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.h#L96))
+       kích hoạt `TASK(Task_Bms_Tx_20ms)` trong [`release/ascore/app/app.c: L599-L603`](../../as/release/ascore/app/app.c#L599-L603).
+     - Task gọi hàm Runnable của BMS (app.c: L573-L596):
        static void Swc_Bms_Tx_Step(void) {
            bms_tx_cycle_counter++;
            /* Tính toán SoC giả lập (ví dụ: simulated_soc = 85%) */
@@ -2439,7 +2488,7 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
    • Trong mô hình AUTOSAR hoàn chỉnh có RTE: Runnable gọi hàm VFB/RTE:
      Rte_Write_PpBatteryStatus_BatterySoc(85)
      ──► Chuyển tiếp tới: Com_SendSignal(COM_SID_BatterySoc, &data);
-   • Trong codebase thực tế (release/ascore/app/app.c: L577), SWC gọi trực tiếp Com_SendSignal()
+   • Trong codebase thực tế (release/ascore/app/app.c: L584), SWC gọi trực tiếp Com_SendSignal()
      với định danh COM_SID_BatterySoc = 6 (định nghĩa tại as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.h: L44).
          │
          ▼
@@ -2449,74 +2498,76 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
    • GIAI ĐOẠN 1: CẬP NHẬT TÍN HIỆU VÀO BỘ ĐỆM RAM (Signal Packing Call Chain)
      Khi SWC gọi `Com_SendSignal(COM_SID_BatterySoc, &simulated_soc)`, chuỗi hàm xử lý tuần tự diễn ra như sau:
 
-     a) [`Com_SendSignal(SignalId, SignalDataPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70):
+     a) [`Com_SendSignal(SignalId, SignalDataPtr)`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70):
         - Nhiệm vụ: Tiếp nhận tín hiệu từ SWC/RTE, tra cứu struct cấu hình `Signal = GET_Signal(SignalId)` và I-PDU đích `IPdu = GET_IPdu(Signal->ComIPduHandleId)`.
         - Bảo vệ tương tranh: Gọi `Irq_Save(irq_state)` khóa ngắt để bảo vệ dữ liệu chống hiện tượng ghi đè dở dang (Torn Write).
         ──► Gọi: `Com_WriteSignalDataToPdu(Signal->ComHandleId, SignalDataPtr);`
 
-     b) [`Com_WriteSignalDataToPdu(signalId, signalData)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L293-L307):
+     b) [`Com_WriteSignalDataToPdu(signalId, signalData)`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L293-L307):
         - Nhiệm vụ: Tra cứu con trỏ mảng bộ đệm byte tĩnh của I-PDU trên RAM (`IPdu->ComIPduDataPtr` trỏ tới mảng `TxMsgBmsStatus_IPduBuffer[8]`).
         ──► Gọi: `Com_WriteSignalDataToPduBuffer(signalId, FALSE, signalData, IPdu->ComIPduDataPtr);`
 
-     c) [`Com_WriteSignalDataToPduBuffer(signalId, isGroupSignal, signalData, pduBuffer)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L309-L336):
-        - Nhiệm vụ: Trích xuất 4 quy tắc đóng gói (Packaging Rules) từ struct cấu hình `ComSignal_type` ([`Com_PbCfg.c: L310-L330`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L310-L330)):
-          * Kiểu dữ liệu: `signalType = COM_SIGNAL_TYPE_UINT8`
-          * Vị trí bit bắt đầu: `bitPosition = 0` (Byte 0)
-          * Chiều dài bit: `bitSize = 8` (1 byte)
-          * Quy ước Endianness: `endian = COM_LITTLE_ENDIAN` (chuẩn Intel)
+     c) [`Com_WriteSignalDataToPduBuffer(signalId, isGroupSignal, signalData, pduBuffer)`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L309-L336):
+        - Nhiệm vụ: Trích xuất 4 quy tắc đóng gói (Packaging Rules) từ struct cấu hình `ComSignal_type` ([`Com_PbCfg.c: L310-L330`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L310-L330)):
+          * Kiểu dữ liệu: `signalType` bằng `COM_SIGNAL_TYPE_UINT8`
+          * Vị trí bit bắt đầu: `bitPosition` bằng `0` (Byte 0)
+          * Chiều dài bit: `bitSize` bằng `8` (1 byte)
+          * Quy ước Endianness: `endian` bằng `COM_LITTLE_ENDIAN` (chuẩn Intel)
         ──► Gọi: `Com_Internal_WriteSignalDataToPdu(signalData, signalType, pduBuffer, bitPosition, bitSize, endian, NULL);`
 
-     d) [`Com_Internal_WriteSignalDataToPdu(...)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_misc.c#L110-L216):
+     d) [`Com_Internal_WriteSignalDataToPdu(...)`](../../as/com/as.infrastructure/communication/Com/Com_misc.c#L110-L216):
         - Nhiệm vụ: Chuyển đổi dữ liệu gốc thành mảng byte thông qua quy tắc cấu hình:
-          1. Đọc dữ liệu từ con trỏ: `sigVal = *(uint8*)signalData` (giá trị 85 / 0x55).
+          1. Đọc dữ liệu từ con trỏ: `sigVal` nhận giá trị `*(const uint8 *)signalData` (giá trị 85 / 0x55).
           2. Tạo mặt nạ an toàn: `mask = 0xFFFFFFFFu >> (32 - bitSize)` (mask = 0x000000FF để khử toàn bộ bit rác ngoài phạm vi).
           3. Dịch bit theo Little Endian và ghép vào mảng RAM bằng toán tử bitwise:
              `TxMsgBmsStatus_IPduBuffer[0] = (TxMsgBmsStatus_IPduBuffer[0] & ~mask) | (sigVal & mask);`
           -> Dữ liệu giá trị 85 đã nằm an toàn tại Byte 0 của mảng RAM `TxMsgBmsStatus_IPduBuffer[8]`.
 
-     e) Hoàn tất trong [`Com_SendSignal()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L56-L70):
-        - Kiểm tra Update-Bit: Nếu `.ComSignalArcUseUpdateBit == TRUE`, bật bit cập nhật qua macro `SETBIT`.
-        - Kiểm tra thuộc tính truyền: Với `.ComTransferProperty = COM_PENDING` ([`Com_PbCfg.c: L322`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L322)),
+     e) Hoàn tất trong [`Com_SendSignal()`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L56-L70):
+        - Kiểm tra Update-Bit: Nếu `.ComSignalArcUseUpdateBit` bằng `TRUE`, bật bit cập nhật qua macro `SETBIT`.
+        - Kiểm tra thuộc tính truyền: Với `.ComTransferProperty` bằng `COM_PENDING` ([`Com_PbCfg.c: L322`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L322)),
           hàm KHÔNG kích hoạt phát gói PDU ngay mà chỉ lưu trữ trong RAM, gọi `Irq_Restore(irq_state)` và trả về `E_OK`.
 
-   • GIAI ĐOẠN 2: KÍCH HOẠT PHÁT PDU THEO CHU KỲ (Cyclic Tx Call Chain)
-     Hệ điều hành OSEK RTOS định kỳ kích hoạt Task viễn thông [`TASK(SchM_BswService)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/SchM/SchM.c#L491-L521) (chu kỳ 10ms) dẫn dắt chuỗi phát gói tin:
+─── [CONTEXT: TASK(SchM_BswService) — Chu kỳ 10ms (SchM.c: L491-L555, L522), Call #2: Cyclic Tx] ───
 
-     a) [`Com_MainFunctionTx()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Sched.c#L98-L150):
-        - Nhiệm vụ: Giảm bộ đếm thời gian chu kỳ `ComTxModeTimePeriodTimer` (chu kỳ 20ms cấu hình tại [`Com_PbCfg.c: L502`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L502)).
+   • GIAI ĐOẠN 2: KÍCH HOẠT PHÁT PDU THEO CHU KỲ (Cyclic Tx Call Chain)
+     Hệ điều hành OSEK RTOS định kỳ kích hoạt Task viễn thông [`TASK(SchM_BswService)`](../../as/com/as.infrastructure/system/SchM/SchM.c#L491-L555) (chu kỳ 10ms, gọi `SCHM_MAINFUNCTION_COMTX()` tại `SchM.c: L522`) dẫn dắt chuỗi phát gói tin:
+
+     a) [`Com_MainFunctionTx()`](../../as/com/as.infrastructure/communication/Com/Com_Sched.c#L98-L150):
+        - Nhiệm vụ: Giảm bộ đếm thời gian chu kỳ `ComTxModeTimePeriodTimer` (chu kỳ 20ms cấu hình tại [`Com_PbCfg.c: L502`](../../as/build/nt/lm3s6965evb/ascore/config/Com_PbCfg.c#L502)).
         - Khi bộ đếm chạm 0 (hết chu kỳ 20ms), hàm nạp lại giá trị timer ban đầu và kích hoạt phát:
         ──► Gọi: `Com_Internal_TriggerIPduSend(ComTxPduId);`
 
-     b) [`Com_Internal_TriggerIPduSend(ComTxPduId)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L198-L247):
-        - Nhiệm vụ: Đóng gói khối mô tả PDU `PduInfoType`:
-          * `PduInfo.SduDataPtr = TxMsgBmsStatus_IPduBuffer;` (chứa dữ liệu 85 tại Byte 0)
-          * `PduInfo.SduLength  = 8;` (kích thước PDU 8 byte)
-        - Bàn giao PDU sang tầng Router:
-        ──► Gọi: `PduR_ComTransmit(IPdu->ArcIPduOutgoingId, &PduInfo);` /* ID = 2 */
+     b) [`Com_Internal_TriggerIPduSend(ComTxPduId)`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L198-L247):
+        - Nhiệm vụ: Đóng gói khối mô tả PDU `PduInfoType PduInfoPackage` (`Com_Com.c: L226-L233`):
+          * `PduInfoPackage.SduDataPtr = (uint8 *)IPdu->ComIPduDataPtr;` (trỏ tới `TxMsgBmsStatus_IPduBuffer`, chứa 85 tại Byte 0)
+          * `PduInfoPackage.SduLength = IPdu->ComIPduSize;` (kích thước PDU 8 byte)
+        - Bàn giao PDU sang tầng Router (`Com_Com.c: L236`):
+        ──► Gọi: `PduR_ComTransmit(IPdu->ArcIPduOutgoingId, &PduInfoPackage);` /* ID = 5 (PDUR_ID_TxMsgBmsStatus) */
          │
          ▼
 4. [TẦNG 3: ĐỊNH TUYẾN PDU ROUTER (PduR_Com.c, PduR_Logic.c, PduR_Routing.c & PduR_PbCfg.c)]
    Module PduR đóng vai trò là cổng định tuyến trung tâm, tiếp nhận PDU từ COM và chuyển tiếp xuống CanIf qua chuỗi hàm tuần tự:
 
-   a) [`PduR_ComTransmit(ComTxPduId, PduInfoPtr)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Com.c#L22-L24):
-      - Nhiệm vụ: Tiếp nhận yêu cầu phát gói tin I-PDU từ module COM (`ComTxPduId = COM_ID_TxMsgBmsStatus = 2`) cùng con trỏ cấu trúc `PduInfoPtr`.
+   a) [`PduR_ComTransmit(ComTxPduId, PduInfoPtr)`](../../as/com/as.infrastructure/communication/PduR/PduR_Com.c#L22-L24):
+      - Nhiệm vụ: Tiếp nhận yêu cầu phát gói tin I-PDU từ module COM (`ComTxPduId` mang ID `PDUR_ID_TxMsgBmsStatus` bằng `5`, định nghĩa tại [`PduR_PbCfg.h: L53`](../../as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.h#L53)) cùng con trỏ cấu trúc `PduInfoPtr`.
       - Chuyển tiếp sang hàm điều phối chung của PduR kèm mã định danh dịch vụ ServiceId `0x15`:
       ──► Gọi: `PduR_ARC_Transmit(ComTxPduId, PduInfoPtr, 0x15);`
 
-   b) [`PduR_ARC_Transmit(PduId, PduInfo, serviceId)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L126-L141):
+   b) [`PduR_ARC_Transmit(PduId, PduInfo, serviceId)`](../../as/com/as.infrastructure/communication/PduR/PduR_Logic.c#L126-L141):
       - Nhiệm vụ: Xác thực hợp lệ qua các macro an toàn (`PDUR_VALIDATE_INITIALIZED`, `PDUR_VALIDATE_PDUPTR`, `PDUR_VALIDATE_PDUID`).
-      - Tra cứu tuyến định tuyến tĩnh: Dùng `PduId = 2` tra cứu mảng [`PduRRoutingPaths[2]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L199) để lấy cấu trúc [`TxMsgBmsStatus_PduRRoutingPath`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L174-L182):
-        * `.SrcPduId  = COM_ID_TxMsgBmsStatus` (2)
-        * `.SrcModule = ARC_PDUR_COM`
-      - Hỗ trợ phát đa kênh (Multicast 1:N): Duyệt vòng lặp danh sách đích `route->PduRDestPdus[i]` (trỏ tới mảng [`TxMsgBmsStatus_PduRDestinations[0]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L119-L123)):
-        * `.DestModule    = ARC_PDUR_CANIF`
-        * `.DestPduId     = CANIF_ID_TxMsgBmsStatus` (ID = 4)
-        * `.DataProvision = PDUR_NO_PROVISION` (truyền trực tiếp không qua bộ đệm trung gian)
+      - Tra cứu tuyến định tuyến tĩnh: Dùng `PduId` bằng `5` tra cứu mảng [`PduRRoutingPaths[5]`](../../as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L199) để lấy cấu trúc [`TxMsgBmsStatus_PduRRoutingPath`](../../as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L175-L182):
+        * `.SrcPduId` bằng `COM_ID_TxMsgBmsStatus` (2)
+        * `.SrcModule` bằng `ARC_PDUR_COM`
+      - Hỗ trợ phát đa kênh (Multicast 1:N): Duyệt vòng lặp danh sách đích `route->PduRDestPdus[i]` (trỏ tới mảng [`TxMsgBmsStatus_PduRDestinations[0]`](../../as/build/nt/lm3s6965evb/ascore/config/PduR_PbCfg.c#L119-L123)):
+        * `.DestModule` bằng `ARC_PDUR_CANIF`
+        * `.DestPduId` bằng `CANIF_ID_TxMsgBmsStatus` (ID 4)
+        * `.DataProvision` bằng `PDUR_NO_PROVISION` (truyền trực tiếp không qua bộ đệm trung gian)
       - Chuyển giao xuống bộ phân phối tuyến:
       ──► Gọi: `PduR_ARC_RouteTransmit(destination, PduInfo);`
 
-   c) [`PduR_ARC_RouteTransmit(destination, pduInfo)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Routing.c#L54-L85):
-      - Nhiệm vụ: Đóng vai trò là bộ giải đa hợp (Demultiplexer). Căn cứ theo thuộc tính `.DestModule = ARC_PDUR_CANIF`, hàm rẽ nhánh qua khối lệnh:
+   c) [`PduR_ARC_RouteTransmit(destination, pduInfo)`](../../as/com/as.infrastructure/communication/PduR/PduR_Routing.c#L54-L85):
+      - Nhiệm vụ: Đóng vai trò là bộ giải đa hợp (Demultiplexer). Căn cứ theo thuộc tính `.DestModule` bằng `ARC_PDUR_CANIF`, hàm rẽ nhánh qua khối lệnh:
         ```c
         switch (destination->DestModule) {
         case ARC_PDUR_CANIF:
@@ -2531,18 +2582,18 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
          │
          ▼
 5. [TẦNG 4: GIAO DIỆN CAN TRUNG GIAN (CanIf.c & CanIf_Cfg.c)]
-   • Hàm CanIf_Transmit() tiếp nhận PDU từ PduR:
-     - Tra cứu cấu hình tại CanIf_Cfg.c: L183-L186:
-       * entry->CanIfCanTxPduIdCanId = 0x200 (CAN ID Standard 11-bit)
-       * entry->CanIfCanTxPduIdDlc   = 8 (DLC 8 bytes)
-     - Đóng gói dữ liệu sang cấu trúc Can_PduType của driver MCAL:
-       * canPdu.id          = 0x200
-       * canPdu.length      = 8
-       * canPdu.sdu         = PduInfo->SduDataPtr
-       * canPdu.swPduHandle = CanTxPduId (4)
-     - Ánh xạ sang Hardware Transmit Handle (HTH): Hth = 0.
-     - Gọi trình điều khiển MCAL:
-       ──► Gọi: Can_Write(Can0Hth, &canPdu);
+   • Hàm CanIf_Transmit() (`CanIf.c: L774-L859`) tiếp nhận PDU từ PduR qua `txEntry = CanIf_FindTxPduEntry(CanTxPduId)` (`L788`):
+     - Tra cứu cấu hình tại `CanIf_Cfg.c: L183-L186`:
+       * `txEntry->CanIfCanTxPduIdCanId` bằng `0x200` (CAN ID Standard 11-bit)
+       * `txEntry->CanIfCanTxPduIdDlc` bằng `8` (DLC cấu hình 8 bytes)
+     - Đóng gói dữ liệu sang cấu trúc `Can_PduType` (`CanIf.c: L816-L820`):
+       * `canPdu.id = txEntry->CanIfCanTxPduIdCanId;` (0x200)
+       * `canPdu.length = PduInfoPtr->SduLength;` (8)
+       * `canPdu.sdu = PduInfoPtr->SduDataPtr;`
+       * `canPdu.swPduHandle = CanTxPduId;` (4)
+     - Ánh xạ sang Hardware Transmit Handle (HTH): `txEntry->CanIfCanTxPduHthRef->CanIfHthIdSymRef`.
+     - Gọi trình điều khiển MCAL (`CanIf.c: L822`):
+       ──► Gọi: `Can_Write(txEntry->CanIfCanTxPduHthRef->CanIfHthIdSymRef, &canPdu);`
          │
          ▼
 6. [TẦNG 1: TRÌNH ĐIỀU KHIỂN PHẦN CỨNG MCAL CAN DRIVER (PHÂN NHÁNH RÕ RÀNG THEO TARGET)]
@@ -2564,17 +2615,22 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
    • Trên QEMU: Kênh UART1 ảo chuyển tiếp chuỗi SLCAN tới tiến trình mô phỏng bus hoặc máy tính PC.
          │
          ▼
+─── [CONTEXT: CAN1_TX ISR2 (Vector 19, stm32f107vc) vs UART1 SLCAN (lm3s6965evb) — Tx Confirmation] ───
+
 8. [VÒNG LẶP PHẢN HỒI XÁC NHẬN TRUYỀN THÀNH CÔNG (Tx Confirmation Loop)]
-   • Trên Target A (QEMU): SCan.c gọi CanIf_TxConfirmation(4) ngay sau khi gửi qua UART:
-     - Kích hoạt callback người dùng CanIf_TxConfirmation_UserCallout(4) trong app.c: L599:
-       "  [COMSTACK Tx Confirmation] CAN Frame PduId=4 transmitted successfully onto Bus!"
+   • Trên Target A (QEMU): SCan.c (`Can_Write` tại `SCan.c: L83-L128`) đẩy chuỗi SLCAN ra UART1 qua `Can_SendSLCAN(slcan_buf)` (`Mcu.c: L71`) và lưu vào ringbuffer `canout` (`SCan.c: L120`). Vì `Can_MainFunction_Write` (`SCan.c: L150-L152`) là hàm rỗng `__weak`, QEMU không phát sinh ngắt `Can_1_TxIsr` vật lý (`CanIf_TxConfirmation_UserCallout` tại `app.c: L606` chỉ là hàm log tiện ích nếu được gọi).
    • Trên Target B (Silicon STM32F107):
      - CAN Controller nhận được ACK bit từ các ECU khác, giương cờ ngắt phần cứng RQCP0.
      - Khối NVIC kích hoạt ngắt ngoại vi Vector 19 (CAN1_TX_IRQn, Exception 35: 35 - 16 = 19).
-     - knl_isr_handler gọi tisr_pc[19]() ([Os_Cfg.c: L1047](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1047)) -> gọi trực tiếp hàm chuẩn [Can_1_TxIsr()](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L225) (địa chỉ 0x0000080c) -> Can_TxIsr() trong arch/stm32f1/mcal/Can.c.
-     - Can_TxIsr() gọi ngược lên CanIf: CanIf_TxConfirmation(CanTxPduId).
-     - CanIf chuyển tiếp lên PduR: PduR_CanIfTxConfirmation(PduId).
-     - PduR chuyển tiếp lên COM: Com_TxConfirmation(PduId) hoàn tất chu kỳ phát an toàn.
+     - knl_isr_handler gọi tisr_pc[19]() ([Os_Cfg.c: L1047](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L1047)) -> gọi trực tiếp hàm chuẩn [Can_1_TxIsr()](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L225) -> Can_TxIsr() (`Can.c: L378`).
+     - Can_TxIsr() gọi ngược lên CanIf qua `GET_CALLBACKS()->TxConfirmation(canUnit->swPduHandle)` -> `CanIf_TxConfirmation(4)` (`CanIf.c: L1120`).
+     - Với `CANIF_TASK_FIFO_MODE == STD_ON` (`CanIf_Cfg.h: L25`), `CanIf_TxConfirmation(4)` (`CanIf.c: L1128-L1132`) đẩy `4` vào ringbuffer `canifTxInd` (`RB_PUSH`) và gọi `OsActivateTask(TaskCanIf)`.
+
+─── [CONTEXT: TASK(TaskCanIf) — Deferred Tx Confirmation (CanIf.c: L1302-L1308)] ───
+
+     - `TASK(TaskCanIf)` gọi `scheduleTxIndFifo()` (`CanIf.c: L1305`) -> `scheduleTxConfirmation(canTxPduId)` (`CanIf.c: L249-L266`).
+     - CanIf gọi `.CanIfUserTxConfirmation` = `PduR_CanIfTxConfirmation` (`CanIf_Cfg.c: L191`).
+     - PduR chuyển tiếp lên COM: `Com_TxConfirmation(PduId)` hoàn tất chu kỳ phát an toàn.
 ```
 
 #### 💡 Tổng Hợp Bản Chất Chu Trình Phát Tín Hiệu `BatterySoc` Qua ComStack
@@ -2583,7 +2639,7 @@ Dưới đây là chuỗi gọi hàm *Function-Call-Function* hoàn chỉnh khi 
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Chênh lệch tốc độ CPU vs CAN bus (chủ đạo):** CPU chạy mức nano-giây trong khi truyền 1 khung CAN mất hàng trăm micro-giây; SWC không thể đứng chờ bus.<br>• **Tiết kiệm băng thông & Tách phần cứng:** Không thể mỗi lần đổi 1 tín hiệu lại phát riêng 1 khung 8 byte, và `COM` ở tầng trên không được phép phụ thuộc vào thanh ghi CAN của từng dòng chip. |
+| **1. Nguyên nhân chủ đạo** | • **Chênh lệch tốc độ CPU vs CAN bus (chủ đạo):** CPU chạy mức nano-giây trong khi truyền 1 khung CAN mất hàng trăm micro-giây $\Rightarrow$ phải tách nhịp ghi vào RAM (`Com_SendSignal`) khỏi nhịp phát định kỳ `20ms` (`Com_MainFunctionTx`) để không chặn SWC.<br>• **Tiết kiệm băng thông & Tách phần cứng:** Không thể mỗi lần đổi 1 tín hiệu lại phát riêng 1 khung 8 byte, và `COM` không được phụ thuộc thanh ghi CAN $\Rightarrow$ gom nhiều tín hiệu vào chung 1 I-PDU và đi qua 4 tầng (`COM → PduR → CanIf → Can`). |
 | **2. Cách các chặng giải quyết** | • **Chặng 1 — Ghi gom vào RAM (`Com_SendSignal`):** SWC ghi `BatterySoc`, `BatteryVoltage`, `BatteryCurrent` vào đúng vị trí bit trên `TxMsgBmsStatus_IPduBuffer[8]` (RAM `.bss`) dựa theo bảng `const` trên Flash rồi trả về ngay.<br>• **Chặng 2 — Phát gộp & định tuyến (`Com_MainFunctionTx` $\rightarrow$ `Can_Write`):** Đúng chu kỳ `20ms`, `COM` đẩy trọn khung 8 byte qua `PduR` (định tuyến ID), `CanIf` (gắn CAN ID `0x200`, DLC `8`), xuống `MCAL Can` (`SCan.c` trên QEMU hoặc `Can.c` ghi `sTxMailBox[0]` trên STM32).<br>• **Chặng 3 — Xác nhận khép kín (`Can_1_TxIsr` $\rightarrow$ `Com_TxConfirmation`):** `Can_Write()` trả `CAN_OK` mới chỉ là đã nạp Mailbox; chỉ khi nhận bit `ACK` trên dây CAN và ngắt TX gọi ngược lên `Com_TxConfirmation()`, chu kỳ phát mới hoàn tất. |
 | **3. Lợi ích đạt được** | • **Không chặn SWC & tối ưu băng thông:** Gộp 3 tín hiệu cập nhật riêng lẻ thành 1 khung CAN duy nhất mỗi `20ms`, tránh nghẽn bus.<br>• **Độc lập phần cứng 100%:** Đổi từ QEMU SLCAN sang STM32 bxCAN chỉ thay tầng `MCAL Can`, toàn bộ `COM`/`PduR`/`CanIf`/SWC giữ nguyên. |
 
@@ -2601,9 +2657,9 @@ Mỗi tín hiệu `ComSignal` cấu hình trong ARXML có thể gắn một thu�
 | :--- | :--- | :--- |
 | **`ALWAYS`** | `TRUE` | **Luôn luôn hợp lệ**. Mọi giá trị ghi từ RTE đều làm bộ lọc thỏa mãn (Mặc định). |
 | **`NEVER`** | `FALSE` | **Không bao giờ thỏa mãn**. Tín hiệu này không bao giờ tác động đến việc đổi chế độ truyền. |
-| **`MASKED_NEW_EQUALS_X`** | `(NewVal & Mask) == X` | Kích hoạt khi các bit chọn lọc khớp với mẫu `X`. Dùng kiểm tra trạng thái cờ bit (ví dụ: cờ túi khí đã bung `0x01`). |
-| **`MASKED_NEW_DIFFERS_X`** | `(NewVal & Mask) != X` | Kích hoạt khi các bit chọn lọc khác giá trị bình thường `X` (phát hiện trạng thái bất thường). |
-| **`MASKED_NEW_DIFFERS_MASKED_OLD`** | `(NewVal & Mask) != (OldVal & Mask)` | **Phát hiện có sự thay đổi thực sự (Change Detection)**. Chỉ pass khi giá trị sau khi che mặt nạ thực sự biến thiên, tránh spam khung tin khi tín hiệu đứng yên. |
+| **`MASKED_NEW_EQUALS_X`** | (`NewVal & Mask`) bằng `X` | Kích hoạt khi các bit chọn lọc khớp với mẫu `X`. Dùng kiểm tra trạng thái cờ bit (ví dụ: cờ túi khí đã bung `0x01`). |
+| **`MASKED_NEW_DIFFERS_X`** | (`NewVal & Mask`) khác `X` | Kích hoạt khi các bit chọn lọc khác giá trị bình thường `X` (phát hiện trạng thái bất thường). |
+| **`MASKED_NEW_DIFFERS_MASKED_OLD`** | (`NewVal & Mask`) khác (`OldVal & Mask`) | **Phát hiện có sự thay đổi thực sự (Change Detection)**. Chỉ pass khi giá trị sau khi che mặt nạ thực sự biến thiên, tránh spam khung tin khi tín hiệu đứng yên. |
 | **`NEW_IS_WITHIN`** | `Min <= NewVal <= Max` | Kiểm tra tín hiệu nằm trong dải hoạt động danh định bình thường (ví dụ dải nhiệt độ an toàn của pin $20^\circ\text{C} \le T \le 45^\circ\text{C}$). |
 | **`NEW_IS_OUTSIDE`** | `(NewVal < Min) \|\| (NewVal > Max)` | **Cảnh báo vượt ngưỡng an toàn (Safety Limit Breach)**: Kích hoạt ngay khi cảm biến báo quá nhiệt, quá áp hoặc sụt áp khẩn cấp. |
 | **`ONE_EVERY_N`** | `(Counter % Period) == Offset` | **Bộ chia tần suất lấy mẫu**: Cứ sau đúng $N$ lần ghi từ RTE mới pass bộ lọc 1 lần, giúp giảm tải tần suất phát. |
@@ -2666,8 +2722,8 @@ Mỗi chế độ phát xác định:
 
 > 🛠️ **Tài Liệu & Bộ Bài Tập Thực Hành Trực Tiếp Với EB tresos Studio (NXP S32K):**  
 > Để tự tay trải nghiệm quy trình cấu hình đồ họa GUI chuẩn công nghiệp, import file DBC/ARXML và bấm nút sinh mã C tương đương Vector DaVinci, hãy tham khảo trọn bộ 5 bài Lab thực hành chuyên sâu tại:  
-> 👉 [**Bộ Bài Tập Thực Hành EB tresos Studio NXP Lab: docs/hands_on_tasks/eb_tresos_nxp_lab/README.md**](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/eb_tresos_nxp_lab/README.md)  
-> 👉 [**Hướng dẫn thao tác từng bước click-by-click: lab_instructions.md**](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/eb_tresos_nxp_lab/lab_instructions.md)
+> 👉 [**Bộ Bài Tập Thực Hành EB tresos Studio NXP Lab: docs/hands_on_tasks/eb_tresos_nxp_lab/README.md**](../../docs/hands_on_tasks/eb_tresos_nxp_lab/README.md)  
+> 👉 [**Hướng dẫn thao tác từng bước click-by-click: lab_instructions.md**](../../docs/hands_on_tasks/eb_tresos_nxp_lab/lab_instructions.md)
 
 ---
 
@@ -2676,7 +2732,7 @@ Mỗi chế độ phát xác định:
 > 📌 **Vị trí kiến trúc:** Module **`Com` (AUTOSAR COM)** nằm ở đỉnh của ComStack tại **Tầng 2.3: Service Layer** (ngay dưới tầng RTE / VFB, song hành đồng tầng cùng Module `Dcm`).  
 > **Nhiệm vụ cốt lõi:** Quản lý vòng đời dữ liệu mức tín hiệu (Signal-level). Com chịu trách nhiệm đóng gói (packing) nhiều tín hiệu `ComSignal` (từ RTE/SWC) thành các khung bản tin `ComIPdu` trước khi gửi xuống `PduR`, và bóc tách (unpacking) các I-PDU nhận được từ `PduR` thành từng tín hiệu cụ thể để RTE chuyển giao tới Application SWC. Ngoài ra, Com chịu trách nhiệm lọc tín hiệu (Filter), quản lý chế độ truyền (TMS: Periodic / Mixed / Direct), và giám sát mất tín hiệu (Deadline Monitoring / Timeout).
 
-#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 171-208](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L171-L208) / [QEMU Target: Dòng 139-176](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L139-L176)) *(Template nguồn: [common/autosar.arxml: Dòng 352-387](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L352-L387))*:
+#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 171-208](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L171-L208) / [QEMU Target: Dòng 139-176](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L139-L176)) *(Template nguồn: [common/autosar.arxml: Dòng 352-387](../../as/com/as.application/common/autosar.arxml#L352-L387))*:
 ```xml
 <Com>
     <General DevelopmentErrorDetection="ON" VersionInfoApi="OFF" />
@@ -2719,7 +2775,7 @@ Mỗi chế độ phát xác định:
 </Com>
 ```
 
-#### 2. Mã C sinh ra trong cấu hình thực tế trên đĩa ([Com_PbCfg.c: Dòng 41-527](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L41-L527)):
+#### 2. Mã C sinh ra trong cấu hình thực tế trên đĩa ([Com_PbCfg.c: Dòng 41-527](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L41-L527)):
 
 ```c
 /* Bảng mô tả chi tiết từng tín hiệu (ComSignal) */
@@ -2769,21 +2825,21 @@ const Com_ConfigType ComConfiguration = {
 
 #### 3. Các hàm BSW Runtime & Service sử dụng cấu hình `ComConfiguration`:
 
-Struct **`ComConfiguration`** ([`Com_PbCfg.c: Dòng 517-527`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L517-L527)) được các hàm dịch vụ giao tiếp cốt lõi sau tiêu thụ tại runtime:
+Struct **`ComConfiguration`** ([`Com_PbCfg.c: Dòng 517-527`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L517-L527)) được các hàm dịch vụ giao tiếp cốt lõi sau tiêu thụ tại runtime:
 
-1. **`Com_Init(const Com_ConfigType *config)` ([`Com.c: Dòng 226-270`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com.c#L226-L270)):**
+1. **`Com_Init(const Com_ConfigType *config)` ([`Com.c: Dòng 226-270`](../../as/com/as.infrastructure/communication/Com/Com.c#L226-L270)):**
    * *Nơi gọi:* Được gọi trong chu trình khởi động ECU bởi **`EcuM_AL_DriverInitOne()`** sau khi PduR và CanIf đã sẵn sàng.
    * *Cơ chế tiêu thụ:* Lưu con trỏ cấu hình toàn cục `ComConfig = config;`, duyệt mảng `ComSignal[]` để nạp các giá trị khởi tạo `ComSignalInitValue` vào các bộ đệm I-PDU `Com_IPduBuffer`, thiết lập các bộ đếm chu kỳ `Com_Arc_TxIPduTimers`, và chuyển trạng thái của module sang `COM_INIT`.
-2. **`Com_SendSignal(Com_SignalIdType SignalId, const void *SignalDataPtr)` ([`Com_Com.c: Dòng 39-70`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70)):**
+2. **`Com_SendSignal(Com_SignalIdType SignalId, const void *SignalDataPtr)` ([`Com_Com.c: Dòng 39-70`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70)):**
    * *Nơi gọi:* Được gọi bởi tầng RTE (thông qua macro/hàm `Rte_Write_<Port>_<Signal>()`) khi Application SWC xuất dữ liệu mới (ví dụ: `BatterySoc`, `year`).
    * *Cơ chế tiêu thụ:* Tra cứu cấu hình `ComConfig->ComSignal[SignalId]`, gọi `Com_WriteSignalDataToPdu()` để thực hiện bit-packing (dịch bit, áp mặt nạ theo `ComBitPosition`, `ComBitSize`, và Endianess) vào vùng đệm `ComIPduDataPtr` của I-PDU chứa tín hiệu đó. Nếu I-PDU có tín hiệu mang thuộc tính truyền `COM_TRIGGERED`, hàm lập tức nạp số lần lặp và kích hoạt cờ phát xuống PduR.
-3. **`Com_ReceiveSignal(Com_SignalIdType SignalId, void *SignalDataPtr)` ([`Com_Com.c: Dòng 72-96`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L72-L96)):**
+3. **`Com_ReceiveSignal(Com_SignalIdType SignalId, void *SignalDataPtr)` ([`Com_Com.c: Dòng 72-96`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L72-L96)):**
    * *Nơi gọi:* Được gọi bởi tầng RTE (thông qua `Rte_Read_<Port>_<Signal>()`) khi Application SWC cần lấy dữ liệu mới nhất (ví dụ: `VehicleSpeed`).
    * *Cơ chế tiêu thụ:* Tra cứu cấu hình `ComConfig->ComSignal[SignalId]`, đọc dữ liệu từ bộ đệm `Com_IPduBuffer`, đảo byte nếu khác Endianess hệ thống MCU, và sao chép giá trị nguyên bản vào biến con trỏ do SWC cung cấp.
-4. **`Com_RxIndication(PduIdType ComRxPduId, const PduInfoType *PduInfoPtr)` ([`Com_Com.c: Dòng 263-295`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295)):**
+4. **`Com_RxIndication(PduIdType ComRxPduId, const PduInfoType *PduInfoPtr)` ([`Com_Com.c: Dòng 263-295`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L263-L295)):**
    * *Nơi gọi:* Được kích hoạt bởi `PduR_CanIfRxIndication()` khi một I-PDU vừa được nhận từ mạng CAN và chuyển tiếp qua PDU Router.
    * *Cơ chế tiêu thụ:* Tra cứu `ComConfig->ComIPdu[ComRxPduId]`, sao chép payload từ `PduInfoPtr->SduDataPtr` vào bộ đệm `ComIPduDataPtr` thông qua `memcpy`, sau đó gọi `Com_RxProcessSignals()` để bóc tách các tín hiệu thành phần và kích hoạt callback báo nhận tín hiệu mới.
-5. **`Com_MainFunctionTx()` & `Com_MainFunctionRx()` ([`Com_Sched.c: Dòng 35-150`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Sched.c#L35-L150)):**
+5. **`Com_MainFunctionTx()` & `Com_MainFunctionRx()` ([`Com_Sched.c: Dòng 35-150`](../../as/com/as.infrastructure/communication/Com/Com_Sched.c#L35-L150)):**
    * *Nơi gọi:* Được kích hoạt định kỳ bởi Task hệ điều hành OSEK OS (ví dụ `OsPeriodicTask_10ms`).
    * *Cơ chế tiêu thụ:*
      * **`Com_MainFunctionTx`:** Duyệt mảng `ComIPdu[]`, đếm ngược bộ đếm chu kỳ `ComTxModeTimePeriodTimer`. Khi timer chạm 0 và thỏa mãn khoảng cách truyền tối thiểu (`ComTxIPduMinimumDelayTimer == 0`), hàm kích hoạt `Com_Internal_TriggerIPduSend()` để gọi `PduR_ComTransmit()` chuyển khung I-PDU sang tầng PduR phát ra bus.
@@ -2796,11 +2852,11 @@ Struct **`ComConfiguration`** ([`Com_PbCfg.c: Dòng 517-527`](file:///C:/Users/l
 > 📌 **Vị trí kiến trúc:** Module **`Dcm` (Diagnostic Communication Manager)** nằm đồng tầng cùng Module **`Com`** tại **Tầng 2.3: Service Layer** (ngay dưới tầng RTE / VFB). Trong khi Com quản lý dữ liệu tín hiệu điều khiển vận hành xe, Dcm quản lý toàn bộ các luồng giao thức chẩn đoán dịch vụ (ISO 14229 UDS / ISO 15031 OBD). Cả hai module đều là Upper Modules của tầng PduR.
 
 > [!NOTE]
-> **Ranh Giới Kiến Trúc:** Module DCM gồm 3 phân hệ: **DSL** (Diagnostic Session Layer), **DSD** (Diagnostic Service Dispatcher) và **DSP** (Diagnostic Service Processing). Trong phạm vi của Chuyên Đề 03 (ComStack), mục này chỉ bóc tách cấu hình phân hệ **DSL** — nơi phụ trách toàn bộ giao diện truyền thông kết nối với PduR và CanTp. Toàn bộ logic giải mã dịch vụ UDS chuyên sâu (0x10, 0x22, 0x27, 0x19, v.v.) và quản lý bộ nhớ lỗi DEM được trình bày chi tiết tại [Chuyên Đề 04: Diagnostic UDS & Memory Stack Masterclass](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md).
+> **Ranh Giới Kiến Trúc:** Module DCM gồm 3 phân hệ: **DSL** (Diagnostic Session Layer), **DSD** (Diagnostic Service Dispatcher) và **DSP** (Diagnostic Service Processing). Trong phạm vi của Chuyên Đề 03 (ComStack), mục này chỉ bóc tách cấu hình phân hệ **DSL** — nơi phụ trách toàn bộ giao diện truyền thông kết nối với PduR và CanTp. Toàn bộ logic giải mã dịch vụ UDS chuyên sâu (0x10, 0x22, 0x27, 0x19, v.v.) và quản lý bộ nhớ lỗi DEM được trình bày chi tiết tại [Chuyên Đề 04: Diagnostic UDS & Memory Stack Masterclass](../../docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md).
 
 #### 1. File Cấu Hình Nguồn ARXML (`autosar.arxml`)
 
-Trong file cấu hình trung tâm [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml), cấu hình truyền thông ComStack của module DCM được khai báo trong container `<Dcm>` thông qua `<BufferList>` và `<ProtocolList>`:
+Trong file cấu hình trung tâm [`autosar.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml), cấu hình truyền thông ComStack của module DCM được khai báo trong container `<Dcm>` thông qua `<BufferList>` và `<ProtocolList>`:
 
 ```xml
 <Dcm>
@@ -2843,7 +2899,7 @@ Hãy chú ý tính liên kết xuyên suốt (Cross-Module Chaining) của hai P
 
 #### 2. Mã C Sinh Ra Trong Cấu Hình Thực Tế Trên Đĩa (`Dcm_LCfg.c` & `Dcm_Cfg.h`)
 
-Sau khi chạy lệnh tiền xử lý cấu hình `scons -h`, trình tạo mã [`argen/GenDcm.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenDcm.py) sẽ biên dịch các thẻ XML trên thành các mảng bộ nhớ RAM tĩnh và cấu trúc C trong [`as/build/nt/stm32f107vc/ascore/config/Dcm_LCfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Dcm_LCfg.c):
+Sau khi chạy lệnh tiền xử lý cấu hình `scons -h`, trình tạo mã [`argen/GenDcm.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenDcm.py) sẽ biên dịch các thẻ XML trên thành các mảng bộ nhớ RAM tĩnh và cấu trúc C trong [`as/build/nt/stm32f107vc/ascore/config/Dcm_LCfg.c`](../../as/build/nt/stm32f107vc/ascore/config/Dcm_LCfg.c):
 
 ```c
 /* Trích Dcm_LCfg.c */
@@ -2912,19 +2968,19 @@ const Dcm_DslProtocolRowType DslProtocolRowList[] = {
 
 Khi hệ thống vận hành, các cấu trúc dữ liệu cấu hình trong `Dcm_LCfg.c` được tiêu thụ trực tiếp bởi các hàm xử lý runtime của DCM và PduR:
 
-1. **`Dcm_ProvideRxBuffer(PduIdType dcmRxPduId, PduLengthType tpSduLength, PduInfoType **pduInfoPtr)` ([`Dcm.c: Dòng 110-124`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L110-L124)):**
+1. **`Dcm_ProvideRxBuffer(PduIdType dcmRxPduId, PduLengthType tpSduLength, PduInfoType **pduInfoPtr)` ([`Dcm.c: Dòng 110-124`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L110-L124)):**
    * *Nơi gọi:* Được gọi bởi `PduR_CanTpProvideRxBuffer()` khi CanTp bắt đầu nhận một bản tin UDS (Single Frame hoặc First Frame).
    * *Cơ chế tiêu thụ:* Tra cứu kênh nhận `DcmDslProtocolRxList` tương ứng với `dcmRxPduId`. Kiểm tra xem độ dài `tpSduLength` có vượt quá kích thước buffer hay không ($tpSduLength \le 512$). Nếu thỏa mãn, hàm gán con trỏ `*pduInfoPtr` trỏ trực tiếp tới vùng nhớ RAM `Buffer1` và trả về mã thành công `BUFREQ_OK`.
-2. **`Dcm_RxIndication(PduIdType dcmRxPduId, NotifResultType result)` ([`Dcm.c: Dòng 125-135`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L125-L135)):**
+2. **`Dcm_RxIndication(PduIdType dcmRxPduId, NotifResultType result)` ([`Dcm.c: Dòng 125-135`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L125-L135)):**
    * *Nơi gọi:* Được kích hoạt bởi `PduR_CanTpRxIndication()` khi CanTp đã hoàn tất lắp ráp toàn bộ bản tin đa khung vào `Buffer1`.
    * *Cơ chế tiêu thụ:* Đánh dấu trạng thái nhận thành công cho Protocol tương ứng, kích hoạt bộ phân luồng dịch vụ DSD (`DsdHandleRxSignal()`) để bóc tách mã dịch vụ Service ID (SID) và bắt đầu xử lý nghiệp vụ UDS.
-3. **`PduR_DcmTransmit(PduIdType DcmTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Dcm.c: Dòng 21-24`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Dcm.c#L21-L24)):**
+3. **`PduR_DcmTransmit(PduIdType DcmTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Dcm.c: Dòng 21-24`](../../as/com/as.infrastructure/communication/PduR/PduR_Dcm.c#L21-L24)):**
    * *Nơi gọi:* Được gọi bởi phân hệ DSL của DCM khi chuẩn bị xong dữ liệu phản hồi UDS (Positive hoặc Negative Response) trong `Buffer2`.
    * *Cơ chế tiêu thụ:* Chuyển giao yêu cầu truyền sang PduR với mã ID `DcmTxPduId` (`PDUR_ID_TxDiagP2P`). PduR tra bảng định tuyến và chuyển tiếp sang hàm `CanTp_Transmit()` để bắt đầu chu trình phân mảnh phát ra mạng CAN.
-4. **`Dcm_ProvideTxBuffer(PduIdType dcmTxPduId, PduInfoType **pduInfoPtr, PduLengthType length)` ([`Dcm.c: Dòng 175-188`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L175-L188)):**
+4. **`Dcm_ProvideTxBuffer(PduIdType dcmTxPduId, PduInfoType **pduInfoPtr, PduLengthType length)` ([`Dcm.c: Dòng 175-188`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L175-L188)):**
    * *Nơi gọi:* Được CanTp kích hoạt ngược thông qua `PduR_CanTpProvideTxBuffer()` trong quá trình phân đoạn gói tin phát.
    * *Cơ chế tiêu thụ:* Cung cấp con trỏ dữ liệu từ vùng nhớ `Buffer2` cho CanTp để sao chép từng mẩu dữ liệu nhỏ (tối đa 7 bytes trên CAN chuẩn) vào từng Consecutive Frame phát đi.
-5. **`Dcm_TxConfirmation(PduIdType dcmTxPduId, NotifResultType result)` ([`Dcm.c: Dòng 189-198`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L189-L198)):**
+5. **`Dcm_TxConfirmation(PduIdType dcmTxPduId, NotifResultType result)` ([`Dcm.c: Dòng 189-198`](../../as/com/as.infrastructure/diagnostic/Dcm/Dcm.c#L189-L198)):**
    * *Nơi gọi:* Được CanTp thông báo ngược lên qua `PduR_CanTpTxConfirmation()` khi toàn bộ các khung tin phản hồi chẩn đoán đã được CAN Controller phát thành công lên bus.
    * *Cơ chế tiêu thụ:* Giải phóng trạng thái bận của `Buffer2`, thiết lập lại bộ đếm thời gian giám sát phiên $S3_{Server}$, và sẵn sàng tiếp nhận yêu cầu chẩn đoán tiếp theo từ Tester.
 
@@ -2935,7 +2991,7 @@ Khi hệ thống vận hành, các cấu trúc dữ liệu cấu hình trong `Dc
 > 📌 **Vị trí kiến trúc:** Module **`PduR` (PDU Router)** nằm chính xác tại **Tầng 2.3: Service Layer** (phân nhóm *Communication Services*).  
 > **Nhiệm vụ cốt lõi:** Hoạt động như một "tổng đài chuyển mạch router tĩnh nội bộ" ở tầng dịch vụ. Nó hoàn toàn độc lập với phần cứng bo mạch (Hardware-Independent), chịu trách nhiệm định tuyến các gói tin PDU giữa các module Service (`Com`, `Dcm`) và tầng dưới (`CanIf`, `CanTp`).
 
-#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 121-170](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L121-L170) / [QEMU Target: Dòng 99-138](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L99-L138)) *(Template nguồn: [common/autosar.arxml: Dòng 231-293](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L231-L293))*:
+#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 121-170](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L121-L170) / [QEMU Target: Dòng 99-138](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L99-L138)) *(Template nguồn: [common/autosar.arxml: Dòng 231-293](../../as/com/as.application/common/autosar.arxml#L231-L293))*:
 ```xml
 <PduR>
     <!-- Bật tính năng Zero-Cost Optimization cho CanIf và CanTp để gọi hàm trực tiếp -->
@@ -2973,7 +3029,7 @@ Khi hệ thống vận hành, các cấu trúc dữ liệu cấu hình trong `Dc
 </PduR>
 ```
 
-#### 2. Mã C sinh ra trong cấu hình thực tế trên đĩa ([PduR_PbCfg.c: Dòng 235-255](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L235-L255)):
+#### 2. Mã C sinh ra trong cấu hình thực tế trên đĩa ([PduR_PbCfg.c: Dòng 235-255](../../as/build/nt/stm32f107vc/ascore/config/PduR_PbCfg.c#L235-L255)):
 
 ```c
 /* Danh sách các tuyến định tuyến PDU toàn xe */
@@ -3001,19 +3057,19 @@ const PduR_PBConfigType PduR_Config = {
 
 Struct **`PduR_Config`** được các hàm BSW Router cốt lõi sau tiêu thụ tại runtime:
 
-1. **`PduR_Init(const PduR_PBConfigType *ConfigPtr)` ([`PduR.c: Dòng 52-70`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR.c#L52-L70)):**
+1. **`PduR_Init(const PduR_PBConfigType *ConfigPtr)` ([`PduR.c: Dòng 52-70`](../../as/com/as.infrastructure/communication/PduR/PduR.c#L52-L70)):**
    * *Nơi gọi:* Được gọi bởi `EcuM` trong chu trình khởi động BSW.
    * *Cơ chế tiêu thụ:* Lưu con trỏ cấu hình toàn cục `PduRConfig = ConfigPtr;`, kiểm tra tính toàn vẹn của bảng `RoutingPaths`, và chuyển trạng thái Router từ `PDUR_UNINIT` sang `PDUR_ONLINE`.
-2. **`PduR_ComTransmit(PduIdType ComTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Com.c: Dòng 22-25`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Com.c#L22-L25)):**
+2. **`PduR_ComTransmit(PduIdType ComTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Com.c: Dòng 22-25`](../../as/com/as.infrastructure/communication/PduR/PduR_Com.c#L22-L25)):**
    * *Nơi gọi:* Được gọi bởi module `COM` khi một I-PDU sẵn sàng phát (`Com_SendSignal()` hoặc task chu kỳ `Com_MainFunctionTx()`).
-   * *Cơ chế tiêu thụ:* Tra cứu bảng `PduRRoutingPaths`, tìm tuyến có `.SrcPduId == ComTxPduId` và `.SrcModule == ARC_PDUR_COM`, trích xuất module đích (`ARC_PDUR_CANIF`) và `DestPduId` tương ứng (`CanIfTxPduId`), sau đó kích hoạt hàm truyền `CanIf_Transmit(DestPduId, PduInfoPtr)`.
-3. **`PduR_CanIfRxIndication(PduIdType CanRxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_CanIf.c: Dòng 21-24`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_CanIf.c#L21-L24)):**
+   * *Cơ chế tiêu thụ:* Tra cứu bảng `PduRRoutingPaths`, tìm tuyến có `.SrcPduId` bằng `ComTxPduId` và `.SrcModule` bằng `ARC_PDUR_COM`, trích xuất module đích (`ARC_PDUR_CANIF`) và `DestPduId` tương ứng (`CanIfTxPduId`), sau đó kích hoạt hàm truyền `CanIf_Transmit(DestPduId, PduInfoPtr)`.
+3. **`PduR_CanIfRxIndication(PduIdType CanRxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_CanIf.c: Dòng 21-24`](../../as/com/as.infrastructure/communication/PduR/PduR_CanIf.c#L21-L24)):**
    * *Nơi gọi:* Được gọi bởi `CanIf_RxIndication()` khi nhận được khung tín hiệu hợp lệ từ mạng bus.
    * *Cơ chế tiêu thụ:* Tra cứu bảng định tuyến, ánh xạ từ `CanRxPduId` $\to$ `ComRxPduId`, và chuyển giao toàn bộ gói tin dữ liệu lên `Com_RxIndication(ComRxPduId, PduInfoPtr)` để bóc tách thành các tín hiệu Signal cụ thể cho Application SWC.
-4. **`PduR_DcmTransmit(PduIdType DcmTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Dcm.c: Dòng 22-25`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_Dcm.c#L22-L25)):**
+4. **`PduR_DcmTransmit(PduIdType DcmTxPduId, const PduInfoType *PduInfoPtr)` ([`PduR_Dcm.c: Dòng 22-25`](../../as/com/as.infrastructure/communication/PduR/PduR_Dcm.c#L22-L25)):**
    * *Nơi gọi:* Được gọi bởi module `DCM` khi cần truyền bản tin phản hồi chẩn đoán UDS (Response).
    * *Cơ chế tiêu thụ:* Tra bảng định tuyến chẩn đoán, chuyển tiếp yêu cầu sang tầng vận chuyển `CanTp_Transmit(CanTpTxPduId, PduInfoPtr)`.
-5. **`PduR_CanTpRxIndication(PduIdType CanTpRxPduId, NotifResultType Result)` ([`PduR_CanTp.c: Dòng 21-24`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/PduR/PduR_CanTp.c#L21-L24)):**
+5. **`PduR_CanTpRxIndication(PduIdType CanTpRxPduId, NotifResultType Result)` ([`PduR_CanTp.c: Dòng 21-24`](../../as/com/as.infrastructure/communication/PduR/PduR_CanTp.c#L21-L24)):**
    * *Nơi gọi:* Được gọi bởi `CanTp_RxIndication()` khi CanTp đã lắp ráp hoàn chỉnh toàn bộ các gói tin phân mảnh UDS đa khung.
    * *Cơ chế tiêu thụ:* Tra bảng định tuyến và chuyển giao kết quả lắp ráp lên tầng dịch vụ chẩn đoán `Dcm_TpRxIndication(DcmRxPduId, Result)` để DCM tiến hành giải mã Service ID.
 
@@ -3026,7 +3082,7 @@ Struct **`PduR_Config`** được các hàm BSW Router cốt lõi sau tiêu th�
 
 Tầng CanTp chịu trách nhiệm cắt nhỏ và ghép lại các gói tin UDS lớn (lên tới $4095$ bytes).
 
-#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 110-120](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L110-L120) / [QEMU Target: Dòng 98-108](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L98-L108)) *(Template nguồn: [common/autosar.arxml](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L210-L230))*:
+#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 110-120](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L110-L120) / [QEMU Target: Dòng 98-108](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L98-L108)) *(Template nguồn: [common/autosar.arxml](../../as/com/as.application/common/autosar.arxml#L210-L230))*:
 ```xml
 <CanTp>
     <General DevelopmentErrorDetection="ON" VersionInfoApi="OFF" />
@@ -3049,13 +3105,13 @@ Tầng CanTp chịu trách nhiệm cắt nhỏ và ghép lại các gói tin UDS
 #### 2. Ý nghĩa kỹ thuật các thuộc tính cấu hình:
 - **`BS="8"` (Block Size):** Sau khi nhận/phát 8 khung liên tiếp (**Consecutive Frames - CF**), CanTp bắt buộc phải tạm dừng và phát khung kiểm soát luồng (**Flow Control - FC**) để kiểm tra tình trạng bộ đệm của đối tác.
 - **`STmin="1"` (Separation Time = 1ms):** CanTp giữ khoảng cách trễ tối thiểu $1\text{ms}$ giữa 2 khung CF liên tiếp để tránh làm tràn bộ đệm phần cứng của ECU nhận.
-- **`Nar=100`, `Nbr=100`, `Ncr=100`:** Các bộ đếm thời gian mạng (Network Layer Timers theo tiêu chuẩn ISO 15765-2) tính bằng mili-giây:
+- **`Nar` bằng `100`, `Nbr` bằng `100`, `Ncr` bằng `100`:** Các bộ đếm thời gian mạng (Network Layer Timers theo tiêu chuẩn ISO 15765-2) tính bằng mili-giây:
   - $N\_Ar$: Thời gian tối đa để truyền frame xác nhận ở tầng liên kết dữ liệu ($100\text{ms}$).
   - $N\_Br$: Thời gian chờ từ lúc nhận First Frame đến khi phát Flow Control ($100\text{ms}$).
   - $N\_Cr$: Thời gian chờ nhận Consecutive Frame tiếp theo trước khi hủy bỏ phiên giao dịch ($100\text{ms}$).
 - **`ll_dl="64"` (Link Layer Data Length):** Cho phép hỗ trợ CAN-FD với độ dài dữ liệu khung lên đến 64 bytes.
 
-#### 3. Mã C sinh ra trong cấu hình thực tế trên đĩa ([CanTp_Cfg.c: Dòng 155-160](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.c#L155-L160)):
+#### 3. Mã C sinh ra trong cấu hình thực tế trên đĩa ([CanTp_Cfg.c: Dòng 155-160](../../as/build/nt/stm32f107vc/ascore/config/CanTp_Cfg.c#L155-L160)):
 
 ```c
 /* Struct gom toàn bộ cấu hình CanTp */
@@ -3070,24 +3126,24 @@ const CanTp_ConfigType CanTpConfig = {
 
 Struct **`CanTpConfig`** được các hàm BSW cốt lõi sau tiêu thụ tại runtime:
 
-1. **`CanTp_Init()` ([`CanTp.c: Dòng 1097-1115`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1097-L1115)):**
+1. **`CanTp_Init()` ([`CanTp.c: Dòng 1097-1115`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1097-L1115)):**
    * *Nơi gọi:* Được gọi trong chu trình khởi động ECU bởi `EcuM` hoặc Task khởi tạo.
-   * *Cơ chế tiêu thụ:* Duyệt danh sách N-SDU `CanTpNSduConfigList[]`, khởi tạo trạng thái `runtimeData->mode = CANTP_TX_WAIT; runtimeData->state = CANTP_OFF;`, xóa sạch bộ đệm phân mảnh, sẵn sàng tiếp nhận phiên truyền nhận chẩn đoán.
-2. **`CanTp_Transmit(PduIdType CanTpTxSduId, const PduInfoType *CanTpTxInfoPtr)` ([`CanTp.c: Dòng 991-1050`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L991-L1050)):**
+   * *Cơ chế tiêu thụ:* Duyệt danh sách N-SDU `CanTpNSduConfigList[]`, khởi tạo trạng thái `mode` bằng `CANTP_TX_WAIT` và `state` bằng `CANTP_OFF`, xóa sạch bộ đệm phân mảnh, sẵn sàng tiếp nhận phiên truyền nhận chẩn đoán.
+2. **`CanTp_Transmit(PduIdType CanTpTxSduId, const PduInfoType *CanTpTxInfoPtr)` ([`CanTp.c: Dòng 991-1050`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L991-L1050)):**
    * *Nơi gọi:* Được gọi bởi `PduR_DcmTransmit()` khi tester yêu cầu truyền dữ liệu chẩn đoán UDS.
    * *Cơ chế tiêu thụ:* Tra cứu cấu hình `CanTpNSduConfigList[CanTpTxSduId]`:
-     * Nếu độ dài $\le 7$ bytes (hoặc $\le 63$ bytes với CAN-FD `ll_dl=64`): Đóng gói Single Frame (SF: byte `PCI = 0x00 | Length`), gọi `CanIf_Transmit()` phát thẳng ra bus.
+     * Nếu độ dài $\le 7$ bytes (hoặc $\le 63$ bytes với CAN-FD `ll_dl=64`): Đóng gói Single Frame (SF: byte `PCI` bằng `0x00 | Length`), gọi `CanIf_Transmit()` phát thẳng ra bus.
      * Nếu độ dài $> 7$ bytes: Đóng gói First Frame (FF: mang độ dài tổng `Length`), nạp timer $N\_As = 100\text{ms}$, gọi `PduR_CanTpCopyTxData()` lấy payload và gửi header FF qua `CanIf_Transmit()`, sau đó chuyển sang trạng thái chờ Flow Control.
-3. **`CanTp_RxIndication(PduIdType CanTpRxPduId, const PduInfoType *CanTpRxPduPtr)` ([`CanTp.c: Dòng 1128-1230`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1128-L1230)):**
+3. **`CanTp_RxIndication(PduIdType CanTpRxPduId, const PduInfoType *CanTpRxPduPtr)` ([`CanTp.c: Dòng 1128-1230`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1128-L1230)):**
    * *Nơi gọi:* Được kích hoạt bởi `CanIf_RxIndication()` khi CAN ID nhận vào là `0x731` (UDS Diag Request).
    * *Cơ chế tiêu thụ:* Giải mã byte N_PCI từ frame nhận:
      * **Single Frame (SF):** Gọi `PduR_CanTpStartOfReception()`, sao chép dữ liệu và báo hoàn tất lên DCM qua `PduR_CanTpRxIndication(NTFRSLT_OK)`.
-     * **First Frame (FF):** Đọc cấu hình `CanTpBs = 8` (Block Size) và `CanTpSTmin = 1ms` từ struct để đóng gói khung Flow Control (FC: `0x30 0x08 0x01...`) phát ngược lại qua `CanIf_Transmit()`, đồng thời xin cấp phát bộ đệm từ PduR.
-     * **Consecutive Frame (CF):** So khớp chỉ số tuần tự `SN = 1, 2...` để kiểm tra mất gói, sao chép phân đoạn vào buffer, và đếm ngược số bytes còn lại.
-4. **`CanTp_TxConfirmation(PduIdType CanTpTxPduId)` ([`CanTp.c: Dòng 1240-1280`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1240-L1280)):**
+     * **First Frame (FF):** Đọc cấu hình `CanTpBs` bằng `8` (Block Size) và `CanTpSTmin = 1ms` từ struct để đóng gói khung Flow Control (FC: `0x30 0x08 0x01...`) phát ngược lại qua `CanIf_Transmit()`, đồng thời xin cấp phát bộ đệm từ PduR.
+     * **Consecutive Frame (CF):** So khớp chỉ số tuần tự `SN` (`1, 2...`) để kiểm tra mất gói, sao chép phân đoạn vào buffer, và đếm ngược số bytes còn lại.
+4. **`CanTp_TxConfirmation(PduIdType CanTpTxPduId)` ([`CanTp.c: Dòng 1240-1280`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1240-L1280)):**
    * *Nơi gọi:* Được kích hoạt bởi `CanIf_TxConfirmation()` khi một khung tin vừa được truyền thành công trên bus vật lý.
    * *Cơ chế tiêu thụ:* Xác nhận khung tin đã gửi, cập nhật trạng thái truyền và khởi tạo timer chờ Flow Control ($N\_Bs = 100\text{ms}$).
-5. **`CanTp_MainFunction()` ([`CanTp.c: Dòng 1302-1350`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L1302-L1350)):**
+5. **`CanTp_MainFunction()` ([`CanTp.c: Dòng 1302-1350`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L1302-L1350)):**
    * *Nơi gọi:* Task chu kỳ OS (chu kỳ 10ms cấu hình tại `CanTpGeneralConfig.main_function_period`).
    * *Cơ chế tiêu thụ:* Giảm các bộ đếm timer mạng theo cấu hình (`Nar`, `Nbr`, `Ncr`, `Nas`, `Nbs`, `Ncs`). Nếu timer chạm 0 $\implies$ Hủy phiên truyền và báo lỗi timeout (`NTFRSLT_E_TIMEOUT_A/B/C`) lên PduR/DCM. Đồng thời điều phối phát các khung Consecutive Frame (CF) tiếp theo cách nhau đúng khoảng thời gian `STmin = 1ms`.
 
@@ -3100,7 +3156,7 @@ Struct **`CanTpConfig`** được các hàm BSW cốt lõi sau tiêu thụ tại
 
 Tầng CanIf chịu trách nhiệm phân loại luồng dữ liệu: frame nào của UDS Diag gửi lên CanTp, frame nào của tín hiệu điều khiển gửi lên PduR/Com, frame nào của Network Management gửi lên CanNm.
 
-#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 71-109](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L71-L109) / [QEMU Target: Dòng 59-97](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L59-L97)) *(Template nguồn: [common/autosar.arxml](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L126-L208))*:
+#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target: Dòng 71-109](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L71-L109) / [QEMU Target: Dòng 59-97](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L59-L97)) *(Template nguồn: [common/autosar.arxml](../../as/com/as.application/common/autosar.arxml#L126-L208))*:
 ```xml
 <CanIf>
     <ChannelList Max="TBD">
@@ -3133,7 +3189,7 @@ Tầng CanIf chịu trách nhiệm phân loại luồng dữ liệu: frame nào 
 </CanIf>
 ```
 
-#### 2. Mã C sinh ra trong [CanIf_Cfg.c (STM32 Target)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c) và [CanIf_Cfg.c (QEMU Target)](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L123-L200):
+#### 2. Mã C sinh ra trong [CanIf_Cfg.c (STM32 Target)](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c) và [CanIf_Cfg.c (QEMU Target)](../../as/build/nt/lm3s6965evb/ascore/config/CanIf_Cfg.c#L123-L200):
 ```c
 /* Bảng cấu hình gói truyền: CanIf ánh xạ trực tiếp PduId -> CAN ID và Callback */
 const CanIf_TxPduConfigType CanIfTxPduConfigData[] = {
@@ -3186,23 +3242,23 @@ const CanIf_ConfigType CanIf_Config = {
 
 #### 3. Các hàm BSW Runtime & Khởi tạo sử dụng cấu hình `CanIf_Config`:
 
-Toàn bộ các mảng gói tin truyền/nhận `CanIfTxPduConfigData[]` và `CanIfRxPduConfigData[]` được gom trong struct tổng thể **`CanIf_Config`** ([`CanIf_Cfg.c: Dòng 509`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L509)). Struct này được các hàm BSW cốt lõi sau tiêu thụ tại runtime:
+Toàn bộ các mảng gói tin truyền/nhận `CanIfTxPduConfigData[]` và `CanIfRxPduConfigData[]` được gom trong struct tổng thể **`CanIf_Config`** ([`CanIf_Cfg.c: Dòng 509`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L509)). Struct này được các hàm BSW cốt lõi sau tiêu thụ tại runtime:
 
-1. **`CanIf_Init(const CanIf_ConfigType *ConfigPtr)` ([`CanIf.c: Dòng 475-485`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L475-L485)):**
+1. **`CanIf_Init(const CanIf_ConfigType *ConfigPtr)` ([`CanIf.c: Dòng 475-485`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L475-L485)):**
    * *Nơi gọi:* Được gọi trong chu trình khởi động ECU bởi `EcuM` hoặc `app.c`.
    * *Cơ chế tiêu thụ:* Lưu con trỏ cấu hình toàn cục `CanIf_ConfigPtr = ConfigPtr;`, khởi tạo trạng thái các kênh sang `CANIF_CHANNEL_STOPPED`, sẵn sàng nhận yêu cầu điều phối.
-2. **`CanIf_InitController(uint8 Controller, uint8 ConfigurationIndex)` ([`CanIf.c: Dòng 506-555`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L506-L555)):**
+2. **`CanIf_InitController(uint8 Controller, uint8 ConfigurationIndex)` ([`CanIf.c: Dòng 506-555`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L506-L555)):**
    * *Nơi gọi:* Được gọi bởi BSW State Manager (CanSM) hoặc EcuM.
    * *Cơ chế tiêu thụ:* Trích xuất con trỏ cấu hình bộ điều khiển `canConfig = CanIf_ConfigPtr->ControllerConfig[ConfigurationIndex].CanIfInitControllerRef` và chuyển tiếp xuống MCAL `Can_InitController(canControllerId, canConfig)`.
-3. **`CanIf_Transmit(PduIdType CanTxPduId, const PduInfoType *PduInfoPtr)` ([`CanIf.c: Dòng 774-825`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L774-L825)):**
+3. **`CanIf_Transmit(PduIdType CanTxPduId, const PduInfoType *PduInfoPtr)` ([`CanIf.c: Dòng 774-825`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L774-L825)):**
    * *Nơi gọi:* Được gọi bởi `PduR_CanIfTransmit()` (cho tín hiệu COM) hoặc `CanTp_Transmit()` (cho bản tin UDS).
    * *Cơ chế tiêu thụ:* Dùng `CanTxPduId` làm chỉ số tra vào mảng `CanIfTxPduConfigData[CanTxPduId]`, trích xuất CAN ID (`0x732` Diag / `0x101` Time / `0x200` BmsStatus), HTH Mailbox (`CanIfCanTxPduHthRef`), đóng gói struct `Can_PduType` và gọi hàm MCAL `Can_Write(hth, &canPdu)`.
-4. **`CanIf_RxIndication(uint16 Hrh, Can_IdType CanId, uint8 CanDlc, const uint8 *CanSduPtr)` ([`CanIf.c: Dòng 1145-1175`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1145-L1175)):**
+4. **`CanIf_RxIndication(uint16 Hrh, Can_IdType CanId, uint8 CanDlc, const uint8 *CanSduPtr)` ([`CanIf.c: Dòng 1145-1175`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L1145-L1175)):**
    * *Nơi gọi:* Được kích hoạt trực tiếp từ ngắt nhận phần cứng của MCAL (`Can_1_RxIsr`).
    * *Cơ chế tiêu thụ:* Quét mảng `CanIfRxPduConfigData[]`, áp dụng `FilterMask` lọc ID, kiểm tra độ dài `CanDlc`, và kích hoạt con trỏ callback tương ứng `.CanIfUserRxIndication()`:
      * Nếu là frame chẩn đoán `0x731` $\to$ Chuyển tiếp lên `CanTp_RxIndication()`.
      * Nếu là frame tín hiệu `0x102` (AbsInfo) $\to$ Chuyển tiếp lên `PduR_CanIfRxIndication()`.
-5. **`CanIf_TxConfirmation(PduIdType canTxPduId)` ([`CanIf.c: Dòng 1120-1140`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L1120-L1140)):**
+5. **`CanIf_TxConfirmation(PduIdType canTxPduId)` ([`CanIf.c: Dòng 1120-1140`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L1120-L1140)):**
    * *Nơi gọi:* Được kích hoạt từ ngắt truyền hoàn tất của MCAL (`Can_1_TxIsr`).
    * *Cơ chế tiêu thụ:* Tra cứu `CanIfTxPduConfigData[canTxPduId]` và gọi callback `.CanIfUserTxConfirmation()` báo thành công lên tầng trên (`PduR_CanIfTxConfirmation` hoặc `CanTp_TxConfirmation`).
 
@@ -3211,12 +3267,12 @@ Toàn bộ các mảng gói tin truyền/nhận `CanIfTxPduConfigData[]` và `Ca
 ### 5.6 Cấu Hình Tầng MCAL Can [Tầng 2.1 — Microcontroller Abstraction Layer]
 
 > 🚨 **QUY CHUẨN XEM FILE CẤU HÌNH ARXML (ARXML Tree View Notice):**  
-> * **File nguồn [`as/com/as.application/common/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml#L115-L125):** Là file **Template C-Preprocessor** chứa các macro `#ifdef/#endif` (ví dụ: `#ifdef USE_SMP`, `#ifdef USE_DCM`...). Nếu mở trực tiếp file này bằng parser XML chuẩn hoặc extension **ARXML Tree View**, parser SAX sẽ báo lỗi cú pháp (`Unexpected close tag Line: 48 Column: 5 Char: >`).  
+> * **File nguồn [`as/com/as.application/common/autosar.arxml`](../../as/com/as.application/common/autosar.arxml#L115-L125):** Là file **Template C-Preprocessor** chứa các macro `#ifdef/#endif` (ví dụ: `#ifdef USE_SMP`, `#ifdef USE_DCM`...). Nếu mở trực tiếp file này bằng parser XML chuẩn hoặc extension **ARXML Tree View**, parser SAX sẽ báo lỗi cú pháp (`Unexpected close tag Line: 48 Column: 5 Char: >`).  
 > * **File ARXML Chuẩn Sau Tiền Xử Lý (Preprocessed Clean ARXML):** Để xem cấu trúc cây hoàn chỉnh không lỗi trên **ARXML Tree View** hoặc tra cứu chính xác theo Target đã build (`scons -h`), kỹ sư **BẮT BUỘC** mở file ARXML sạch tương ứng:  
->   - **Target Silicon Phần Cứng (STM32F107VC):** [`as/build/nt/stm32f107vc/ascore/config/autosar.arxml (Dòng 60-70)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L60-L70)  
->   - **Target Mô Phỏng QEMU (lm3s6965evb):** [`as/build/nt/lm3s6965evb/ascore/config/autosar.arxml (Dòng 48-58)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L48-L58)
+>   - **Target Silicon Phần Cứng (STM32F107VC):** [`as/build/nt/stm32f107vc/ascore/config/autosar.arxml (Dòng 60-70)`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L60-L70)  
+>   - **Target Mô Phỏng QEMU (lm3s6965evb):** [`as/build/nt/lm3s6965evb/ascore/config/autosar.arxml (Dòng 48-58)`](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L48-L58)
 
-#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L60-L70) / [QEMU Target](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L48-L58)):
+#### 1. Định nghĩa trong file cấu hình ARXML chuẩn ([STM32F107 Target](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml#L60-L70) / [QEMU Target](../../as/build/nt/lm3s6965evb/ascore/config/autosar.arxml#L48-L58)):
 ```xml
 <Can>
     <General DevelopmentErrorDetection="ON" VersionInfoApi="ON" />
@@ -3235,9 +3291,9 @@ Toàn bộ các mảng gói tin truyền/nhận `CanIfTxPduConfigData[]` và `Ca
 ```
 
 #### 2. Mã C sinh ra trong cấu hình thực tế trên đĩa:
-Bộ tạo mã [`GenCan.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCan.py) đọc file ARXML sạch trên và tự động sinh mảng cấu hình cấu trúc phần cứng tương ứng cho từng Target:
-* **Target STM32F107VC (Silicon thực tế):** [`as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c (Dòng 24-82)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c#L24-L82)
-* **Target QEMU lm3s6965evb (Mô phỏng):** [`as/build/nt/lm3s6965evb/ascore/config/Can_PBCfg.c (Dòng 24-67)`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Can_PBCfg.c#L24-L67)
+Bộ tạo mã [`GenCan.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCan.py) đọc file ARXML sạch trên và tự động sinh mảng cấu hình cấu trúc phần cứng tương ứng cho từng Target:
+* **Target STM32F107VC (Silicon thực tế):** [`as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c (Dòng 24-82)`](../../as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c#L24-L82)
+* **Target QEMU lm3s6965evb (Mô phỏng):** [`as/build/nt/lm3s6965evb/ascore/config/Can_PBCfg.c (Dòng 24-67)`](../../as/build/nt/lm3s6965evb/ascore/config/Can_PBCfg.c#L24-L67)
 
 ```c
 /* Cấu hình các đối tượng Mailbox phần cứng (Hardware Object Handles) */
@@ -3293,27 +3349,27 @@ const Can_ConfigType Can_ConfigData = { &Can_ConfigSetData };
 
 #### 3. Các hàm BSW Runtime & Khởi tạo sử dụng cấu hình `Can_ConfigData`:
 
-Toàn bộ các mảng Mailbox `CAN_CTRL_0_HOHCfgData[]` và Controller `Can_ControllerCfgData[]` được gom lại trong struct con trỏ gốc **`Can_ConfigData`** ([`Can_PBCfg.c: Dòng 79`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c#L79)). Struct này được các hàm BSW cốt lõi sau đây tiêu thụ tại runtime:
+Toàn bộ các mảng Mailbox `CAN_CTRL_0_HOHCfgData[]` và Controller `Can_ControllerCfgData[]` được gom lại trong struct con trỏ gốc **`Can_ConfigData`** ([`Can_PBCfg.c: Dòng 79`](../../as/build/nt/stm32f107vc/ascore/config/Can_PBCfg.c#L79)). Struct này được các hàm BSW cốt lõi sau đây tiêu thụ tại runtime:
 
-1. **`Can_Init(const Can_ConfigType *config)` ([`arch/stm32f1/mcal/Can.c: Dòng 403-440`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L403-L440)):**
-   * *Nơi gọi:* Được gọi trong chu trình khởi động ECU bởi **`EcuM_AL_DriverInitOne()`** ([`EcuM_Callout_Stubs.c: Dòng 368`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L368)) hoặc Task khởi tạo `app.c`.
+1. **`Can_Init(const Can_ConfigType *config)` ([`arch/stm32f1/mcal/Can.c: Dòng 403-440`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L403-L440)):**
+   * *Nơi gọi:* Được gọi trong chu trình khởi động ECU bởi **`EcuM_AL_DriverInitOne()`** ([`EcuM_Callout_Stubs.c: Dòng 368`](../../as/com/as.infrastructure/system/EcuM/EcuM_Callout_Stubs.c#L368)) hoặc Task khởi tạo `app.c`.
    * *Cơ chế tiêu thụ:* Lưu con trỏ cấu hình toàn cục `Can_Global.config = config;`, duyệt mảng `Can_ControllerCfgData` để lập bản đồ kênh `Can_Global.channelMap[]`, cài đặt các vector ngắt phần cứng NVIC (`INSTALL_HANDLERS(Can_1, CAN1_SCE_IRQn, CAN1_RX0_IRQn, CAN1_TX_IRQn)`), và thiết lập trạng thái bộ điều khiển về `CANIF_CS_STOPPED`.
-2. **`Can_InitController(uint8 Controller, const Can_ControllerConfigType *Config)` ([`arch/stm32f1/mcal/Can.c: Dòng 500-610`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L500-L610)):**
+2. **`Can_InitController(uint8 Controller, const Can_ControllerConfigType *Config)` ([`arch/stm32f1/mcal/Can.c: Dòng 500-610`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L500-L610)):**
    * *Nơi gọi:* Được gọi bởi `CanIf_InitController()` trong quá trình chuyển trạng thái mạng CAN sang sẵn sàng.
-   * *Cơ chế tiêu thụ:* Đọc trực tiếp các trường `CanControllerSeg1 = 12`, `CanControllerSeg2 = 1`, `CanControllerBaudRate = 250` từ struct cấu hình để tính toán giá trị `Prescaler`, nạp vào thanh ghi thời gian bit `CAN_BTR` của STM32 bxCAN; đồng thời nạp địa chỉ mặt nạ phần cứng từ `CanFilterMaskRef`.
-3. **`Can_SetControllerMode(uint8 Controller, Can_StateTransitionType Transition)` ([`arch/stm32f1/mcal/Can.c: Dòng 670-730`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L670-L730)):**
+   * *Cơ chế tiêu thụ:* Đọc trực tiếp các trường `CanControllerSeg1` bằng `12`, `CanControllerSeg2` bằng `1`, `CanControllerBaudRate = 250` từ struct cấu hình để tính toán giá trị `Prescaler`, nạp vào thanh ghi thời gian bit `CAN_BTR` của STM32 bxCAN; đồng thời nạp địa chỉ mặt nạ phần cứng từ `CanFilterMaskRef`.
+3. **`Can_SetControllerMode(uint8 Controller, Can_StateTransitionType Transition)` ([`arch/stm32f1/mcal/Can.c: Dòng 670-730`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L670-L730)):**
    * *Nơi gọi:* Được gọi bởi `CanIf_SetControllerMode()`.
    * *Cơ chế tiêu thụ:* Điều khiển trực tiếp thanh ghi chế độ phần cứng `CAN_MCR` để chuyển vi điều khiển sang các trạng thái: `CAN_T_START` (xóa bit `INRQ`/`SLEEP` để tham gia Bus), `CAN_T_STOP` (bật `INRQ` để ngắt kết nối bus), hoặc `CAN_T_SLEEP` (tiết kiệm điện năng).
-4. **`Can_Write(Can_HwHandleType Hth, const Can_PduType *PduInfo)` ([`arch/stm32f1/mcal/Can.c: Dòng 741-798`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798)):**
+4. **`Can_Write(Can_HwHandleType Hth, const Can_PduType *PduInfo)` ([`arch/stm32f1/mcal/Can.c: Dòng 741-798`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798)):**
    * *Nơi gọi:* Được gọi bởi `CanIf_Transmit()` mỗi khi có yêu cầu truyền PDU từ tầng trên.
    * *Cơ chế tiêu thụ:* Sử dụng định danh HTH (`Can0Hth`) tra cứu trong mảng `Can_Arc_Hoh` thuộc `Can_Global.config`, tìm Mailbox phần cứng đang rảnh trong mảng `sTxMailBox[]`, nạp CAN ID (`sTxMailBox[mbx].TIR`), DLC (`sTxMailBox[mbx].TDTR`), sao chép 8 bytes dữ liệu vào thanh ghi dữ liệu (`TDLR`/`TDHR`), và kích hoạt cờ truyền `TXRQ`.
 5. **`Can_1_RxIsr()` & `Can_1_TxIsr()` (Hardware Interrupt Service Routines):**
    * *Cơ chế tiêu thụ:* Khi ngắt nhận hoặc ngắt truyền phát sinh, hàm ngắt ISR truy xuất con trỏ hàm callback đã đăng ký trong `Can_ConfigData->CanConfigSet->CanCallbacks` để gọi ngược lên `CanIf_RxIndication()` hoặc `CanIf_TxConfirmation()`.
 
 #### 4. Bảng tổng hợp ánh xạ phân nhánh theo Target phần cứng:
-* **Target A — Silicon Thực Tế STM32F107VC ([`arch/stm32f1/mcal/Can.c: Dòng 741-798`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798)):**
+* **Target A — Silicon Thực Tế STM32F107VC ([`arch/stm32f1/mcal/Can.c: Dòng 741-798`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L798)):**
   - Tương tác vật lý với khối phần cứng bxCAN, nạp thanh ghi `CAN_BTR`, `CAN_MCR`, `sTxMailBox[0]` và gắn vector NVIC `CAN1_TX_IRQn` / `CAN1_RX0_IRQn`.
-* **Target B — Mô Phỏng QEMU ([`arch/common/mcal/SCan.c: Dòng 83`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/common/mcal/SCan.c#L83) hoặc [`arch/lm3s/mcal/Can.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/lm3s/mcal/Can.c)):**
+* **Target B — Mô Phỏng QEMU ([`arch/common/mcal/SCan.c: Dòng 83`](../../as/com/as.infrastructure/arch/common/mcal/SCan.c#L83) hoặc [`arch/lm3s/mcal/Can.c`](../../as/com/as.infrastructure/arch/lm3s/mcal/Can.c)):**
   - Giả lập điều khiển thời gian bit và đóng gói PDU thành chuỗi giao thức SLCAN ASCII truyền qua UART1 của QEMU.
 
 ---
@@ -3322,27 +3378,27 @@ Toàn bộ các mảng Mailbox `CAN_CTRL_0_HOHCfgData[]` và Controller `Can_Con
 
 | Tiêu chí | Công cụ thương mại (Vector DaVinci / EB Tresos) | Hiện thực trong dự án `Study_AUTOSAR` |
 | :--- | :--- | :--- |
-| **Giao diện người dùng (GUI)** | Giao diện đồ họa chuyên dụng kéo thả (DaVinci Configurator / EB Tresos Studio). | File cấu hình trung tâm [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml) chỉnh sửa trực tiếp hoặc qua công cụ giao diện đồ họa Python `as.one.py` / `easySAR`. |
+| **Giao diện người dùng (GUI)** | Giao diện đồ họa chuyên dụng kéo thả (DaVinci Configurator / EB Tresos Studio). | File cấu hình trung tâm [`autosar.arxml`](../../as/com/as.application/common/autosar.arxml) chỉnh sửa trực tiếp hoặc qua công cụ giao diện đồ họa Python `as.one.py` / `easySAR`. |
 | **Định dạng dữ liệu đầu vào** | AUTOSAR XML Schema tiêu chuẩn (System Description ARXML, Ecuc ARXML). | Tương thích chuẩn AUTOSAR XML Schema (`<AS><Can>`, `<CanIf>`, `<CanTp>`, `<PduR>`, `<Com>`). |
-| **Trình sinh mã (Generator Engine)** | Trình sinh mã đóng gói nhị phân (Binary Executable / Java Plugin). | Tập lệnh mã nguồn mở Python hoàn toàn trong suốt ([`argen/GenCan.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCan.py), [`GenCanIf.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py), v.v.), cho phép lập trình viên đọc hiểu cách ánh xạ từng biến cấu hình thành mã C. |
-| **Mã nguồn C được tạo ra** | Các file Post-Build / Link-Time Configuration (`Can_PBcfg.c`, `CanIf_Cfg.c`, `PduR_Cfg.c`). | Các file C tĩnh đặt trực tiếp trong thư mục build đích ([`as/build/nt/lm3s6965evb/ascore/config/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/)), tuân thủ đúng 100% chuẩn cấu trúc dữ liệu AUTOSAR SWS. |
+| **Trình sinh mã (Generator Engine)** | Trình sinh mã đóng gói nhị phân (Binary Executable / Java Plugin). | Tập lệnh mã nguồn mở Python hoàn toàn trong suốt ([`argen/GenCan.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCan.py), [`GenCanIf.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py), v.v.), cho phép lập trình viên đọc hiểu cách ánh xạ từng biến cấu hình thành mã C. |
+| **Mã nguồn C được tạo ra** | Các file Post-Build / Link-Time Configuration (`Can_PBcfg.c`, `CanIf_Cfg.c`, `PduR_Cfg.c`). | Các file C tĩnh đặt trực tiếp trong thư mục build đích ([`as/build/nt/lm3s6965evb/ascore/config/`](../../as/build/nt/lm3s6965evb/ascore/config/)), tuân thủ đúng 100% chuẩn cấu trúc dữ liệu AUTOSAR SWS. |
 
 ---
 
 > [!TIP]
 > **Tài liệu tham chiếu chuyên sâu về Bootloader Super-Loop & Vòng đời Task OSEK:**  
 > Chi tiết phân tích kỹ thuật về vòng lặp `for(;;)` trong hàm `StartOS()` của Bootloader (`asboot`), đối chiếu cơ chế Polling vs Preemptive Multitasking RTOS (`ascore`), và bản đồ cấp phát bộ nhớ RAM Stack vs FLASH của OSEK Task đã được hợp nhất và trình bày chi tiết tại:  
-> 👉 [**Chuyên đề 04: Mục 6.6 — Giải Mã Vòng Lặp for(;;) Trong StartOS() Của asboot, Vòng Đời Task OSEK Và Mô Hình Polling vs Preemptive RTOS**](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#66-giải-mã-vòng-lặp-for-trong-startos-của-asboot-vòng-đời-task-osek-và-mô-hình-polling-vs-preemptive-rtos)  
+> 👉 [**Chuyên đề 04: Mục 6.6 — Giải Mã Vòng Lặp for(;;) Trong StartOS() Của asboot, Vòng Đời Task OSEK Và Mô Hình Polling vs Preemptive RTOS**](../../docs/theory/04_Diagnostic_UDS_And_Memory_Stack.md#66-giải-mã-vòng-lặp-for-trong-startos-của-asboot-vòng-đời-task-osek-và-mô-hình-polling-vs-preemptive-rtos)  
 > Để nghiên cứu chuyên sâu về kiến trúc hệ điều hành OSEK RTOS (Basic Task vs Extended Task, IPCP Resource, Alarm, Conformance Classes BCC1-ECC2), tham khảo thêm:  
-> 👉 [**Chuyên đề 02: AUTOSAR OS And MCAL Deep Dive**](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md).
+> 👉 [**Chuyên đề 02: AUTOSAR OS And MCAL Deep Dive**](../../docs/theory/02_AUTOSAR_OS_And_MCAL_Deep_Dive.md).
 
 ---
 
 ## 6. Phụ Lục Kỹ Thuật: Bảng Giải Mã Các Quy Ước Viết Tắt (Shorthand DSL) Trong File Cấu Hình ARXML & Trình Sinh Mã argen
 
-Trong quá trình tìm hiểu mã nguồn dự án `Study_AUTOSAR`, kỹ sư sẽ nhận thấy file cấu hình [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml) có cú pháp cực kỳ ngắn gọn, dễ đọc, và khác biệt rõ rệt so với các file ARXML tiêu chuẩn công nghiệp (thường dài hàng chục ngàn dòng XML từ Vector DaVinci hay EB Tresos).
+Trong quá trình tìm hiểu mã nguồn dự án `Study_AUTOSAR`, kỹ sư sẽ nhận thấy file cấu hình [`autosar.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml) có cú pháp cực kỳ ngắn gọn, dễ đọc, và khác biệt rõ rệt so với các file ARXML tiêu chuẩn công nghiệp (thường dài hàng chục ngàn dòng XML từ Vector DaVinci hay EB Tresos).
 
-Đây thực chất là một ngôn ngữ đặc thù miền (**Compact Domain-Specific Language - DSL**) được tác giả thiết kế tinh giản. Bộ sinh mã Python trong thư mục [`as/com/as.tool/config.infrastructure.system/argen/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/) chịu trách nhiệm tự động "giải mã" các từ khóa viết tắt này để sinh ra mã C chuẩn 100% theo đặc tả AUTOSAR SWS.
+Đây thực chất là một ngôn ngữ đặc thù miền (**Compact Domain-Specific Language - DSL**) được tác giả thiết kế tinh giản. Bộ sinh mã Python trong thư mục [`as/com/as.tool/config.infrastructure.system/argen/`](../../as/com/as.tool/config.infrastructure.system/argen/) chịu trách nhiệm tự động "giải mã" các từ khóa viết tắt này để sinh ra mã C chuẩn 100% theo đặc tả AUTOSAR SWS.
 
 Bảng dưới đây tổng hợp toàn bộ 8 quy ước viết tắt và cơ chế suy diễn tự động cốt lõi của ComStack:
 
@@ -3352,20 +3408,20 @@ Bảng dưới đây tổng hợp toàn bộ 8 quy ước viết tắt và cơ c
 
 | STT | Quy Ước Viết Tắt Trong `autosar.arxml` | Module Tác Động | Thuật Toán Tự Động Sinh Mã Trong `argen/` | Đối Chiếu Chuẩn AUTOSAR SWS (Vector / EB Tresos) |
 | :---: | :--- | :---: | :--- | :--- |
-| **1** | **`TransmitNotifier="CanTp"`**<br>**`ReceivedNotifier="CanTp"`** | `CanIf` | [`GenCanIf.py: L268-L288`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L268-L288)<br>• Tự ghép chuỗi: `notifier = '%s_TxConfirmation'%(Notifier)` $\rightarrow$ `CanTp_TxConfirmation`.<br>• Gán `PduR` $\rightarrow$ `PduR_CanIfTxConfirmation`.<br>• Gán `Nobody` $\rightarrow$ con trỏ `NULL`. | Chuẩn AUTOSAR dùng Enum:<br>`CanIfTxPduUserTxConfirmationUL = CAN_TP / PDUR / CAN_NM / XCP / USER`. |
-| **2** | **Tự nhận diện CAN ID 11-bit vs 29-bit**<br>*(Chỉ cần ghi ID, không cần tag Type)* | `CanIf` | [`GenCanIf.py: L289-L292, L352-L355`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L289-L292)<br>• Nếu `Identifier > 0x7FF` $\rightarrow$ Gán `CANIF_CAN_ID_TYPE_29`.<br>• Nếu `Identifier <= 0x7FF` $\rightarrow$ Gán `CANIF_CAN_ID_TYPE_11`. | Chuẩn AUTOSAR bắt buộc khai báo tham số riêng: `CanIfTxPduCanIdType = STANDARD_CAN / EXTENDED_CAN`. |
-| **3** | **Chu kỳ định thời dạng nhân tử:**<br>`TimePeriodFactor="100"`<br>`TxMinimumDelayFactor="1"` | `COM` | [`GenCom.py: L505-L511`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511)<br>• Tự nhân với chu kỳ Task COM (10ms):<br>$100 \times 10\text{ms} = 1000\text{ms} = 1\text{s}$.<br>• Tránh hoàn toàn việc tính toán số thực float trong RTOS. | Chuẩn AUTOSAR quy định thời gian thực bằng giây (Float): `ComTxModeTimePeriod = 1.0` (s), `ComTxIPduMinimumDelayTimer = 0.01` (s). |
-| **4** | **Giám sát mất tín hiệu mạng:**<br>`FirstTimeoutFactor="100"`<br>`TimeoutFactor="100"` | `COM` | [`GenCom.py: L76-L78`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L76-L78)<br>• Công thức quy đổi: `(Factor + Period - 1) / Period`.<br>• Tự sinh Deadline Monitoring Counter cho từng Signal. | Chuẩn AUTOSAR dùng số thực giây: `ComFirstTimeout = 1.0` (s), `ComTimeout = 1.0` (s). |
-| **5** | **Tự sinh Shadow Buffer cho GroupSignal**<br>*(Nhúng `<GroupSignal>` vào `<IPdu>`)* | `COM` | [`GenCom.py: L87-L90, L417-L420`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L87-L90)<br>• Tự tính toán số byte và sinh mảng C:<br>`static uint8 <Name>_ShadowBuffer[Size];`<br>`static const uint8 <Name>_ShadowBufferMask[Size];`<br>• Tự động link mảng `ComGroupSignal_type`. | Chuẩn AUTOSAR tách rời 3 container: `ComSignalGroup`, `ComGroupSignal`, và các thẻ tham chiếu `ComGroupSignalRef` phức tạp. |
-| **6** | **Tuyến định tuyến PDU 1 dòng:**<br>`<Source Module="Com" ...>`<br>`  <Destination Module="CanIf" .../>` | `PduR` | [`GenPduR.py: L216-L285, L317-L340`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenPduR.py#L216-L285)<br>• Tự động sinh ID: `#define PDUR_ID_<PduRef>`.<br>• Tự sinh mảng `PduRDestinations[]`.<br>• Tự sinh bảng routing `PduRRoutingPaths[]`. | Chuẩn AUTOSAR đòi hỏi 4 container lồng nhau: `PduRRoutingTable` $\rightarrow$ `PduRRoutingPath` $\rightarrow$ `PduRSrcPdu` $\rightarrow$ `PduRDestPdu`. |
-| **7** | **Bộ đếm thời gian N-SDU ISO 15765-2:**<br>`BS="8" STmin="1"`<br>`Nar="100" Nbr="100" Ncr="100"` | `CanTp` | [`GenCanTp.py: L146-L205`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanTp.py#L146-L205)<br>• Đặt thẳng thuộc tính vào thẻ `<Sdu>`.<br>• `Padding="ON"` tự chuyển thành enum `CANTP_ON`.<br>• Tự sinh macro `#define CANTP_ID_<Rx/TxPduRef>`. | Chuẩn AUTOSAR chia tách thành các container: `CanTpRxNSdu`, `CanTpTxNSdu`, `CanTpRxNPdu`, `CanTpTxNPdu`, `CanTpTxFcNPdu`. |
-| **8** | **Ký tự giữ chỗ động `Max="TBD"`**<br>*(To Be Determined)* | Toàn bộ các module | [`GCF.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GCF.py) & các file `Gen*.py`<br>• Kỹ sư không cần đếm bằng tay số lượng PDU/Signal.<br>• Bộ phân tích XML tự dùng `len(list)` trên cây DOM để gán kích thước mảng C. | Trong ARXML thương mại, cấu hình công cụ đồ họa tự quản lý thuộc tính `upperMultiplicity` của container. |
+| **1** | **`TransmitNotifier="CanTp"`**<br>**`ReceivedNotifier="CanTp"`** | `CanIf` | [`GenCanIf.py: L268-L288`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L268-L288)<br>• Tự ghép chuỗi `'%s_TxConfirmation'%(Notifier)` thành `CanTp_TxConfirmation`.<br>• Gán `PduR` $\rightarrow$ `PduR_CanIfTxConfirmation`.<br>• Gán `Nobody` $\rightarrow$ con trỏ `NULL`. | Chuẩn AUTOSAR dùng Enum:<br>`CanIfTxPduUserTxConfirmationUL` chọn trong `CAN_TP / PDUR / CAN_NM / XCP / USER`. |
+| **2** | **Tự nhận diện CAN ID 11-bit vs 29-bit**<br>*(Chỉ cần ghi ID, không cần tag Type)* | `CanIf` | [`GenCanIf.py: L289-L292, L352-L355`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L289-L292)<br>• Nếu `Identifier > 0x7FF` $\rightarrow$ Gán `CANIF_CAN_ID_TYPE_29`.<br>• Nếu `Identifier <= 0x7FF` $\rightarrow$ Gán `CANIF_CAN_ID_TYPE_11`. | Chuẩn AUTOSAR bắt buộc khai báo tham số riêng: `CanIfTxPduCanIdType` là `STANDARD_CAN` hoặc `EXTENDED_CAN`. |
+| **3** | **Chu kỳ định thời dạng nhân tử:**<br>`TimePeriodFactor="100"`<br>`TxMinimumDelayFactor="1"` | `COM` | [`GenCom.py: L505-L511`](../../as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511)<br>• Tự nhân với chu kỳ Task COM (10ms):<br>$100 \times 10\text{ms} = 1000\text{ms} = 1\text{s}$.<br>• Tránh hoàn toàn việc tính toán số thực float trong RTOS. | Chuẩn AUTOSAR quy định thời gian thực bằng giây (Float): `ComTxModeTimePeriod` bằng `1.0` (s), `ComTxIPduMinimumDelayTimer` bằng `0.01` (s). |
+| **4** | **Giám sát mất tín hiệu mạng:**<br>`FirstTimeoutFactor="100"`<br>`TimeoutFactor="100"` | `COM` | [`GenCom.py: L76-L78`](../../as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L76-L78)<br>• Công thức quy đổi: `(Factor + Period - 1) / Period`.<br>• Tự sinh Deadline Monitoring Counter cho từng Signal. | Chuẩn AUTOSAR dùng số thực giây: `ComFirstTimeout` bằng `1.0` (s), `ComTimeout` bằng `1.0` (s). |
+| **5** | **Tự sinh Shadow Buffer cho GroupSignal**<br>*(Nhúng `<GroupSignal>` vào `<IPdu>`)* | `COM` | [`GenCom.py: L87-L90, L417-L420`](../../as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L87-L90)<br>• Tự tính toán số byte và sinh mảng C:<br>`static uint8 <Name>_ShadowBuffer[Size];`<br>`static const uint8 <Name>_ShadowBufferMask[Size];`<br>• Tự động link mảng `ComGroupSignal_type`. | Chuẩn AUTOSAR tách rời 3 container: `ComSignalGroup`, `ComGroupSignal`, và các thẻ tham chiếu `ComGroupSignalRef` phức tạp. |
+| **6** | **Tuyến định tuyến PDU 1 dòng:**<br>`<Source Module="Com" ...>`<br>`  <Destination Module="CanIf" .../>` | `PduR` | [`GenPduR.py: L216-L285, L317-L340`](../../as/com/as.tool/config.infrastructure.system/argen/GenPduR.py#L216-L285)<br>• Tự động sinh ID: `#define PDUR_ID_<PduRef>`.<br>• Tự sinh mảng `PduRDestinations[]`.<br>• Tự sinh bảng routing `PduRRoutingPaths[]`. | Chuẩn AUTOSAR đòi hỏi 4 container lồng nhau: `PduRRoutingTable` $\rightarrow$ `PduRRoutingPath` $\rightarrow$ `PduRSrcPdu` $\rightarrow$ `PduRDestPdu`. |
+| **7** | **Bộ đếm thời gian N-SDU ISO 15765-2:**<br>`BS="8"`, `STmin="1"`<br>`Nar="100"`, `Nbr="100"`, `Ncr="100"` | `CanTp` | [`GenCanTp.py: L146-L205`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanTp.py#L146-L205)<br>• Đặt thẳng thuộc tính vào thẻ `<Sdu>`.<br>• `Padding="ON"` tự chuyển thành enum `CANTP_ON`.<br>• Tự sinh macro `#define CANTP_ID_<Rx/TxPduRef>`. | Chuẩn AUTOSAR chia tách thành các container: `CanTpRxNSdu`, `CanTpTxNSdu`, `CanTpRxNPdu`, `CanTpTxNPdu`, `CanTpTxFcNPdu`. |
+| **8** | **Ký tự giữ chỗ động `Max="TBD"`**<br>*(To Be Determined)* | Toàn bộ các module | [`GCF.py`](../../as/com/as.tool/config.infrastructure.system/argen/GCF.py) & các file `Gen*.py`<br>• Kỹ sư không cần đếm bằng tay số lượng PDU/Signal.<br>• Bộ phân tích XML tự dùng `len(list)` trên cây DOM để gán kích thước mảng C. | Trong ARXML thương mại, cấu hình công cụ đồ họa tự quản lý thuộc tính `upperMultiplicity` của container. |
 
 ---
 
 ### 6.2 Chi Tiết Các Case Study Điển Hình Về Viết Tắt Kỹ Thuật
 
-#### Case 1: Tự sinh Callbacks và ID Prefix trong CanIf ([`GenCanIf.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L268-L288))
+#### Case 1: Tự sinh Callbacks và ID Prefix trong CanIf ([`GenCanIf.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L268-L288))
 Khi bạn viết trong ARXML:
 ```xml
 <Pdu DataLengthCode="8" Identifier="0x732" Name="P2P" TransmitNotifier="CanTp" HthRef="LS_Hth" EcuCPduRef="TxDiagP2P" />
@@ -3373,14 +3429,14 @@ Khi bạn viết trong ARXML:
 ```
 Bộ tạo mã `GenCanIf.py` kiểm tra chuỗi `TransmitNotifier`:
 1. Nếu là `"CanTp"`:
-   - Gán tiền tố định danh ID: `IdPrfix = 'CANTP_ID'` $\longrightarrow$ Tạo macro `CANTP_ID_TxDiagP2P`.
-   - Sinh tên callback: `notifier = 'CanTp_TxConfirmation'`.
+   - Gán tiền tố định danh ID: `IdPrfix` bằng `'CANTP_ID'` $\longrightarrow$ Tạo macro `CANTP_ID_TxDiagP2P`.
+   - Sinh tên callback: `notifier` bằng `'CanTp_TxConfirmation'`.
 2. Nếu là `"PduR"`:
-   - Gán tiền tố định danh ID: `IdPrfix = 'PDUR_ID2'` $\longrightarrow$ Tạo macro `PDUR_ID2_TxMsgTime`.
-   - Sinh tên callback: `notifier = 'PduR_CanIfTxConfirmation'`.
+   - Gán tiền tố định danh ID: `IdPrfix` bằng `'PDUR_ID2'` $\longrightarrow$ Tạo macro `PDUR_ID2_TxMsgTime`.
+   - Sinh tên callback: `notifier` bằng `'PduR_CanIfTxConfirmation'`.
 3. Kiểm tra độ lớn ID: `0x732 <= 0x7FF` và `0x101 <= 0x7FF` $\longrightarrow$ Tự gán `CANIF_CAN_ID_TYPE_11` mà không cần bạn phải thêm tag `<IdType>STANDARD</IdType>`.
 
-#### Case 2: Nhân tử thời gian nguyên hóa (Integer Period Factors) trong COM ([`GenCom.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511))
+#### Case 2: Nhân tử thời gian nguyên hóa (Integer Period Factors) trong COM ([`GenCom.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511))
 Trong vi điều khiển ô tô (ARM Cortex-M3 STM32F107), việc sử dụng số thực `float` trong các hàm ngắt và Task chu kỳ 10ms sẽ làm tăng kích thước mã máy và tiêu tốn nhiều chu kỳ CPU (do chip không có bộ FPU phần cứng).  
 Do đó, thay vì dùng giây dạng `float`, dự án `as` sử dụng các hệ số nhân tử nguyên (**Integer Factors**):
 - Cấu hình ARXML: `TimePeriodFactor="100"` và Task chu kỳ chạy ở tốc độ $10\text{ms}$.
@@ -3394,14 +3450,14 @@ Do đó, thay vì dùng giây dạng `float`, dự án `as` sử dụng các h�
       }
   }
   ```
-- Tại runtime trong [`Com_Sched.c: Dòng 119`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Sched.c#L119), kernel chỉ cần thực thi macro đơn giản:
+- Tại runtime trong [`Com_Sched.c: Dòng 119`](../../as/com/as.infrastructure/communication/Com/Com_Sched.c#L119), kernel chỉ cần thực thi macro đơn giản:
   ```c
   timerDec(Arc_IPdu->Com_Arc_TxIPduTimers.ComTxModeTimePeriodTimer);
   ```
   Khi bộ đếm giảm về 0, gói tin lập tức được phát đi. Cơ chế này đạt hiệu năng thời gian thực tối ưu tuyệt đối.
 
 #### Case 3: Tiền Xử Lý C-Preprocessor Trong Template ARXML Gốc
-File nguồn [`as/com/as.application/common/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/autosar.arxml) là một file **Template C-Preprocessor** chứa các nhánh rẽ điều kiện:
+File nguồn [`as/com/as.application/common/autosar.arxml`](../../as/com/as.application/common/autosar.arxml) là một file **Template C-Preprocessor** chứa các nhánh rẽ điều kiện:
 ```xml
 #ifdef USE_CANTP
 <CanTp> ... </CanTp>
@@ -3411,17 +3467,17 @@ File nguồn [`as/com/as.application/common/autosar.arxml`](file:///C:/Users/lie
 #endif
 ```
 - Khi chạy `scons -h`, trình tiền xử lý C (`gcc -E -P`) được kích hoạt trước tiên để quét qua cấu hình build của bo mạch đích (Target Board).
-- Các nhánh `#ifdef` không thỏa mãn sẽ bị cắt bỏ sạch sẽ, xuất ra file ARXML thuần túy chuẩn XML trên đĩa tại [`as/build/nt/<BOARD>/<RELEASE>/config/autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml).
+- Các nhánh `#ifdef` không thỏa mãn sẽ bị cắt bỏ sạch sẽ, xuất ra file ARXML thuần túy chuẩn XML trên đĩa tại [`as/build/nt/<BOARD>/<RELEASE>/config/autosar.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml).
 - Nhờ cơ chế này, một file template duy nhất có thể dùng chung cho cả phần cứng STM32F107 vật lý, mô phỏng QEMU LM3S, và POSIX Host mà không cần nhân bản nhiều file cấu hình cồng kềnh.
 
 #### Case 4: Thuộc Tính Giữ Chỗ Mặc Định UserNotification="CanIf_User" Và Callback Tự Định Nghĩa
-Khi kiểm tra khai báo PDU chẩn đoán trong [`autosar.arxml`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/autosar.arxml):
+Khi kiểm tra khai báo PDU chẩn đoán trong [`autosar.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml):
 ```xml
 <Pdu DataLengthCode="8" Identifier="0x732" Name="P2P" TransmitNotifier="CanTp" UserNotification="CanIf_User" HthRef="LS_Hth" EcuCPduRef="TxDiagP2P" />
 ```
 Nhiều kỹ sư sẽ thắc mắc: *Tại sao PDU này đã khai báo `TransmitNotifier="CanTp"` mà lại vẫn có thuộc tính `UserNotification="CanIf_User"`? Thuộc tính này dùng để làm gì? Liệu nó có ảnh hưởng gì tới callback `CanTp_TxConfirmation` không?*
 
-**1. Bóc Tách Bản Chất Trong Trình Sinh Mã ([`GenCanIf.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L280-L288)):**
+**1. Bóc Tách Bản Chất Trong Trình Sinh Mã ([`GenCanIf.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L280-L288)):**
 Thuộc tính `UserNotification` trong kiến trúc `as` đóng vai trò là **tiền tố (prefix) cho hàm callback người dùng tự định nghĩa (Custom User Callback)**.
 Hãy quan sát đoạn mã xử lý nhánh phát (Tx) trong `GenCanIf.py`:
 ```python
@@ -3445,7 +3501,7 @@ if(pdu.has_key('TransmitNotifier')):
         notifier = 'NULL'
         IdPrfix = 'USER_ID'
 ```
-Và đoạn mã xử lý nhánh thu (Rx) tại [`GenCanIf.py: L335-L351`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L335-L351):
+Và đoạn mã xử lý nhánh thu (Rx) tại [`GenCanIf.py: L335-L351`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L335-L351):
 ```python
 if(pdu.has_key('ReceivedNotifier')):
     ...
@@ -3456,17 +3512,17 @@ if(pdu.has_key('ReceivedNotifier')):
 ```
 
 **2. Phân Tích Logic Hoạt Động:**
-- **Khi `TransmitNotifier == "User"` (hoặc `ReceivedNotifier == "User"`):**
+- **Khi `TransmitNotifier` bằng `"User"` (hoặc `ReceivedNotifier` bằng `"User"`):**
   Bộ sinh mã sẽ sử dụng giá trị chuỗi của `UserNotification` để ghép thành tên hàm callback tương ứng:
   - Nếu `UserNotification="CanIf_User"` $\longrightarrow$ Sinh hàm callback `CanIf_UserTxConfirmation` / `CanIf_UserRxIndication`.
   - Nếu `UserNotification="CanIf_Stdio"` $\longrightarrow$ Sinh hàm callback `CanIf_StdioTxConfirmation`.
-  - Nếu `UserNotification="CanIf_OsekNm"` $\longrightarrow$ Sinh hàm callback `CanIf_OsekNmUserTxConfirmation`.
+  - Nếu thuộc tính `UserNotification` mang giá trị `"CanIf_OsekNm"` $\longrightarrow$ Sinh hàm callback `CanIf_OsekNmUserTxConfirmation`.
   Cơ chế này cho phép kỹ sư bỏ qua (bypass) toàn bộ các tầng BSW chuẩn (PduR, COM) để nhận trực tiếp dữ liệu từ CanIf vào một module C tự viết chuyên biệt (như console UART print, bootloader tool, v.v.).
-- **Khi `TransmitNotifier == "CanTp"` (hoặc `"PduR"`, `"CanNm"`, `"Xcp"`):**
+- **Khi `TransmitNotifier` bằng `"CanTp"` (hoặc `"PduR"`, `"CanNm"`, `"Xcp"`):**
   Nhánh điều kiện đầu tiên `if (pdu['TransmitNotifier'] == 'CanTp')` khớp ngay lập tức. Biến `notifier` được gán cứng thành `'CanTp_TxConfirmation'`. **Bộ sinh mã hoàn toàn phớt lờ và không hề đọc tới biến `pdu['UserNotification']`!**
 
 **3. Đối Chiếu Mã C Thực Tế Sinh Ra Trên Đĩa:**
-Kiểm tra trực tiếp trong [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: Dòng 521-544`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L521-L544):
+Kiểm tra trực tiếp trong [`as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c: Dòng 521-544`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L521-L544):
 ```c
 {
     /* .CanIfTxPduId = */ CANTP_ID_TxDiagP2P,
@@ -3525,7 +3581,7 @@ Bất kể bạn làm việc tại các hãng xe hàng đầu (VinFast, BMW, Mer
 
 ##### 1. Cơ Chế Khởi Tạo & Tuần Tự Hóa Mặc Định Của Công Cụ GUI (GUI Serialization Defaults)
 Mọi công cụ đồ họa cấu hình BSW đều tuân thủ các file định nghĩa mô hình tham số chuẩn của AUTOSAR (**BSW Parameter Definition - `*_Def.arxml`**).
-- Trong `CanIf_Def.arxml`, container `CanIfTxPduCfg` định nghĩa tham số `CanIfTxPduUserTxConfirmationName` kèm theo một giá trị mặc định (`defaultValue = "UserTxConfirmation"`).
+- Trong `CanIf_Def.arxml`, container `CanIfTxPduCfg` định nghĩa tham số `CanIfTxPduUserTxConfirmationName` kèm theo một giá trị mặc định (`defaultValue` là `"UserTxConfirmation"`).
 - Khi kỹ sư click chuột tạo một Tx PDU mới trên giao diện Vector DaVinci hay EB Tresos, GUI tự động điền sẵn các giá trị mặc định này vào form.
 - Khi kỹ sư nhấn **Save**, công cụ bắt buộc phải tuần tự hóa (serialize) toàn bộ cây đối tượng ra file XML. Ngay cả khi kỹ sư đã chọn cấu hình cho tầng trên là `CanTp` (không dùng tới tên callback tùy biến), công cụ vẫn ghi trường này vào file XML vì nó tồn tại trong cây dữ liệu của GUI.
 
@@ -3544,7 +3600,7 @@ Trong đặc tả AUTOSAR SWS, hàng trăm tham số cấu hình có tính chấ
 - **Trong tầng COM:**
   Tham số chu kỳ phát `ComTxModeTimePeriod` chỉ có hiệu lực khi chế độ phát `ComTxMode` là `PERIODIC` hoặc `MIXED`. Nếu kỹ sư đổi sang chế độ `DIRECT` (phát theo sự kiện), giá trị số của `ComTxModeTimePeriod` (ví dụ `0.1s`) **vẫn nằm nguyên trong file ARXML**. Trình sinh mã COM tự động bỏ qua nó và không sinh bộ đếm thời gian cho PDU đó.
 - **Trong tầng CanIf:**
-  Tham số `UserNotification` chỉ có hiệu lực khi `TransmitNotifier = User`. Khi đã chọn `CanTp` hay `PduR`, thuộc tính này trở thành giá trị Don't-care.
+  Tham số `UserNotification` chỉ có hiệu lực khi `TransmitNotifier` là `User`. Khi đã chọn `CanTp` hay `PduR`, thuộc tính này trở thành giá trị Don't-care.
 - **Trong tầng MCAL Can:**
   Tham số mặt nạ lọc `CanFilterMask` chỉ có hiệu lực khi bộ lọc được cấu hình kiểu `MASK`. Nếu cấu hình kiểu `RANGE` hoặc `INDEX`, giá trị Mask trong XML bị phần cứng và driver phớt lờ hoàn toàn.
 
@@ -3559,8 +3615,8 @@ Trong đặc tả AUTOSAR SWS, hàng trăm tham số cấu hình có tính chấ
 
 | Module & Ngữ Cảnh Cấu Hình | Biểu Hiện Trong File ARXML Thương Mại (Vector DaVinci / EB Tresos) | Biểu Hiện Tương Đương Trong Dự Án `Study_AUTOSAR` | Bản Chất Xử Lý Của Trình Sinh Mã (Code Generator) |
 | :--- | :--- | :--- | :--- |
-| **CanIf: User Callbacks vs Upper Layer Notification** | Thẻ `<CanIfTxPduUserTxConfirmationName>` vẫn chứa chuỗi `"MyUserTxConfirmation"` dù `<CanIfTxPduUserTxConfirmationUL>` đã chọn là `CAN_TP` hoặc `PDUR`. | Thẻ `<Pdu>` vẫn chứa `UserNotification="CanIf_User"` dù `TransmitNotifier="CanTp"` hoặc `"PduR"`. | [`GenCanIf.py: L280-L288`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L280-L288): Trình sinh mã kiểm tra chuỗi `Notifier`. Nếu khác `'User'`, nó bỏ qua biến `UserNotification` và gán thẳng con trỏ hàm chuẩn `CanTp_TxConfirmation`. File C sinh ra sạch sẽ 100%. |
-| **COM: Periodic Timers trên Event-Driven PDU** | Thẻ `<ComTxModeTimePeriod>` vẫn hiển thị giá trị `<VALUE>0.02</VALUE>` (20ms) dù `<ComTxModeMode>` đang chọn là `DIRECT` (phát tức thời khi có Signal update). | Thuộc tính `TimePeriodFactor="100"` vẫn còn trên các I-PDU có kiểu truyền `DIRECT` do copy-paste từ template. | [`GenCom.py: L505-L511`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511): Generator kiểm tra Mode truyền. Nếu không phải `PERIODIC`/`MIXED`, nó gán `TimePeriodFactor = 0` hoặc không tạo Timer task, giúp CPU không tốn bất kỳ chu kỳ nào để đếm chu kỳ ảo. |
+| **CanIf: User Callbacks vs Upper Layer Notification** | Thẻ `<CanIfTxPduUserTxConfirmationName>` vẫn chứa chuỗi `"MyUserTxConfirmation"` dù `<CanIfTxPduUserTxConfirmationUL>` đã chọn là `CAN_TP` hoặc `PDUR`. | Thẻ `<Pdu>` vẫn chứa `UserNotification="CanIf_User"` dù `TransmitNotifier="CanTp"` hoặc `"PduR"`. | [`GenCanIf.py: L280-L288`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py#L280-L288): Trình sinh mã kiểm tra chuỗi `Notifier`. Nếu khác `'User'`, nó bỏ qua biến `UserNotification` và gán thẳng con trỏ hàm chuẩn `CanTp_TxConfirmation`. File C sinh ra sạch sẽ 100%. |
+| **COM: Periodic Timers trên Event-Driven PDU** | Thẻ `<ComTxModeTimePeriod>` vẫn hiển thị giá trị `<VALUE>0.02</VALUE>` (20ms) dù `<ComTxModeMode>` đang chọn là `DIRECT` (phát tức thời khi có Signal update). | Thuộc tính `TimePeriodFactor="100"` vẫn còn trên các I-PDU có kiểu truyền `DIRECT` do copy-paste từ template. | [`GenCom.py: L505-L511`](../../as/com/as.tool/config.infrastructure.system/argen/GenCom.py#L505-L511): Generator kiểm tra Mode truyền. Nếu không phải `PERIODIC`/`MIXED`, nó gán `TimePeriodFactor = 0` hoặc không tạo Timer task, giúp CPU không tốn bất kỳ chu kỳ nào để đếm chu kỳ ảo. |
 | **NvM / Memory: Redundant Block Configuration** | Thẻ `<NvMBlockUseSyncMechanism>true</NvMBlockUseSyncMechanism>` vẫn còn trong cấu hình Block NvM dù kiểu thiết bị lưu trữ bên dưới là Internal Flash ROM (không hỗ trợ RAM mirror). | Thẻ cấu hình phân vùng bộ nhớ Flash chứa các tham số Sector Size dư thừa của dòng chip cũ khi porting từ POSIX sang STM32. | Trình sinh mã `GenNvM.py` / `GenFee.py` dựa trên bảng cấu hình Device Driver thực tế để quyết định có sinh RAM Mirror buffer hay không, loại bỏ toàn bộ dữ liệu thừa. |
 
 ---
@@ -3585,9 +3641,9 @@ Trình sinh mã BSW không bao giờ hoạt động như một công cụ copy d
 > Khi bạn mở một file ARXML trong bất kỳ dự án xe hơi nào và bắt gặp những tham số kỳ lạ, mâu thuẫn hoặc có vẻ dư thừa, **đừng vội hoang mang hay kết luận hệ thống bị lỗi!**
 > 
 > Hãy luôn ghi nhớ quy tắc thẩm định bằng chứng bất biến:
-> 1. **Bước 1 — Soi logic Trình Sinh Mã:** Mở script tạo mã (như [`GenCanIf.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py)) xem tham số đó có được thuật toán đọc vào và xử lý hay không.
-> 2. **Bước 2 — Thẩm định Mã C Trên Đĩa:** Mở trực tiếp file mã C sinh ra tương ứng (như [`CanIf_Cfg.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c)) xem trường đó có xuất hiện trong struct cấu hình hay không.
-> 3. **Bước 3 — Kiểm tra Tầng Runtime:** Mở file thực thi C BSW (như [`CanIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c)) xem các con trỏ hàm và biến runtime được điều phối như thế nào.
+> 1. **Bước 1 — Soi logic Trình Sinh Mã:** Mở script tạo mã (như [`GenCanIf.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenCanIf.py)) xem tham số đó có được thuật toán đọc vào và xử lý hay không.
+> 2. **Bước 2 — Thẩm định Mã C Trên Đĩa:** Mở trực tiếp file mã C sinh ra tương ứng (như [`CanIf_Cfg.c`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c)) xem trường đó có xuất hiện trong struct cấu hình hay không.
+> 3. **Bước 3 — Kiểm tra Tầng Runtime:** Mở file thực thi C BSW (như [`CanIf.c`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c)) xem các con trỏ hàm và biến runtime được điều phối như thế nào.
 > 
 > Nếu mã C sinh ra không chứa trường đó hoặc trỏ thẳng vào handler chuẩn mực, thì thuộc tính trong ARXML đó là một **"Don't-Care Attribute" hoàn toàn vô hại**!
 

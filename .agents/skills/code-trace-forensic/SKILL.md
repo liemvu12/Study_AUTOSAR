@@ -79,6 +79,7 @@ Không bao giờ kết luận một chức năng đang chạy chỉ vì hàm đ�
 6. **Timer nào kích hoạt?** (Hardware Timer, Software Timer chu kỳ bao nhiêu ms?).
 7. **Event nào kích hoạt?** (Interrupt flag, Semaphore, Queue message?).
 8. **Build flag nào ảnh hưởng?** (`#ifdef`, `#if defined`, CMakeLists, Makefile, SCons).
+9. **Có chuyển trạng thái / điều phối ẩn (`Ctrl + Shift + F` Blind Spot) không?** Nếu một trạng thái, nhánh `case`, hoặc hàm **không thể `Ctrl + Shift + F` ra điểm gán/điểm gọi tường minh** (do tăng chỉ số enum `State++`, macro ghép token `##`, bảng con trỏ hàm/callback, hoặc cờ bitmask), **BẮT BUỘC** truy tìm và ghi chú rõ trong báo cáo: file, hàm, số dòng, cơ chế gián tiếp và trạng thái tiền đề (kèm thứ tự enum/bảng ánh xạ chứng minh).
 
 ### 7. CHECK NEGATIVE EVIDENCE (Tìm Kiếm Bằng Chứng Phủ Định)
 Trước khi chốt bất kỳ kết luận nào, phải chủ động cố gắng **chứng minh kết luận đó là SAI** bằng cách rà soát:

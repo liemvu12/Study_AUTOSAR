@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Developer đến Quality / Technical Project Lead)  
 > **Tiêu chuẩn tham chiếu:** Automotive SPICE (ASPICE) PAM v3.1 / v4.0, VDA Scope, HIS Scope, ISO/IEC 330xx  
-> **Bằng chứng quy trình & kỹ nghệ trong kho `as`:** [`rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md), [`task_fix/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md), [`CanTp.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41), [`building.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), [`as.one.py/pyas/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas)  
-> **Vị trí tài liệu:** [`docs/theory/09_ASPICE_VModel_Process.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/09_ASPICE_VModel_Process.md)  
+> **Bằng chứng quy trình & kỹ nghệ trong kho `as`:** [`rule.md`](../../docs/hands_on_tasks/task_fix/rule.md), [`task_fix/`](../../docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md), [`CanTp.c`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41), [`building.py`](../../as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), [`as.one.py/pyas/`](../../as/com/as.tool/as.one.py/pyas)  
+> **Vị trí tài liệu:** [`docs/theory/09_ASPICE_VModel_Process.md`](../../docs/theory/09_ASPICE_VModel_Process.md)  
 
 ---
 
@@ -18,7 +18,7 @@
 6. [Hệ Sinh Thái Công Cụ Kỹ Nghệ Ô Tô (Tools Ecosystem)](#6-tools-ecosystem)
 7. [Kỹ Sư BSW Trong Bối Cảnh Đánh Giá ASPICE (BSW Engineer in ASPICE Context)](#7-bsw-engineer-trong-aspice-context)
    - [7.1 Ma Trận Sản Phẩm Bàn Giao Cốt Tử Của Kỹ Sư BSW Khi Đi Audit (SWE.2, SWE.3, SWE.5)](#71-ma-trận-sản-phẩm-bàn-giao-cốt-tử-của-kỹ-sư-bsw-khi-đi-audit-swe2-swe3-swe5)
-8. [Bộ 20 Câu Hỏi Phỏng Vấn Thực Chiến Về ASPICE & Quy Trình Kỹ Nghệ Ô Tô](#8-interview-qa--20-câu-hỏi-về-aspice--quy-trình)
+8. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về ASPICE & Quy Trình (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang)](#8-bộ-câu-hỏi-phỏng-vấn-thực-chiến-về-aspice--quy-trình-góc-nhìn-senior-vn-hỏi-dân-nhúng--rtos--linux-chuyển-sang)
 
 ---
 
@@ -87,20 +87,20 @@ Traceability phải là **Bidirectional** (Hai chiều: Forward và Backward).
 1. **System Requirement (SYS-REQ-001):** "BMS shall report SoC (State of Charge) every 100ms via CAN."
 2. **Software Requirement (SWE-REQ-005):** "BMS_Runnable shall execute every 100ms and call SoC calculation module." *(Link tới SYS-REQ-001)*
 3. **Software Architecture (SWAD-010):** Interface tính SoC qua RTE và COM được định nghĩa *(Link tới SWE-REQ-005)*
-4. **Code:** Runnable ứng dụng đọc/tính SoC và gọi `Com_SendSignal(...)` *(tham khảo demo chu kỳ 20ms tại [`app.c: L573-L603`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L573-L603))*.
+4. **Code:** Runnable ứng dụng đọc/tính SoC và gọi `Com_SendSignal(...)` *(tham khảo demo chu kỳ 20ms tại [`app.c: L573-L603`](../../as/release/ascore/app/app.c#L573-L603))*.
 5. **Unit Test (SWE.4):** `TC_SoC_001` test hàm tính SoC đúng công thức *(Link tới SWAD/SWDD)*.
 6. **Software Qualification Test (SWE.6):** `TC_BMS_001` chạy trên target/HIL, đo chu kỳ khung CAN trên bus *(Link tới SWE-REQ-005)*.
 
 **Ví dụ 2 — Truy xuất nguồn gốc ngay trong kho mã nguồn `as` (`@req` tags & `task_fix/`):**
-* **Truy vết ngược tới đặc tả AUTOSAR (`@req` trong BSW C):** Các module ArcCore trong `as` gắn thẻ `@req` ngay đầu file và cạnh từng dòng logic để công cụ trích xuất ma trận SWE.3 $\leftrightarrow$ SWS, ví dụ tại [`CanTp.c: L29-L41`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41):
+* **Truy vết ngược tới đặc tả AUTOSAR (`@req` trong BSW C):** Các module ArcCore trong `as` gắn thẻ `@req` ngay đầu file và cạnh từng dòng logic để công cụ trích xuất ma trận SWE.3 $\leftrightarrow$ SWS, ví dụ tại [`CanTp.c: L29-L41`](../../as/com/as.infrastructure/communication/CanTp/CanTp.c#L29-L41):
   ```c
   /** @req CANTP001 */
   /** @req CANTP019 */
   /** @req CANTP020 */
   /** @req CANTP156.Partially */
   ```
-  và trong [`SD.c: L17-L28`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/SD/SD.c#L17-L28): `/** @req 4.2.2/SWS_SD_00001 Sd_Lcfg.c and Sd_PBcfg.c is generated */`, hay [`EcuM.c: L248`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c#L248): `StartOS(appMode); /** @req EcuM2141 */`.
-* **Truy vết thay đổi kiến trúc trong dự án (`SUP.8` / `SUP.9` / `SWE.3`):** Gói vá [`09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md) lưu đầy đủ chuỗi bằng chứng: Yêu cầu chuẩn mực [`rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md) $\rightarrow$ Snapshot `src_before/` vs `src_after/` + `fix.diff` $\rightarrow$ bằng chứng liên kết nhị phân trong [`stm32f107vc.map: L4725-L4730`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730).
+  và trong [`SD.c: L17-L28`](../../as/com/as.infrastructure/communication/SD/SD.c#L17-L28): `/** @req 4.2.2/SWS_SD_00001 Sd_Lcfg.c and Sd_PBcfg.c is generated */`, hay [`EcuM.c: L248`](../../as/com/as.infrastructure/system/EcuM/EcuM.c#L248): `StartOS(appMode); /** @req EcuM2141 */`.
+* **Truy vết thay đổi kiến trúc trong dự án (`SUP.8` / `SUP.9` / `SWE.3`):** Gói vá [`09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/`](../../docs/hands_on_tasks/task_fix/09_task_4_1_stm32f107_pure_autosar_mcal_fls_ram_execution/README.md) lưu đầy đủ chuỗi bằng chứng: Yêu cầu chuẩn mực [`rule.md`](../../docs/hands_on_tasks/task_fix/rule.md) $\rightarrow$ Snapshot `src_before/` vs `src_after/` + `fix.diff` $\rightarrow$ bằng chứng liên kết nhị phân trong [`stm32f107vc.map: L4725-L4730`](../../as/build/nt/stm32f107vc/ascore/stm32f107vc.map#L4725-L4730).
 
 ### Tools sử dụng:
 - **Polarion ALM, IBM DOORS, codeBeamer:** Phổ biến nhất trong Automotive, tự động link và tạo Traceability Matrix, cảnh báo khi có Broken Link.
@@ -210,51 +210,101 @@ Khi đối diện với chuyên gia đánh giá độc lập (ASPICE Lead Assess
 ### 7.2 Đối Chiếu Công Cụ & Bằng Chứng Quy Trình Thực Tế Trong Kho `as` (`SUP.8`, `SWE.3`, `SWE.5`)
 
 Dù `as` là dự án mã nguồn mở nghiên cứu (chưa có Polarion/DOORS hay báo cáo VectorCAST/QAC thương mại), hệ thống vẫn hiện thực hóa các cơ chế cốt lõi tương đương trong quy trình kỹ nghệ:
-1. **Kiểm soát cấu hình sinh mã xác định (`SUP.8` — Configuration Management):** Tại [`building.py: L1326-L1344`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), công cụ tính mã băm `SHA256(glob.glob('%s/*xml'%(cfgdir)))` lưu vào `config.done` để bảo đảm sinh mã C từ ARXML luôn có tính tái lập (*Reproducible Build*).
-2. **Kiểm thử tích hợp/hệ thống bằng Python Test Harness (`SWE.5` / `SWE.6`):** Thư mục [`as/com/as.tool/as.one.py/pyas/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/as.one.py/pyas) cung cấp bộ thư viện Python (`can.py`, `cantp.py`, `dcm.py`, `doip.py`, `flashloader.py`, `xcp.py`, `lin.py`) đóng vai trò tương đương Restbus/Diagnostic Tester để kiểm thử luồng `CanTp` $\rightarrow$ `Dcm` $\rightarrow$ `Fbl` trên QEMU hoặc phần cứng thật.
-3. **Quy chuẩn Review kiến trúc & phân vùng sửa mã (`SUP.1` / `SWE.3`):** Tài liệu [`docs/hands_on_tasks/task_fix/rule.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/hands_on_tasks/task_fix/rule.md) quy định rõ ranh giới vùng được phép sửa đổi, cấm sửa tay vào Generated Code, và lưu vết từng bản vá trong `task_fix/` (`src_before`, `src_after`, `fix.diff`).
+1. **Kiểm soát cấu hình sinh mã xác định (`SUP.8` — Configuration Management):** Tại [`building.py: L1326-L1344`](../../as/com/as.tool/config.infrastructure.system/building.py#L1326-L1344), công cụ tính mã băm `SHA256(glob.glob('%s/*xml'%(cfgdir)))` lưu vào `config.done` để bảo đảm sinh mã C từ ARXML luôn có tính tái lập (*Reproducible Build*).
+2. **Kiểm thử tích hợp/hệ thống bằng Python Test Harness (`SWE.5` / `SWE.6`):** Thư mục [`as/com/as.tool/as.one.py/pyas/`](../../as/com/as.tool/as.one.py/pyas) cung cấp bộ thư viện Python (`can.py`, `cantp.py`, `dcm.py`, `doip.py`, `flashloader.py`, `xcp.py`, `lin.py`) đóng vai trò tương đương Restbus/Diagnostic Tester để kiểm thử luồng `CanTp` $\rightarrow$ `Dcm` $\rightarrow$ `Fbl` trên QEMU hoặc phần cứng thật.
+3. **Quy chuẩn Review kiến trúc & phân vùng sửa mã (`SUP.1` / `SWE.3`):** Tài liệu [`docs/hands_on_tasks/task_fix/rule.md`](../../docs/hands_on_tasks/task_fix/rule.md) quy định rõ ranh giới vùng được phép sửa đổi, cấm sửa tay vào Generated Code, và lưu vết từng bản vá trong `task_fix/` (`src_before`, `src_after`, `fix.diff`).
 
 ---
 
-## 8. Interview Q&A — 20 câu hỏi về ASPICE & Quy trình
+## 8. Bộ Câu Hỏi Phỏng Vấn Thực Chiến Về ASPICE & Quy Trình (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang)
 
-1. **Câu 1: ASPICE là gì và tại sao OEM lại yêu cầu nó?**
-   *Đáp:* ASPICE là tiêu chuẩn đánh giá năng lực quy trình phát triển phần mềm ô tô. OEM yêu cầu vì nó đảm bảo chất lượng, giảm rủi ro lỗi safety-critical, và đảm bảo mọi yêu cầu đều được traceability rõ ràng.
-2. **Câu 2: V-Model có ưu điểm gì so với Agile trong ngành ô tô?**
-   *Đáp:* V-Model nhấn mạnh vào thiết kế chi tiết, tài liệu rõ ràng và các mức kiểm thử đối xứng, phù hợp với các hệ thống yêu cầu an toàn cao (ISO 26262). Agile thường thiếu tài liệu và traceability ở giai đoạn đầu. Hiện nay người ta kết hợp Agile trong ASPICE (Agile SPICE).
-3. **Câu 3: Giải thích Traceability là gì?**
-   *Đáp:* Là khả năng truy xuất nguồn gốc của một hạng mục từ trên xuống dưới (Requirement -> Design -> Code -> Test) và ngược lại, đảm bảo tính đầy đủ và không thừa.
-4. **Câu 4: ASPICE Level 2 khác Level 1 ở điểm nào?**
-   *Đáp:* Level 1 chỉ là làm được việc (Performed). Level 2 là có quy trình được quản lý (Managed): có kế hoạch, được review, quản lý version, cấu hình (Configuration Management) và tài liệu đầy đủ.
-5. **Câu 5: SWE.4 (Unit Test) và SWE.5 (Integration Test) khác nhau thế nào?**
-   *Đáp:* UT kiểm tra riêng lẻ từng function/file C, dùng mock/stub. IT kiểm tra giao tiếp (interfaces) giữa các file/module C với nhau.
-6. **Câu 6: Bạn xử lý thế nào nếu mã nguồn (code) vi phạm quy tắc MISRA C?**
-   *Đáp:* Nếu sửa được để tuân thủ thì sửa. Nếu bắt buộc phải vi phạm (ví dụ do tối ưu phần cứng), phải viết Deviation Record ghi rõ lý do và chứng minh nó an toàn.
-7. **Câu 7: MC/DC coverage là gì? Khi nào cần dùng?**
-   *Đáp:* Modified Condition/Decision Coverage. Đảm bảo mỗi điều kiện trong một câu lệnh if đều độc lập ảnh hưởng đến kết quả cuối cùng. Bắt buộc cho chuẩn ASIL C và ASIL D.
-8. **Câu 8: Sự khác biệt giữa System Requirement và Software Requirement?**
-   *Đáp:* System Req mô tả chức năng của cả hệ thống (gồm cả HW, SW, Cơ khí), ví dụ "Hệ thống phanh phải dừng xe trong 3s". Software Req lấy từ System Req phân bổ cho phần mềm: "Phần mềm phải kích hoạt van PWM 50% trong 50ms khi nhận tín hiệu phanh".
-9. **Câu 9: Công cụ nào bạn từng dùng để quản lý Requirements?**
-   *Đáp:* Polarion, DOORS, hoặc JIRA tùy dự án. (Cần mô tả cách bạn tạo link giữa yêu cầu và code).
-10. **Câu 10: Nếu khách hàng thay đổi yêu cầu ở giữa dự án, quy trình ASPICE xử lý thế nào?**
-    *Đáp:* Thực hiện Change Management. Phân tích tác động (Impact Analysis) dựa vào Traceability để biết những design, code, và test case nào bị ảnh hưởng. Sau đó cập nhật từ trên xuống dưới.
-11. **Câu 11: Base Practice và Generic Practice trong ASPICE là gì?**
-    *Đáp:* Base Practice là các hoạt động đặc thù của 1 process (ví dụ SWE.3 phải tạo design). Generic Practice là các hoạt động quản lý áp dụng cho mọi process (ví dụ lập kế hoạch, review tài liệu).
-12. **Câu 12: Review Checklist là gì và tại sao quan trọng?**
-    *Đáp:* Là danh sách các tiêu chí dùng khi review code/design. Nó đảm bảo mọi người review theo cùng một chuẩn mực và không bỏ sót các lỗi thường gặp.
-13. **Câu 13: Khi chạy Unit Test, Stub và Mock khác nhau thế nào?**
-    *Đáp:* Stub là hàm giả lập trả về giá trị cứng (hardcoded). Mock thông minh hơn, kiểm tra xem hàm đó có được gọi đúng số lần, đúng tham số truyền vào hay không.
-14. **Câu 14: Biểu hiện của một dự án trượt ASPICE Level 2?**
-    *Đáp:* Thiếu Traceability, code được viết mà không có design, thay đổi code không được quản lý qua hệ thống version control, không có biên bản review (Review records).
-15. **Câu 15: Configuration Management (SUP.8) áp dụng cho Code hay cả Tài liệu?**
-    *Đáp:* Cả hai. Mọi work product (Requirements, Design, Code, Test Scripts) đều phải được đưa vào hệ thống quản lý cấu hình (Git/SVN/Polarion) để kiểm soát phiên bản.
-16. **Câu 16: Hardware-in-the-Loop (HiL) nằm ở bước nào trong V-Model?**
-    *Đáp:* Nằm bên nhánh phải, thường dùng ở bước System Test (SYS.4/SYS.5) hoặc Software Qualification Test (SWE.6).
-17. **Câu 17: Ai là người chịu trách nhiệm cho SWE.3?**
-    *Đáp:* Kỹ sư phần mềm (Software Developer/BSW Engineer). Họ nhận SWAD và tạo ra Software Detailed Design (SwDD) cùng với Source code.
-18. **Câu 18: Sự khác nhau giữa Verification và Validation?**
-    *Đáp:* Verification (Xác minh): Đảm bảo làm sản phẩm đúng quy trình, đúng tài liệu (Did we build the product right?). Validation (Xác thực): Đảm bảo sản phẩm đáp ứng đúng nhu cầu thực tế của khách hàng (Did we build the right product?).
-19. **Câu 19: Làm sao bạn chứng minh với Assessor (Người đánh giá) là bạn đã làm Unit Test đúng cách?**
-    *Đáp:* Show tài liệu Unit Test Specification có link tới SwDD. Show file test scripts, Test Report với kết quả PASSED. Show Code Coverage Report (đạt 100% Statement/Branch). Show Review Record của Unit test.
-20. **Câu 20: CI/CD (Continuous Integration / Continuous Deployment) hỗ trợ ASPICE như thế nào?**
-    *Đáp:* CI/CD tự động hóa việc build, chạy MISRA, chạy Unit Test và tạo report mỗi khi có người push code. Giúp phát hiện lỗi sớm và đảm bảo SUP.8 (Configuration Management) luôn có build artifact chuẩn.
+> **Bối cảnh buổi phỏng vấn:** Dân làm nhúng/Linux thường quen kiểu "nhận task trên Jira -> code -> tạo Pull Request -> merge -> chạy test là xong", nên lúc mới vào dự án ô tô hay bị sốc vì giấy tờ, link yêu cầu và review. Anh Senior sẽ hỏi để xem bạn có hiểu **tại sao phải làm vậy** và **cách làm việc đúng bài khi đi audit ASPICE** hay không.
+
+---
+
+### Vòng 1: Làm Quen Với Tư Duy V-Model & Truy Xuất Nguồn Gốc
+
+**Câu 1 (Senior hỏi):** *"Làm dự án ngoài dùng Agile/Scrum chạy sprint cho nhanh, sao vào làm phần mềm ô tô khách hàng (OEM) cứ bắt theo V-Model với ASPICE nhiều thủ tục thế?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Agile tối ưu cho việc ra tính năng nhanh và thay đổi liên tục, nhưng điểm yếu là dễ thiếu tài liệu thiết kế chi tiết và bằng chứng kiểm thử ở giai đoạn đầu.
+  * Phần mềm ô tô liên quan trực tiếp tới tính mạng và bảo hành hàng triệu xe nhiều năm. Mô hình chữ V và ASPICE ép mọi dòng code đều phải bám sát yêu cầu ban đầu (*Requirement*), có thiết kế trước khi code và có tầng kiểm thử đối xứng tương ứng (Unit Test đối xứng thiết kế chi tiết, Integration Test đối xứng kiến trúc). Thực tế hiện nay nhiều dự án vẫn chạy sprint kiểu Agile nhưng phải giữ đủ đầu ra tài liệu và truy xuất nguồn gốc theo chuẩn ASPICE.
+
+**Câu 2 (Senior hỏi):** *"Trong dự án hay nghe nói 'Traceability hai chiều' (truy xuất nguồn gốc), thực tế hằng ngày một kỹ sư viết code hay cấu hình BSW sẽ làm gì cho cái chữ đó?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Hiểu đơn giản là **không viết code thừa và không bỏ sót yêu cầu**: mỗi khối yêu cầu (*Requirement*) trên DOORS/Polarion/Jira đều phải link xuống đúng mục trong tài liệu thiết kế, hàm C/cấu hình ARXML tương ứng, và test case kiểm chứng nó.
+  * Khi viết code xong, trong commit Git hoặc trên công cụ quản lý phải gắn đúng mã ID yêu cầu; khi review/audit, người đánh giá bấm từ yêu cầu đi xuôi xuống tới kết quả test PASSED là thấy đủ, hoặc bấm ngược từ một dòng code lên phải biết nó làm cho yêu cầu nào của khách hàng.
+
+**Câu 3 (Senior hỏi):** *"Công ty bảo đang làm theo ASPICE Level 2 (khác gì Level 1), vậy khi sếp giao việc cho em dưới góc độ Level 2 thì đầu vào – đầu ra của em khác gì hồi làm tự do?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Level 1 chỉ cần "làm ra được sản phẩm chạy được" (*Performed*).
+  * Lên Level 2 (*Managed*), ngoài việc code chạy đúng, toàn bộ quá trình phải có kế hoạch, ước lượng thời gian, quản lý phiên bản chặt chẽ (Git/SVN cho cả code lẫn tài liệu — SUP.8) và **phải có biên bản review** (*Review Record*) xác nhận trước khi chốt bản. Nghĩa là code chạy ngon nhưng không có design, không có review log thì vẫn trượt Level 2.
+
+---
+
+### Vòng 2: Kiểm Thử, Review Code & Xử Lý Thay Đổi Thực Tế
+
+**Câu 4 (Senior hỏi):** *"Trong nhánh phải chữ V hay phân biệt Unit Test (SWE.4) và Integration Test (SWE.5). Em phân biệt giúp anh hai bước này khác nhau chỗ nào, và khi test Unit Test thì `Stub` khác `Mock` ra sao?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Unit Test (SWE.4):** Kiểm tra riêng lẻ một hàm hoặc một module nhỏ bằng cách cô lập hoàn toàn các module xung quanh, nhằm bắt lỗi logic bên trong từng nhánh `if/else`, biên mảng.
+  * **Integration Test (SWE.5):** Ghép nhiều module lại (ví dụ RTE + COM + PduR hoặc giữa các file BSW) để kiểm tra giao tiếp, thứ tự gọi hàm, định dạng dữ liệu và timing giữa chúng có khớp thiết kế kiến trúc không.
+  * Khi làm Unit Test, **`Stub`** là hàm giả chỉ trả về một giá trị cố định để code chạy qua được; còn **`Mock`** thông minh hơn, ngoài việc trả giá trị còn ghi nhận để kiểm tra xem hàm dưới có được gọi đúng số lần và đúng tham số kỳ vọng hay không.
+
+**Câu 5 (Senior hỏi):** *"Đang làm giữa dự án thì khách hàng đổi yêu cầu (Change Request), ví dụ đổi chu kỳ gửi một gói tin CAN từ 20ms xuống 10ms. Theo quy trình ASPICE em sẽ làm thế nào, có vào sửa thẳng code rồi push luôn không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Tuyệt đối không sửa thẳng vào code trước. Phải đi qua bước quản lý thay đổi: thực hiện *phân tích tác động* (Impact Analysis) dựa vào bảng truy xuất nguồn gốc xem thay đổi chu kỳ 10ms này ảnh hưởng tới phần mềm nào (tải CPU của Task, timeout bên nhận, thiết kế chi tiết, kịch bản test).
+  * Sau khi được duyệt tác động mới cập nhật tuần tự từ yêu cầu -> thiết kế/ARXML -> code/cấu hình -> chạy lại các test case bị ảnh hưởng rồi mới đóng phiếu.
+
+**Câu 6 (Senior hỏi):** *"Hồi làm Linux/embedded em đẩy code lên Git có CI tự build là thấy ổn. Lên dự án ô tô, làm sao kết hợp CI/CD để hỗ trợ mấy ông làm quy trình ASPICE đỡ cực?"*
+* **Gợi ý trả lời ghi điểm:**
+  * CI/CD là trợ thủ đắc lực để đáp ứng ASPICE một cách tự động: mỗi khi dev tạo Pull Request, pipeline tự động biên dịch lại toàn bộ, chạy kiểm tra tĩnh MISRA-C, chạy Unit Test và tự xuất ra các báo cáo *Code Coverage*, *Build Artifact* lưu kèm mã commit. Nhờ vậy bằng chứng kiểm thử và quản lý cấu hình (SUP.8) luôn đồng nhất theo thời gian thực, tránh cảnh sát ngày audit mới đi gom file báo cáo bằng tay.
+
+---
+
+### Vòng 3: Đối Mặt Với Assessor (Người Đánh Giá Audit)
+
+**Câu 7 (Senior hỏi):** *"Giả sử ngày mai có chuyên gia đánh giá (Assessor) ngồi ngay cạnh hỏi: 'Làm sao tôi tin là cậu đã làm Unit Test cho module này đàng hoàng chứ không chỉ báo cáo miệng?', em mở những thứ gì cho họ xem?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Mở đúng bộ bằng chứng khép kín:
+    1. Tài liệu thiết kế chi tiết (SwDD) và bản đặc tả test (Unit Test Specification) có gắn link ID nối tới nhau.
+    2. Mã nguồn test script thật (được quản lý version trên Git cùng nhánh với code sản phẩm).
+    3. Báo cáo kết quả chạy test (`PASSED`) kèm báo cáo độ phủ code (Code Coverage đạt chỉ tiêu Statement/Branch/MC/DC tùy mức ASIL).
+    4. Biên bản review (Review Checklist/Record) chứng minh có người thứ hai kiểm tra lại bộ test đó chứ không phải tự viết tự chấm.
+
+**Câu 8 (Senior hỏi):** *"Nếu lỡ thấy code có một đoạn vi phạm rule MISRA-C mà sửa theo rule thì lại chậm hoặc không truy cập được phần cứng, em xử lý thế nào để vừa chạy được vừa không bị đánh trượt quy trình?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không tự ý tắt cảnh báo compiler rồi im lặng cho qua. Ta lập một **Deviation Record** (hồ sơ ngoại lệ) gắn tại đúng dòng/module đó, ghi rõ: vi phạm rule nào, tại sao bắt buộc phải giữ (ví dụ tối ưu ngắt hoặc ép kiểu địa chỉ thanh ghi phần cứng), rủi ro tiềm ẩn là gì và đã có biện pháp kiểm soát bù đắp nào (review kép, test biên). Hồ sơ này phải được Technical Lead / Safety Manager ký duyệt.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Phân Tách Yêu Cầu, Kiến Trúc & Các Mức Kiểm Thử Chữ V
+
+**Câu 9 (Senior hỏi):** *"Trong quy trình chữ V hay nhắc cặp từ **Verification** và **Validation**. Nếu giải thích ngắn gọn cho đồng nghiệp mới vào nghề bằng một ví dụ trên xe ô tô, em phân biệt hai chữ này thế nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Verification (Xác minh — *"Did we build the product right?"*):** Kiểm tra xem mình có làm đúng theo thiết kế và yêu cầu viết trên giấy hay không (ví dụ: yêu cầu ghi *phát CAN mỗi 10ms* -> test thấy đúng 10ms là đạt Verification).
+  * **Validation (Xác thực — *"Did we build the right product?"*):** Kiểm tra trên xe thật xem sản phẩm có giải quyết đúng nhu cầu thực tế của người lái và môi trường hay không (ví dụ: đúng 10ms nhưng chạy thực tế trên đường xóc xe vẫn bị giật thì vẫn trượt Validation).
+
+**Câu 10 (Senior hỏi):** *"Ở dự án ô tô hay chia ra **System Requirement** và **Software Requirement**. Một kỹ sư phần mềm như em cần đọc kỹ điểm khác biệt nào để không làm sai phạm vi?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **System Requirement** mô tả hành vi chung của cả hệ thống gồm phần cứng, cơ khí và phần mềm (ví dụ: *"Khi tài xế đạp phanh, xe phải dừng trong 3 giây"*).
+  * **Software Requirement** là phần đã được chắt lọc riêng cho vi điều khiển và code (ví dụ: *"Khi chân ADC báo mức > 2.5V, phần mềm phải xuất xung PWM 50% ra chân van trong vòng 10ms"*). Kỹ sư phần mềm chỉ thiết kế, viết code và kiểm chứng dựa trên Software Requirement đã phân bổ rõ ràng.
+
+**Câu 11 (Senior hỏi):** *"Trong ASPICE, anh thấy hay tách **SWE.2 (Software Architecture Design)** và **SWE.3 (Software Detailed Design)**. Làm dự án thường em viết một file README thiết kế là xong, sao ở đây phải tách làm 2 cấp?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **SWE.2 (Kiến trúc tổng thể):** Nhìn ở tầm vĩ mô — hệ thống chia thành những SWC/BSW nào, giao tiếp qua cổng/interface nào, phân bổ vào Task/Core nào và ngân sách RAM/CPU ra sao.
+  * **SWE.3 (Thiết kế chi tiết):** Đi sâu vào bên trong từng module/hàm C cụ thể — cấu trúc dữ liệu, máy trạng thái (`switch-case`), lưu đồ thuật toán từng hàm. Tách như vậy giúp tách biệt trách nhiệm giữa System/BSW Architect và từng lập trình viên phát triển module.
+
+**Câu 12 (Senior hỏi):** *"Khi nghe đánh giá viên nói dự án này đạt **Base Practice** nhưng lại trượt **Generic Practice** của ASPICE, em hiểu cụ thể đội mình đang làm tốt cái gì và thiếu cái gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **Base Practice** là công việc chuyên môn đặc thù của từng bước (ví dụ SWE.3 viết thiết kế chi tiết và code; SWE.4 chạy Unit Test). Đạt Base Practice nghĩa là anh em kỹ thuật có làm đúng chuyên môn.
+  * **Generic Practice** là kỷ luật quản lý áp dụng cho mọi bước (lập kế hoạch, phân công người chịu trách nhiệm, quản lý phiên bản, kiểm tra chất lượng review). Trượt Generic Practice nghĩa là làm kỹ thuật thì có làm, nhưng thiếu kế hoạch, không lưu vết phiên bản hoặc làm xong không có ai review độc lập.
+
+**Câu 13 (Senior hỏi):** *"Ở nhánh phải chữ V có 3 môi trường test hay gọi là **MiL**, **SiL** và **HiL**. Dưới góc nhìn kỹ sư nhúng, khi nào em chạy **SiL** trên PC và khi nào bắt buộc phải lên bàn **HiL**?"*
+* **Gợi ý trả lời ghi điểm:**
+  * **MiL (Model-in-the-Loop):** Chạy mô hình thuật toán (như Simulink) để kiểm chứng logic toán học thuần túy.
+  * **SiL (Software-in-the-Loop):** Biên dịch code C thật chạy trên PC ảo hóa — cực nhanh để test hàng nghìn ca logic BSW/SWC trên CI mỗi đêm mà không cần mạch thật.
+  * **HiL (Hardware-in-the-Loop):** Nạp firmware lên **ECU phần cứng thật**, nối vào tủ giả lập cảm biến/tải/CAN thật — bắt buộc phải chạy để kiểm tra ngắt phần cứng, độ trễ thời gian thực, sụt áp nguồn và phản ứng khi đứt dây vật lý.
+
+**Câu 14 (Senior hỏi):** *"Nhiều bạn mới vào hay hỏi: 'Code em viết chạy pass hết rồi, em tự tick vào Review Checklist luôn cho nhanh được không?'. Tại sao quy trình ASPICE lại cấm tuyệt đối việc tự review bài của mình?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Người viết code luôn có **thiên kiến xác nhận (confirmation bias)**: nếu hiểu sai yêu cầu ngay từ đầu thì cả code lẫn bộ test tự viết đều sai giống hệt nhau, tự kiểm tra sẽ không bao giờ nhìn ra.
+  * ASPICE bắt buộc **Independent Peer Review** (có kỹ sư khác đọc chéo theo Checklist thống nhất) để lôi ra sớm các lỗi hiểu nhầm yêu cầu, lỗi biên mảng, race condition hoặc vi phạm thiết kế trước khi đưa lên xe thật tốn kém gấp nhiều lần.

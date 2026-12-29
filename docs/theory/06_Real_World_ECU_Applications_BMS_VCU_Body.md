@@ -3,8 +3,8 @@
 
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Định hướng nghề nghiệp:** **BSW Integration Engineer** & **ECU Software Engineer (BMS / VCU / Body)**  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/`)  
-> **Vị trí tài liệu:** [docs/theory/06_Real_World_ECU_Applications_BMS_VCU_Body.md](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/06_Real_World_ECU_Applications_BMS_VCU_Body.md)
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](../../as) (`com/as.infrastructure/`)  
+> **Vị trí tài liệu:** [docs/theory/06_Real_World_ECU_Applications_BMS_VCU_Body.md](../../docs/theory/06_Real_World_ECU_Applications_BMS_VCU_Body.md)
 
 ---
 
@@ -15,7 +15,7 @@
 3. [Thiết Kế Hộp Điều Khiển Trung Tâm Xe Điện (VCU ECU)](#3-thiết-kế-hộp-điều-khiển-trung-tâm-xe-điện-vcu-ecu---vehicle-control-unit)
 4. [Thiết Kế Hộp Điều Khiển Thân Xe (BCM ECU)](#4-thiết-kế-hộp-điều-khiển-thân-xe-bcm-ecu---body-control-module)
 5. [Trách Nhiệm & Kỹ Năng Debug BSW Integration Engineer](#5-trách-nhiệm--kỹ-năng-cốt-lõi-của-bsw-integration-engineer)
-6. [Bộ Kịch Bản Phỏng Vấn Tình Huống Dự Án](#6-bộ-kịch-bản-phỏng-vấn-tình-huống-dự-án-project-scenario-interview)
+6. [Bộ Câu Hỏi Phỏng Vấn Thực Chiến (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)](#6-bộ-câu-hỏi-phỏng-vấn-thực-chiến-góc-nhìn-senior-vn-hỏi-dân-nhúng--rtos--linux-chuyển-sang-autosar)
 
 ---
 
@@ -24,31 +24,38 @@
 
 Để tránh lan man vào các công việc ngoài luồng (như viết MCAL từ đầu cho chip mới hay làm HIL test thuần túy), bạn cần hiểu rõ phạm vi trách nhiệm của 2 vị trí mục tiêu:
 
-```mermaid
-graph LR
-    subgraph "VỊ TRÍ 1: BSW INTEGRATION ENGINEER"
-        B1["Cấu hình toàn bộ ngăn xếp BSW<br>(ComStack, DiagStack, MemStack, OS)"]
-        B2["Nạp file ARXML từ OEM & sinh mã Rte.c"]
-        B3["Tích hợp & Debug hệ thống lúc Boot/Runtime"]
-    end
-
-    subgraph "VỊ TRÍ 2: ECU SOFTWARE ENGINEER (BMS / VCU / Body)"
-        E1["Thiết kế mô hình SWC & Cổng giao tiếp RTE"]
-        E2["Lập trình thuật toán điều khiển (C / Simulink)"]
-        E3["Tích hợp mã lỗi DEM & Lưu trữ NvM"]
-    end
-
-    B1 --- E1
-    B2 --- E2
-    B3 --- E3
-
-    style B1 fill:#d5e8d4,stroke:#82b366
-    style B2 fill:#d5e8d4,stroke:#82b366
-    style B3 fill:#d5e8d4,stroke:#82b366
-    style E1 fill:#dae8fc,stroke:#6c8ebf
-    style E2 fill:#dae8fc,stroke:#6c8ebf
-    style E3 fill:#dae8fc,stroke:#6c8ebf
+```text
+┌──────────────────────────────────────────────┐       ┌──────────────────────────────────────────────┐
+│     VỊ TRÍ 1: BSW INTEGRATION ENGINEER       │       │  VỊ TRÍ 2: ECU SOFTWARE ENGINEER (BMS/VCU)   │
+├──────────────────────────────────────────────┤       ├──────────────────────────────────────────────┤
+│ • Cấu hình toàn bộ ngăn xếp BSW              │◄─────►│ • Thiết kế mô hình SWC & Cổng giao tiếp RTE  │
+│   (ComStack, DiagStack, MemStack, OS)        │       │                                              │
+│ • Nạp file ARXML từ OEM & sinh mã Rte.c      │◄─────►│ • Lập trình thuật toán điều khiển            │
+│                                              │       │   (C / Simulink)                             │
+│ • Tích hợp & Debug hệ thống lúc Boot/Runtime │◄─────►│ • Tích hợp mã lỗi DEM & Lưu trữ NvM          │
+└──────────────────────────────────────────────┘       └──────────────────────────────────────────────┘
 ```
+
+#### Minh Họa Cụ Thể Bằng Mã Nguồn Thực Tế Trong Dự Án `as` (`BOARD="stm32f107vc"`)
+
+Thay vì đọc khái niệm trừu tượng, hãy xem **cùng 1 tính năng trong repo `as`** (*gửi `% pin (BatterySoc)` qua mạng CAN và báo lỗi/lưu nhớ*) được chia cho 2 vị trí như thế nào:
+
+1. **Cặp 1 — "Cấu hình ngăn xếp BSW" vs "Thiết kế SWC & cổng RTE"**
+   * **BSW Integration Engineer** *(điền bảng thông số — không phải viết lại `Com.c`/`Can.c` từ đầu)*:
+     * **`ComStack`:** khai báo khung tin `TxMsgBmsStatus` dùng CAN ID `0x200`, độ dài `8` byte tại [`CanIf_Cfg.c: L185-L187`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L185-L187); tín hiệu `BatterySoc` nằm ở bit `0`, rộng `8` bit, kiểu `COM_SIGNAL_TYPE_UINT8`, giá trị khởi tạo `85` tại [`Com_PbCfg.c: L308-L320`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L308-L320) và chu kỳ phát `COM_PERIODIC` mỗi `20ms` tại [`Com_PbCfg.c: L486-L503`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L486-L503).
+     * **`DiagStack`:** khai báo mã lỗi `DEM_EVENT_ID_AIRBAG_FAILED` tại [`Dem_Cfg.c: L240`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L240) và gắn block lưu trữ `NVM_BLOCK_ID_DemEvent` tại [`Dem_Cfg.c: L281`](../../as/build/nt/stm32f107vc/ascore/config/Dem_Cfg.c#L281).
+     * **`MemStack`:** khai báo block `NvM_Block_DemEvent_DataGroup_RAM` tại [`NvM_Cfg.c: L113`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L113) và độ dài block thời gian `sizeof(NvM_Block_Time_DataGroupType)` tại [`NvM_Cfg.c: L128`](../../as/build/nt/stm32f107vc/ascore/config/NvM_Cfg.c#L128).
+     * **`OS`:** tạo `Task_Bms_Tx_20ms` với stack `Task_Bms_Tx_20ms_Stack` cỡ `1024` nhân `OS_STK_SIZE_SCALER` ([`Os_Cfg.c: L50`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L50)), độ ưu tiên `OS_PTHREAD_PRIORITY + 7` ([`Os_Cfg.c: L544-L546`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L544-L546)) và `Alarm_Bms_Tx_20ms_Action` gọi `ActivateTask(TASK_ID_Task_Bms_Tx_20ms);` ([`Os_Cfg.c: L697-L699`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L697-L699)).
+   * **ECU Software Engineer** *(không quan tâm CAN ID hay địa chỉ Flash)*: chỉ thiết kế các cổng giao tiếp ở tầng ứng dụng — ví dụ đèn báo trong [`Swc_Telltale.c: L26-L38`](../../as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38) chỉ khai báo và ghi vào cổng `Rte_Write_Telltale_AirbagState`, `Rte_Write_Telltale_HighBeamState`... mà không biết đèn nối vào chân GPIO nào của chip.
+
+2. **Cặp 2 — "Nạp ARXML & sinh mã `Rte.c`" vs "Lập trình thuật toán điều khiển"**
+   * **BSW Integration Engineer:** nạp file cấu hình [`autosar.arxml`](../../as/build/nt/stm32f107vc/ascore/config/autosar.arxml) rồi chạy toolchain sinh tự động ra các file `*_Cfg.c`, `*_PbCfg.c` và header cổng RTE như [`Rte_Telltale.h`](../../as/build/nt/lm3s6965evb/ascore/config/Telltale/Rte_Telltale.h#L17-L26) (trong công nghiệp dùng Vector DaVinci / EB tresos; trong `as` dùng script sinh mã Python khi chạy `scons -h`).
+   * **ECU Software Engineer:** viết logic nghiệp vụ xe — ví dụ hàm `Swc_Bms_Tx_Step()` trong [`app.c: L573-L586`](../../as/release/ascore/app/app.c#L573-L586) tính toán giảm `simulated_soc` sau mỗi 50 chu kỳ rồi đẩy `COM_SID_BatterySoc`, `COM_SID_BatteryVoltage`, `COM_SID_BatteryCurrent` xuống qua `Com_SendSignal`. *(Lưu ý `(Riêng dự án as)`: do trình sinh RTE của `as` chưa tự động phủ hết Sender-Receiver Com interface, `app.c` gọi thẳng `Com_SendSignal` thay vì `Rte_Write` như chuẩn AUTOSAR công nghiệp.)*
+
+3. **Cặp 3 — "Tích hợp & Debug lúc Boot/Runtime" vs "Tích hợp mã lỗi DEM & Lưu trữ NvM"**
+   * **BSW Integration Engineer:** tích hợp toàn bộ BSW + file sinh tự động + SWC để biên dịch ra firmware duy nhất (`ascore`), kiểm tra bản đồ bộ nhớ `.map`, stack và trạng thái truyền nhận CAN/UDS lúc chạy (ví dụ 5 kịch bản lỗi thực tế tại **Mục 5.2** bên dưới).
+   * **ECU Software Engineer:** quyết định **khi nào báo lỗi và khi nào đọc/ghi dữ liệu** — ví dụ trong [`nvm_test.c: L206-L216`](../../as/com/as.application/common/test/nvm_test.c#L206-L216) ứng dụng gọi `Dem_ReportErrorStatus(DEM_EVENT_ID_AIRBAG_FAILED,DEM_EVENT_STATUS_FAILED);` khi phát hiện lỗi hoặc `DEM_EVENT_STATUS_PASSED` khi hết lỗi *(BSW lo cấu hình "cái hộp chứa" trong `Dem_Cfg.c`/`NvM_Cfg.c`, còn ứng dụng quyết định "lúc nào bỏ gì vào hộp")*.
+
 🔧 **API Reference:** Các API phổ biến `Rte_Write_<Port>_<Data>`, `Rte_Read_<Port>_<Data>`, `Dem_SetEventStatus`.
 ✅ **Best Practice:** Phân tách rõ ràng giữa thuật toán (App) và phần cứng (BSW) theo chuẩn AUTOSAR. Ứng dụng tuyệt đối không gọi trực tiếp thanh ghi vi điều khiển mà phải thông qua RTE.
 
@@ -69,43 +76,30 @@ graph LR
 
 Hộp **BMS ECU** chịu trách nhiệm giám sát sự an toàn của pack pin cao áp (400V - 800V). Kiến trúc phần mềm AUTOSAR của BMS được chia thành các SWCs độc lập:
 
-```mermaid
-graph TD
-    subgraph "HARDWARE: CELL SENSORS & ACTUATORS"
-        AFE["Cell Monitoring IC (AFE qua SPI)"]
-        NTC["Cảm Biến Nhiệt NTC (qua ADC)"]
-        HV_Relay["Rơ-le Cao Áp Main Contactor (qua High-side Driver)"]
-    end
-
-    subgraph "AUTOSAR BSW & RTE"
-        IoHwAb["IoHwAb / SPI / ADC Drivers"]
-        RTE["TẦNG RTE (Runtime Environment)"]
-    end
-
-    subgraph "APPLICATION LAYER: BMS SWCs"
-        SWC_Sense["1. SWC_CellSensing<br>Đọc điện áp từng cell (mV) & nhiệt độ (°C)"]
-        SWC_State["2. SWC_BatteryState<br>Tính toán dung lượng SoC (%), độ chai SoH (%)"]
-        SWC_Safety["3. SWC_SafetyManager<br>Bảo vệ quá áp, quá dòng, kích hoạt ngắt DEM"]
-        SWC_Contact["4. SWC_ContactorControl<br>Điều khiển đóng/ngắt mạch sạc/xả cao áp"]
-    end
-
-    AFE --> IoHwAb
-    NTC --> IoHwAb
-    IoHwAb --> RTE
-    RTE --> HV_Relay
-
-    RTE <--> SWC_Sense
-    SWC_Sense -->|Rte_Write: CellVoltages| RTE
-    RTE -->|Rte_Read: CellVoltages| SWC_State
-    RTE -->|Rte_Read: CellVoltages| SWC_Safety
-    SWC_Safety -->|Rte_Write: SafeToClose| RTE
-    RTE -->|Rte_Read: SafeToClose| SWC_Contact
-
-    style SWC_Sense fill:#d5e8d4,stroke:#82b366
-    style SWC_State fill:#dae8fc,stroke:#6c8ebf
-    style SWC_Safety fill:#f8cecc,stroke:#b85e5e
-    style SWC_Contact fill:#ffe6cc,stroke:#d79b00
-    style RTE fill:#e1d5e7,stroke:#9673a6
+```text
+┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                          APPLICATION LAYER: BMS SWCs                                            │
+├─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  1. SWC_CellSensing         2. SWC_BatteryState        3. SWC_SafetyManager   4. SWC_Contactor  │
+│     Đọc áp từng cell (mV)      Tính dung lượng            Bảo vệ quá áp,         Control        │
+│     & nhiệt độ (°C)            SoC (%), SoH (%)           quá dòng, báo DEM      Đóng/ngắt HV   │
+└──────────▲──┬────────────────────────▲────────────────────────▲──┬────────────────────▲─────────┘
+           │  │ Rte_Write:             │ Rte_Read:              │  │ Rte_Write:         │ Rte_Read:
+           │  │ CellVoltages           │ CellVoltages           │  │ SafeToClose        │ SafeToClose
+           │  ▼                        │                        │  ▼                    │
+┌──────────┴───────────────────────────┴────────────────────────┴───────────────────────┴─────────┐
+│                             TẦNG RTE (Runtime Environment)                                      │
+└────────────────────────────────────▲──────────────────────────────────────┬─────────────────────┘
+                                     │                                      │
+┌────────────────────────────────────┴───────────────────┐                  │
+│          IoHwAb / SPI / ADC Drivers (BSW)              │                  │
+└─────────────────▲────────────────────────▲─────────────┘                  │
+                  │                        │                                │
+┌─────────────────┴──────┐  ┌──────────────┴───────────┐  ┌─────────────────▼─────────────────────┐
+│ Cell Monitoring IC     │  │ Cảm Biến Nhiệt NTC       │  │ Rơ-le Cao Áp Main Contactor           │
+│ (AFE qua SPI)          │  │ (qua ADC)                │  │ (qua High-side Driver)                │
+└────────────────────────┘  └──────────────────────────┘  └───────────────────────────────────────┘
+                  HARDWARE: CELL SENSORS & ACTUATORS
 ```
 
 #### 2.2 Thuật Toán Tính Toán SoC/SoH với NvM Save/Restore
@@ -170,206 +164,138 @@ void BatteryState_Shutdown_Runnable(void)
 ```
 
 > 🔍 **Đối Chiếu Mã Nguồn Ứng Dụng SWC Trong Dự Án `as` (`[CODEBASE REALITY]`):**
-> Trong kho mã nguồn thực tế, các thành phần phần mềm ứng dụng được tổ chức tại thư mục [`as/com/as.application/swc/`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/) và [`as/release/ascore/app/app.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c):
-> - **Đồng hồ táp-lô:** [`Swc_Gauge.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/gauge/Swc_Gauge.c#L48-L78) tiêu thụ `COM_SID_TachoSpeed` và `COM_SID_VehicleSpeed` qua `Com_ReceiveSignal()`.
-> - **Đèn cảnh báo Telltale:** [`Swc_Telltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38) gọi RTE Port API qua [`Rte_SwcTelltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L104-L129) và header sinh tự động [`Rte_Telltale.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Telltale/Rte_Telltale.h#L1-L34).
-> - **Chu kỳ phát tín hiệu BMS:** Được điều phối trong [`app.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L572-L603) thông qua `TASK(Task_Bms_Tx_20ms)` gọi `Com_SendSignal()`.
+> Trong kho mã nguồn thực tế, các thành phần phần mềm ứng dụng được tổ chức tại thư mục [`as/com/as.application/swc/`](../../as/com/as.application/swc/) và [`as/release/ascore/app/app.c`](../../as/release/ascore/app/app.c):
+> - **Đồng hồ táp-lô:** [`Swc_Gauge.c`](../../as/com/as.application/swc/gauge/Swc_Gauge.c#L48-L78) tiêu thụ `COM_SID_TachoSpeed` và `COM_SID_VehicleSpeed` qua `Com_ReceiveSignal`.
+> - **Đèn cảnh báo Telltale:** [`Swc_Telltale.c`](../../as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38) và [`Rte_SwcTelltale.c`](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L52-L87) chạy qua **100% mã sinh tự động từ `autosar.arxml`** (`Rte.c` + `IoHwAb_Cfg.c`, xem bản vá chuẩn hóa [`task_fix/12_task_6_2_arxml_rte_iohwab_codegen/`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/README.md)).
+> - **Chu kỳ phát tín hiệu BMS:** Được điều phối trong [`app.c`](../../as/release/ascore/app/app.c#L572-L603) thông qua `TASK(Task_Bms_Tx_20ms)` gọi `Com_SendSignal`.
 
-#### 2.2.1 Trích Dẫn Nguyên Văn & Luồng Thực Thi Function-Call-Function (SWC BMS Tx & SWC Body Telltale $\rightarrow$ MCAL DIO)
+#### 2.2.1 Luồng Thực Thi Function-Call-Function (SWC BMS Tx & SWC Body Telltale $\rightarrow$ IoHwAb $\rightarrow$ MCAL DIO)
 
-1. **Runnable SWC BMS (Gửi tín hiệu SoC / Voltage / Current xuống ComStack — [`app.c: L572-L603`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/release/ascore/app/app.c#L572-L603)):**
-
-```c
-/* Runnable của linh kiện Swc_Bms */
-static void Swc_Bms_Tx_Step(void)
-{
-	bms_tx_cycle_counter++;
-
-	/* Cập nhật thuật toán tính toán SoC theo thời gian */
-	if ((bms_tx_cycle_counter % 50) == 0 && simulated_soc > 10)
-	{
-		simulated_soc--; /* Giả lập tiêu hao dung lượng pin */
-	}
-
-	/* GỌI API COM GỬI TÍN HIỆU XUỐNG COMSTACK (VFB -> RTE -> COM) */
-	(void)Com_SendSignal(COM_SID_BatterySoc, &simulated_soc);
-	(void)Com_SendSignal(COM_SID_BatteryVoltage, &simulated_voltage);
-	(void)Com_SendSignal(COM_SID_BatteryCurrent, &simulated_current);
-
-	if (bms_tx_cycle_counter <= 10 || (bms_tx_cycle_counter % 50) == 0)
-	{
-		printf("[BMS SWC Tx | Cycle #%lu] Sent Signals to ComStack: SoC=%u%%, V=%u.%uV, I=%u.%uA\n",
-		       (unsigned long)bms_tx_cycle_counter,
-		       simulated_soc,
-		       simulated_voltage / 10, simulated_voltage % 10,
-		       simulated_current / 10, simulated_current % 10);
-	}
-}
-
-/* OS Task kích hoạt định kỳ 20ms */
-TASK(Task_Bms_Tx_20ms)
-{
-	Swc_Bms_Tx_Step();
-	(void)TerminateTask();
-}
-```
-
-> *Lưu ý thực tế trong `as`:* `Swc_Bms_Tx_Step()` gọi thẳng `Com_SendSignal()` (bỏ qua lớp vỏ RTE `Rte_Write_*`) vì trình sinh RTE của `as` hiện chưa sinh tự động đầy đủ toàn bộ Sender-Receiver Com interface ([`Rte_SwcTelltale.c: L15-L18`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L15-L18)). Luồng chi tiết từ `Com_SendSignal()` xuống bus CAN được trace hai chiều tại Bài 03.
-
-2. **Runnable SWC Body Telltale & Tầng RTE/DIO ([`Swc_Telltale.c: L26-L38`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38) và [`Rte_SwcTelltale.c: L104-L129`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L104-L129)):**
-
-```c
-void Telltale_run(void)
-{	/* period is 20ms */
-	Rte_Write_Telltale_AirbagState(OnOff_On);
-	Rte_Write_Telltale_AutoCruiseState(OnOff_1Hz);
-	Rte_Write_Telltale_HighBeamState(OnOff_3Hz);
-	Rte_Write_Telltale_LowOilState(OnOff_1Hz);
-	Rte_Write_Telltale_PosLampState(OnOff_2Hz);
-	Rte_Write_Telltale_SeatbeltDriverState(OnOff_3Hz);
-	Rte_Write_Telltale_SeatbeltPassengerState(OnOff_1Hz);
-	Rte_Write_Telltale_TPMSState(OnOff_2Hz);
-	Rte_Write_Telltale_TurnLeftState(OnOff_3Hz);
-	Rte_Write_Telltale_TurnRightState(OnOff_3Hz);
-}
-```
-
-```c
-void Swc_TelltaleManager(void)
-{	/* period is 5ms */
-	int i;
-	for(i=0;i<eTelltaleStatusMax;i++)
-	{
-		TellatleTimer[i]++;
-		if(TellatleTimer[i] < TellatleHzCfg[i][0])
-		{ /* in the low duty */
-			TellatleLevel[i] = STD_LOW; /* off the Telltale */
-		}
-		else
-		{
-			TellatleLevel[i] = STD_HIGH; /* on the Telltale */
-			if(TellatleTimer[i] > TellatleHzCfg[i][1])
-			{ /* reach the period */
-				TellatleTimer[i] = 0;
-				TellatleLevel[i] = STD_LOW; /* off the Telltale */
-			}
-		}
-	}
-	/* refresh Telltale */
-	for(i=0; i<eTelltaleMax; i++)
-	{
-		Dio_WriteChannel(TellatleChannel[i],TellatleLevel[TelltaleStatus[i]]);
-	}
-}
-```
-
-3. **MCAL `Dio_WriteChannel()` trên Silicon thật ([`arch/stm32f1/mcal/Dio.c: L150-L169`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L150-L169)):**
-
-```c
-void Dio_WriteChannel(Dio_ChannelType channelId, Dio_LevelType level)
-{
-	VALIDATE_CHANNEL(channelId, DIO_WRITECHANNEL_ID);
-
-	Dio_PortLevelType portVal = Dio_ReadPort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId));
-	Dio_PortLevelType bit = DIO_GET_BIT_FROM_CHANNEL_ID(channelId);
-
-	if(level == STD_HIGH){
-		portVal |= bit;
-	}else{
-		portVal &= ~bit;
-	}
-
-	Dio_WritePort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId), portVal);
-
-#if ( DIO_DEV_ERROR_DETECT == STD_ON )
-	cleanup:
-#endif
-	return;
-}
-```
+> 📁 **File tham chiếu trong luồng** *(lược bỏ trích dẫn nguyên văn dài để tập trung vào luồng gọi hàm)*:
+> - **BMS Tx (riêng dự án `as`):** [`app.c: L572-L603`](../../as/release/ascore/app/app.c#L572-L603) — `Swc_Bms_Tx_Step()` gọi thẳng `Com_SendSignal` (bỏ qua lớp vỏ RTE `Rte_Write_*` do trình sinh RTE của `as` chưa sinh đầy đủ Sender-Receiver Com interface, xem [`Rte_SwcTelltale.c: L15-L18`](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L15-L18)). Luồng chi tiết từ `Com_SendSignal` xuống bus CAN đã trace hai chiều tại Bài 03.
+> - **Body Telltale (chuẩn AUTOSAR — sinh tự động 100% từ [`autosar.arxml`](../../as/com/as.application/common/autosar.arxml#L739-L814)):** [`GenRte.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenRte.py), [`GenIoHwAb.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenIoHwAb.py), mẫu sinh ra tại [`Rte.c`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/generated_sample/Rte.c) & [`IoHwAb_Cfg.c`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/generated_sample/IoHwAb_Cfg.c), mã SWC [`Swc_Telltale.c: L26-L38`](../../as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38), [`Rte_SwcTelltale.c: L52-L87`](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L52-L87), [`arch/stm32f1/mcal/Dio.c: L150-L169`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L150-L169).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│        TỔNG QUAN 2 GIAI ĐOẠN ĐIỀU KHIỂN ĐÈN BÁO TELLTALE (SWC 20ms -> RTE 5ms -> MCAL DIO)       │
-├──────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                  │
-│   [Giai đoạn 1: SWC Telltale Cập Nhật Trạng Thái Nhấp Nháy Vào RTE Buffer (20ms)]                │
-│    • Telltale_run() -> Rte_Write_Telltale_<Name>State(data) ghi trạng thái vào TelltaleStatus[]  │
-│            │                                                                                     │
-│            ▼                                                                                     │
-│   [Giai đoạn 2: RTE Manager Quét PWM 5ms & Xuất Chân Số MCAL DIO]                                │
-│    • Swc_TelltaleManager() -> Dio_WriteChannel() -> Dio_ReadPort() (đọc Port, xử lý bitwise)     │
-│      -> Dio_WritePort() ghi mức logic ra GPIO phần cứng / Dio_Reg RAM giả lập                    │
-│                                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+│   TỔNG QUAN ZOOM-OUT: ĐIỀU KHIỂN ĐÈN BÁO TELLTALE (ARXML -> RTE -> IoHwAb -> MCAL DIO)           │
+├──────────────────────────────────┬───────────────────────────────────────────────────────────────┤
+│ TASK / PERIOD (CALL #)           │ FLOW TỔNG QUAN & CHUYỂN ĐỔI DỮ LIỆU                           │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ OSEK OS Task (20ms, Call #1)     │ Rte_Step_Rte_Runnable -> Telltale_run() (Rte.c: L252-L263)    │
+│   [GĐ1: SWC -> RTE Buffer]       │   └─► Rte_Write_Telltale_<Name>Status(data) (sinh từ ARXML)   │
+│                                  │       (kiểm tra < 5u -> ghi Rte_Buf_Telltale_*)               │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ OSEK OS Task/SchM (5ms, Call #2) │ Rte_Step_Rte_Runnable -> Swc_TelltaleManager() (L52-L87)      │
+│   [GĐ2: PWM 5ms -> Rte_Call ->   │   ├─► Đọc Rte_Read_TelltaleManager_* (TelltaleReadPort[])     │
+│         IoHwAb -> MCAL DIO]      │   ├─► Tính TellatleLevel[0..4] (IOHWAB_LOW / IOHWAB_HIGH)     │
+│                                  │   ├─► Rte_Call_TelltaleManager_IoHwAbTelltale_SetTelltale     │
+│                                  │   │   (Rte.c: L242-L247 -> IoHwAb_Cfg.c: L47-L58)             │
+│                                  │   └─► Dio_WriteChannel -> Dio_ReadPort -> bitwise R-M-W       │
+│                                  │       -> Dio_WritePort (Dio_Reg.Level[] / GPIOx->ODR) ✔       │
+└──────────────────────────────────┴───────────────────────────────────────────────────────────────┘
 ```
 
-Dưới đây là chuỗi gọi hàm Function-Call-Function hoàn chỉnh khi tín hiệu điều khiển đèn báo Telltale được phát từ SWC Body (`Telltale_run` / `Swc_TelltaleManager`) ra chân xuất nhập số MCAL DIO, được đối chiếu chi tiết theo từng Target Build:
+Dưới đây là chuỗi gọi hàm Function-Call-Function hoàn chỉnh khi tín hiệu điều khiển đèn báo Telltale được phát từ SWC Body (`Telltale_run` / `Swc_TelltaleManager`) qua **mã sinh tự động từ ARXML (`Rte.c` $\rightarrow$ `IoHwAb_Cfg.c`)** ra chân xuất nhập số MCAL DIO, được đối chiếu chi tiết theo từng Target Build:
 
-```
+```text
 ====================================================================================================
-AUTOSAR BODY TELLTALE -> RTE -> MCAL DIO TWO-WAY EXECUTION CHAIN
-Phạm vi: Application (Telltale_run / Swc_TelltaleManager) -> RTE Buffer -> MCAL (Dio.c) -> Hardware
+AUTOSAR BODY TELLTALE -> RTE (GEN) -> IOHWAB (GEN) -> MCAL DIO TWO-WAY EXECUTION CHAIN
+Phạm vi: Telltale_run / Swc_TelltaleManager -> Rte.c -> IoHwAb_Cfg.c -> MCAL (Dio.c) -> Hardware
 Target A: BOARD="posix" (Dio_Reg giả lập RAM) | Target B: BOARD="stm32f107vc" (GPIO STM32F10x)
 ====================================================================================================
 ```
 
 **Giai đoạn 1: SWC Telltale cập nhật trạng thái nhấp nháy vào RTE Buffer (Chu kỳ 20ms)**
 
-```
-[OSEK OS Task] -> Telltale_run() [Swc_Telltale.c: L26]
-│ ▼
-├──► Gọi: Rte_Write_Telltale_<Name>State(data) [Rte_SwcTelltale.c: L26-L35]
-│    - Nhiệm vụ: Kiểm tra biên (data < eTelltaleStatusMax) và lưu chế độ sáng/nháy (OnOff_On, OnOff_1Hz, OnOff_3Hz...) vào mảng RAM toàn cục TelltaleStatus[].
-│    - Biến đổi RAM: TelltaleStatus[eTelltale<Name>] = data (ví dụ eTelltaleHighBeam = eTelltaleStatus3Hz).
-│ ◄── Trả về (Return): Std_ReturnType (E_OK nếu hợp lệ; E_NOT_OK nếu vượt biên).
-│
-[Unwind Call Stack] -> Kết thúc Telltale_run() khi toàn bộ 10 kênh đèn đã ghi vào TelltaleStatus[].
+```text
+─── [CONTEXT: Rte_Step_Rte_Runnable (20ms) — Call #1: Telltale_run() (Rte.c: L252-L263)] ───
+
+Telltale_run() [Swc_Telltale.c: L26]
+  │
+  ▼
+──► Gọi: Rte_Write_Telltale_<Name>Status(data) [sinh bởi GenRte.py trong Rte.c]
+    - Lưu ý tên port: `Swc_Telltale.c` gốc gọi `Rte_Write_Telltale_<Name>State(OnOff_...)`, còn `GenRte.py` sinh chuẩn theo `autosar.arxml` là `Rte_Write_Telltale_Telltale<Name>Status(OnOff_T data)`.
+    - Nhiệm vụ: Kiểm tra biên (`if(data < (OnOff_T)5u)`) và lưu vào biến đệm tĩnh `Rte_Buf_Telltale_Telltale<Name>Status` (khởi tạo từ `C_TELLTALE_OFF_IV`).
+◄── Trả về (Return): Std_ReturnType (E_OK nếu hợp lệ; E_NOT_OK nếu vượt biên).
+
+[Unwind Call Stack] -> Kết thúc Telltale_run() trả về Rte_Step_Rte_Runnable().
 ```
 
-**Giai đoạn 2: RTE Manager quét bộ đếm PWM 5ms và gọi xuống MCAL `Dio_WriteChannel()`**
+**Giai đoạn 2: SWC `TelltaleManager` đọc S/R port, tính PWM 5ms và gọi qua `Rte_Call_*` $\rightarrow$ `IoHwAb_SetTelltale` $\rightarrow$ MCAL `Dio_WriteChannel`**
 
-```
-[OSEK OS Task / SchM] -> Swc_TelltaleManager() [Rte_SwcTelltale.c: L104-L129]
-│ ▼ (Vòng lặp 1: Cập nhật 5 mức duty TellatleLevel[0..4] dựa trên TellatleHzCfg[i][0..1])
-│ ▼ (Vòng lặp 2: Quét i = 0 .. eTelltaleMax - 1)
-├──► Gọi: Dio_WriteChannel(TellatleChannel[i], TellatleLevel[TelltaleStatus[i]])
-│    [Target A - POSIX: posix/mcal/Dio.c: L160-L179] | [Target B - STM32F107VC: stm32f1/mcal/Dio.c: L150-L169]
-│    - Nhiệm vụ: Thực hiện Read-Modify-Write trên thanh ghi cổng số tương ứng với channelId.
-│    │ ▼
-│    ├──► Gọi: Dio_ReadPort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId))
-│    │    - Tham số: Port ID suy ra từ channelId (chia 8 trên POSIX; chia 16 trên STM32F1).
-│    │ ◄── Trả về (Return): portVal (Dio_PortLevelType — trạng thái 8-bit/16-bit hiện tại của toàn Port).
-│    │
-│    │    [Caller xử lý bitwise]: Tính mask `bit = DIO_GET_BIT_FROM_CHANNEL_ID(channelId)`.
-│    │    Nếu `level == STD_HIGH`: `portVal |= bit;` ngược lại `portVal &= ~bit;`.
-│    │ ▼
-│    ├──► Gọi: Dio_WritePort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId), portVal)
-│    │    - Hành động phần cứng / mô phỏng: Ghi giá trị mới portVal xuống lớp dưới.
-│    │ ◄── Trả về (Return): void.
-│    │
-│ ◄── Trả về (Return): void (từ Dio_WriteChannel).
-│
-[Unwind Call Stack] -> Swc_TelltaleManager() tiếp tục vòng lặp cho tới hết eTelltaleMax rồi thoát hàm trả CPU về Scheduler.
+```text
+─── [CONTEXT: Rte_Step_Rte_Runnable (5ms) — Call #2: Swc_TelltaleManager() (Rte_SwcTelltale.c: L52-L87)] ───
+
+Swc_TelltaleManager() [Rte_SwcTelltale.c: L52-L87]
+  │ ▼ (Vòng lặp 1: Cập nhật 5 mức duty TellatleLevel[0..4] dùng IOHWAB_LOW / IOHWAB_HIGH)
+  │ ▼ (Vòng lặp 2: Quét i = 0 .. eTelltaleMax - 1; KHÔNG còn #include "Dio.h" hay gọi thẳng IoHwAb)
+──► Gọi: TelltaleReadPort[i](&status) [bảng con trỏ hàm tại Rte_SwcTelltale.c: L39-L50 -> Rte_Read_TelltaleManager_* trong Rte.c]
+    - Nhiệm vụ: Kiểm tra `if(data != NULL)` và sao chép giá trị từ `Rte_Buf_Telltale_*` vào `status`.
+◄── Trả về (Return): E_OK (hoặc E_NOT_OK nếu NULL).
+    │
+    ▼
+──► Gọi: (void)Rte_Call_TelltaleManager_IoHwAbTelltale_SetTelltale((IoHwAb_TelltaleIdType)i, TellatleLevel[status]); [Rte_SwcTelltale.c: L80-L83 -> Rte.c: L242-L247]
+    - Nhiệm vụ: DelegationConnector (`Conn_IoHwAb_Telltale`) định tuyến lời gọi từ SWC xuống server function của tầng ECU Abstraction.
+    │
+    ▼
+──► Gọi: IoHwAb_SetTelltale(telltaleId, level); [Rte.c: L246 -> IoHwAb_Cfg.c: L47-L58]
+    - Nhiệm vụ: Kiểm tra biên an toàn (`telltaleId < eTelltaleMax` và `level` là `IOHWAB_LOW` hoặc `IOHWAB_HIGH`).
+    - Tra cứu ánh xạ phần cứng: `IoHwAb_TelltaleChannel[telltaleId]` (`IoHwAb_Cfg.c: L10-L22`) đổi từ ID logic sang `DIO_CHL_Telltale*`.
+    │
+    ▼
+──► Gọi: Dio_WriteChannel(IoHwAb_TelltaleChannel[telltaleId], (Dio_LevelType)level); [IoHwAb_Cfg.c: L53]
+    [Target A - POSIX: posix/mcal/Dio.c: L160-L179] | [Target B - STM32F107VC: stm32f1/mcal/Dio.c: L150-L169]
+    - Nhiệm vụ: Thực hiện Read-Modify-Write trên thanh ghi cổng số tương ứng với channelId.
+    │
+    ▼
+──► Gọi: Dio_ReadPort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId))
+    - Tham số: Port ID suy ra từ channelId (chia 8 trên POSIX; chia 16 trên STM32F1).
+◄── Trả về (Return): portVal (Dio_PortLevelType — trạng thái 8-bit/16-bit hiện tại của toàn Port).
+    [Caller xử lý bitwise]: Tính mask `bit = DIO_GET_BIT_FROM_CHANNEL_ID(channelId);`.
+    Nếu `level == STD_HIGH`: `portVal |= bit;` ngược lại `portVal &= ~bit;`.
+    │
+    ▼
+──► Gọi: Dio_WritePort(DIO_GET_PORT_FROM_CHANNEL_ID(channelId), portVal)
+    - Hành động phần cứng / mô phỏng: Ghi giá trị mới portVal xuống lớp dưới.
+◄── Trả về (Return): void.
+
+◄── Trả về (Return): void (từ Dio_WriteChannel về IoHwAb_SetTelltale).
+◄── Trả về (Return): E_OK (hoặc E_NOT_OK nếu sai biên) từ IoHwAb_SetTelltale về Rte_Call_TelltaleManager_IoHwAbTelltale_SetTelltale -> Swc_TelltaleManager().
+
+[Unwind Call Stack] -> Swc_TelltaleManager() tiếp tục vòng lặp cho tới hết eTelltaleMax rồi thoát hàm trả CPU về Rte_Step_Rte_Runnable().
 ```
 
 | Tầng | Target A (`BOARD="posix"`) | Target B (`BOARD="stm32f107vc"`) |
 | :--- | :--- | :--- |
-| **MCAL `Dio_ReadPort()`** | Đọc biến RAM giả lập `Dio_Reg.Level[portId]` ([`posix/mcal/Dio.c: L186`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/posix/mcal/Dio.c#L186)) | Gọi ST StdPeriph `GPIO_ReadInputData(GPIO_ports[portId])` đọc thanh ghi `GPIOx->IDR` ([`stm32f1/mcal/Dio.c: L110`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L110)) |
-| **MCAL `Dio_WritePort()`** | Cập nhật RAM `Dio_Reg.Level[portId] = level` | Gọi ST StdPeriph `GPIO_Write(GPIO_ports[portId], level)` ghi thanh ghi `GPIOx->ODR` ([`stm32f1/mcal/Dio.c: L122`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L122)) |
+| **MCAL `Dio_ReadPort`** | Đọc biến RAM giả lập `Dio_Reg.Level[portId]` ([`posix/mcal/Dio.c: L186`](../../as/com/as.infrastructure/arch/posix/mcal/Dio.c#L186)) | Gọi ST StdPeriph `GPIO_ReadInputData(GPIO_ports[portId])` đọc thanh ghi `GPIOx->IDR` ([`stm32f1/mcal/Dio.c: L110`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L110)) |
+| **MCAL `Dio_WritePort`** | Cập nhật `Dio_Reg.Level[portId]` bằng `level` | Gọi ST StdPeriph `GPIO_Write(GPIO_ports[portId], level)` ghi thanh ghi `GPIOx->ODR` ([`stm32f1/mcal/Dio.c: L122`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L122)) |
 
-#### 💡 Tổng Hợp Bản Chất Chu Trình Điều Khiển Đèn Báo `Telltale` (`SWC` $\rightarrow$ `RTE` $\rightarrow$ `DIO`)
+#### 💡 Tổng Hợp Bản Chất Chu Trình Điều Khiển Đèn Báo `Telltale` (`ARXML` $\rightarrow$ `RTE` $\rightarrow$ `IoHwAb` $\rightarrow$ `DIO`)
 
-> **🎯 Một câu chốt bản chất:** Để code ứng dụng bật/tắt đèn báo trên táp-lô không phụ thuộc vào chân GPIO vật lý nào và không làm hỏng trạng thái các chân khác dùng chung Port, chuỗi `Telltale` **tách logic quyết định trạng thái (`20ms` ở SWC) khỏi nhịp tạo xung nháy (`5ms` ở Manager)**, đồng thời dùng thao tác Read-Modify-Write trong `Dio_WriteChannel()` để chỉ sửa đúng 1 bit trên thanh ghi `GPIOx->ODR`.
+> **🎯 Một câu chốt bản chất:** Để code ứng dụng bật/tắt đèn báo trên táp-lô hoàn toàn sạch khỏi header/ID của MCAL và không phải sửa tay hợp đồng giao tiếp `.h`, chuỗi `Telltale` **khai báo toàn bộ port, connector và kênh đèn trong `autosar.arxml`**, để tool sinh tự động `Rte.c` + `IoHwAb_Cfg.c`, rồi dùng Read-Modify-Write trong `Dio_WriteChannel` để chỉ sửa đúng 1 bit trên thanh ghi `GPIOx->ODR`.
 
 | Trục Bản Chất | Nội Dung Cốt Lõi |
 |---|---|
-| **1. Nguyên nhân chủ đạo** | • **Đặc thù phần cứng GPIO (chủ đạo):** Thanh ghi `GPIOx->ODR` điều khiển chung cả Port 8–16 chân; ghi thẳng cả Port sẽ ghi đè nhầm trạng thái các ngoại vi khác đang đấu chung Port.<br>• **Tách tầng & khác biệt chu kỳ:** SWC chỉ cần biết ý nghĩa đèn (bật/tắt/nháy 1Hz/3Hz), còn việc chia nhịp PWM mềm và ánh xạ chân GPIO (`TellatleChannel[]` trên Flash) phải để tầng dưới xử lý. |
-| **2. Cách các chặng giải quyết** | • **Chặng 1 — Quyết định trạng thái (`Telltale_run` — `20ms`):** SWC kiểm tra điều kiện xe và gọi `Rte_Write_Telltale_<Name>State()`, hàm `RTE` kiểm tra biên `data < eTelltaleStatusMax` rồi ghi vào mảng `TelltaleStatus[]` trên RAM.<br>• **Chặng 2 — Tạo nhịp nháy (`Swc_TelltaleManager` — `5ms`):** Đọc `TelltaleStatus[]` kết hợp bảng `TellatleHzCfg[][]` trên Flash để tính mức logic hiện tại vào `TellatleLevel[]`, rồi gọi `Dio_WriteChannel()`.<br>• **Chặng 3 — Sửa đúng 1 bit phần cứng (`Dio_WriteChannel`):** Gọi `Dio_ReadPort()` đọc cả Port, dùng mặt nạ bit (`|= bit` hoặc `&= ~bit`) sửa đúng chân của đèn, rồi gọi `Dio_WritePort()` ghi xuống `GPIOx->ODR` ([`stm32f1/mcal/Dio.c: L122`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L122)) hoặc `Dio_Reg.Level[]` trên POSIX. |
-| **3. Lợi ích đạt được** | • **An toàn cho các chân dùng chung Port:** Bật/tắt 1 đèn báo không bao giờ làm nhiễu các chân GPIO lân cận.<br>• **SWC tái sử dụng đa bo mạch:** Đổi sơ đồ chân hay chuyển từ STM32 sang POSIX không cần sửa logic nghiệp vụ trong `Telltale_run()`. |
+| **1. Nguyên nhân chủ đạo** | • **Đặc thù phần cứng GPIO (chủ đạo):** Thanh ghi `GPIOx->ODR` điều khiển chung cả Port 8–16 chân $\Rightarrow$ `Dio_WriteChannel` buộc phải đọc–sửa 1 bit–ghi lại (Read-Modify-Write) để không làm hỏng trạng thái các chân khác.<br>• **Tách tầng & Model-Driven chuẩn AUTOSAR Classic:** SWC tuyệt đối không được `#include "Dio.h"` hay biết `DIO_CHL_*`; toàn bộ hợp đồng S/R, C/S và bảng kênh phải sinh từ `autosar.arxml` ra `Rte.c` và `IoHwAb_Cfg.c`. |
+| **2. Cách các chặng giải quyết** | • **Chặng 1 — Quyết định trạng thái (`Telltale_run` — `20ms`):** SWC gọi `Rte_Write_Telltale_<Name>Status`, ghi vào buffer tĩnh `Rte_Buf_Telltale_*` sinh trong `Rte.c`.<br>• **Chặng 2 — Tạo nhịp nháy & chuyển tầng (`Swc_TelltaleManager` — `5ms`):** Đọc qua `Rte_Read_TelltaleManager_*`, tính `IOHWAB_LOW`/`IOHWAB_HIGH`, rồi gọi `Rte_Call_TelltaleManager_IoHwAbTelltale_SetTelltale`.<br>• **Chặng 3 — Ánh xạ & sửa đúng 1 bit (`IoHwAb_SetTelltale` $\rightarrow$ `Dio_WriteChannel`):** Kiểm tra biên ID/level, tra `IoHwAb_TelltaleChannel[telltaleId]` (`IoHwAb_Cfg.c`), gọi `Dio_ReadPort`, sửa 1 bit (`portVal |= bit;` hoặc `portVal &= ~bit;` tại `Dio.c:L157,L159`), rồi gọi `Dio_WritePort` ghi xuống `GPIOx->ODR`. |
+| **3. Lợi ích đạt được** | • **SWC sạch 100% khỏi MCAL & file trung gian viết tay:** Đổi sơ đồ chân hay thêm đèn chỉ sửa `autosar.arxml` rồi generate lại.<br>• **An toàn & tái sử dụng:** Chặn lỗi `Unconnected Port` ngay lúc generate, chặn ID/level sai ngay tại `IoHwAb_SetTelltale`, và bảo vệ các chân GPIO lân cận. |
 
 > [!NOTE]
-> **`[CODEBASE REALITY trong repo as]`:** Ở [`Rte_Telltale.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/lm3s6965evb/ascore/config/Telltale/Rte_Telltale.h#L17-L26) sinh từ `autosar.arxml`, generator mới sinh 3 prototype (`AutoCruise`, `HighBeam`, `TPMS`) theo tên port `Rte_Write_Telltale_<PortName>_<SignalName>`, nên file [`Swc_Telltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38) và [`Rte_SwcTelltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L92-L101) hiện đóng vai trò lớp tương thích viết tay ánh xạ xuống `Dio_WriteChannel()`. Khi nối với SWC Dashboard Gauge ([`Swc_Gauge.c: L48-L78`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/gauge/Swc_Gauge.c#L48-L78)), dữ liệu `VehicleSpeed` / `TachoSpeed` đi từ `Com_ReceiveSignal()` trực tiếp tới `Stmo_SetPosDegree()` điều khiển động cơ bước kim đồng hồ.
+> **Bản vá chuẩn hóa sinh mã tự động từ ARXML (`task_fix/12`):** Xem chi tiết đối chiếu 1-1 ARXML $\rightarrow$ C, [`fix.diff`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/fix.diff) và [`README.md`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/README.md) (đã pass 4/4 negative validation tests, 3/3 `gcc -Wall -Wextra -Werror` end-to-end runtime tests `34` ticks, và `arm-none-eabi-gcc` compile check `Rte=0`, `IoHwAb_Cfg=0`, `Rte_SwcTelltale=0`).
+
+#### 📌 Phân Vai Trong Mục 2.2.1 (Chuẩn AUTOSAR — Sinh Tự Động Từ ARXML): Đâu Là Việc Của BSW, Đâu Là Việc Của ECU Software?
+
+| Đoạn Code / Hàm Trong 2.2.1 | Ai Phụ Trách? | Phần Việc Cụ Thể |
+| :--- | :---: | :--- |
+| **`Swc_Bms_Tx_Step()`**<br>[`app.c: L573-L586`](../../as/release/ascore/app/app.c#L573-L586) | **ECU Software Engineer** | Viết logic pin (`simulated_soc--` mỗi 50 chu kỳ) và quyết định gửi `COM_SID_BatterySoc`, `COM_SID_BatteryVoltage`, `COM_SID_BatteryCurrent` đi. *(Chuẩn AUTOSAR gọi `Rte_Write_*`; riêng dự án `as` tạm gọi thẳng `Com_SendSignal`.)* |
+| **`TASK(Task_Bms_Tx_20ms)`**<br>[`app.c: L599-L603`](../../as/release/ascore/app/app.c#L599-L603) & `Os_Cfg.c` | **BSW Integration Engineer** | Cấu hình lịch chạy: tạo Task, cấp Stack, đặt ưu tiên và gán Alarm 20ms trong [`Os_Cfg.c: L534-L546`](../../as/build/nt/stm32f107vc/ascore/config/Os_Cfg.c#L534-L546). |
+| **`Com_SendSignal` $\rightarrow$ CAN**<br>`Com_PbCfg.c` & `CanIf_Cfg.c` | **BSW Integration Engineer** | Cấu hình tín hiệu `BatterySoc` ([`Com_PbCfg.c: L308-L320`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L308-L320)) và gắn vào `CAN ID 0x200` ([`CanIf_Cfg.c: L185-L187`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L185-L187)). |
+| **`Telltale_run()` & logic PWM 5ms trong `Swc_TelltaleManager()`**<br>[`Swc_Telltale.c: L26-L38`](../../as/com/as.application/swc/telltale/Swc_Telltale.c#L26-L38), [`Rte_SwcTelltale.c: L52-L87`](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L52-L87) | **ECU Software Engineer** | Chọn chế độ đèn (`OnOff_On`, `OnOff_3Hz`...) và tính mức logic `IOHWAB_LOW`/`IOHWAB_HIGH`, gọi `Rte_Read_TelltaleManager_*` và `Rte_Call_TelltaleManager_IoHwAbTelltale_SetTelltale` — **không `#include "Dio.h"` và không biết `DIO_CHL_*`**. |
+| **`Rte_Cfg.h` & `Rte.c`**<br>[`generated_sample/Rte.c`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/generated_sample/Rte.c) | **BSW Integration Engineer** *(Tool tự sinh từ ARXML)* | Sinh tự động bởi `GenRte.py` từ `<Rte>` trong `autosar.arxml`: buffer S/R tĩnh, `Rte_Write_*`, `Rte_Read_*`, `Rte_Call_*` và `Rte_Step_Rte_Runnable`. |
+| **`IoHwAb_Cfg.h` & `IoHwAb_Cfg.c`**<br>[`generated_sample/IoHwAb_Cfg.c`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/generated_sample/IoHwAb_Cfg.c) | **BSW / ECU Abstraction** *(Tool tự sinh từ ARXML)* | Sinh tự động bởi `GenIoHwAb.py` từ `<IoHwAb>` trong `autosar.arxml`: `enum IoHwAb_TelltaleIdType`, bảng `IoHwAb_TelltaleChannel[]`, `IoHwAb_Init()` và `IoHwAb_SetTelltale`. |
+| **`Dio_WriteChannel`, `Dio_ReadPort`, `Dio_WritePort`**<br>[`Dio.c: L150-L169`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c#L150-L169) | **MCAL Vendor / BSW** *(ECU Dev không đụng)* | Code Read-Modify-Write (`portVal |= bit;` / `portVal &= ~bit;`) lên thanh ghi `GPIOx->IDR` / `GPIOx->ODR` do hãng chip (ST/NXP/Infineon) cấp sẵn. |
+
+> **Quy tắc 1 câu để nhớ:** **ECU Software Engineer** trả lời *"khi nào và giá trị bao nhiêu?"*; **BSW Integration / IoHwAb** trả lời *"chạy trong Task nào, ánh xạ ID/chân vật lý nào, và nối dây kiểu gì?"*.
 
 #### 2.3 Tích Hợp Chẩn Đoán Lỗi DEM Cho BMS (Quá Áp, Quá Dòng, Quá Nhiệt)
 
@@ -444,23 +370,33 @@ Thuật toán ước lượng SoC trên thực tế không chỉ dùng phương 
 
 Theo tiêu chuẩn an toàn **ISO 26262 ASIL-D**, cảm biến chân ga không bao giờ dùng 1 dây tín hiệu vì nếu đứt dây, xe có thể phóng đi ngoài kiểm soát. Cảm biến chân ga luôn có **2 đường tín hiệu biến trở độc lập (Sensor 1: 0.5V - 4.5V; Sensor 2: 0.25V - 2.25V)**. VCU phải kiểm tra tính hợp lý (*Plausibility Check*) trước khi cấp ga cho động cơ:
 
-```mermaid
-graph TD
-    Pedal["Bàn Đạp Chân Ga"] --> S1["Sensor 1 (0.5V .. 4.5V)"]
-    Pedal --> S2["Sensor 2 (0.25V .. 2.25V = S1 / 2)"]
-    
-    S1 --> ADC1["ADC Channel 1"]
-    S2 --> ADC2["ADC Channel 2"]
-    
-    ADC1 --> Plausibility{"Kiểm Tra Tính Hợp Lý:<br>| S1 - (2 * S2) | < Sai Số Cho Phép"}
-    ADC2 --> Plausibility
-    
-    Plausibility -->|HỢP LỆ| Calc["Tính % Vị Trí Chân Ga -> Cấp Mô-men Xoắn"]
-    Plausibility -->|BẤT THƯỜNG / ĐỨT DÂY| Safe["Báo Lỗi DEM DTC P2138 -> Cắt Ga Về 0% (Safe State)"]
-
-    style Plausibility fill:#ffe6cc,stroke:#d79b00
-    style Calc fill:#d5e8d4,stroke:#82b366
-    style Safe fill:#f8cecc,stroke:#b85e5e
+```text
+                        ┌─────────────────────────┐
+                        │    Bàn Đạp Chân Ga      │
+                        └───────┬─────────┬───────┘
+                                │         │
+                                ▼         ▼
+          ┌─────────────────────────┐   ┌───────────────────────────────┐
+          │ Sensor 1 (0.5V .. 4.5V) │   │ Sensor 2 (0.25V .. 2.25V      │
+          └────────────┬────────────┘   │           = S1 / 2)           │
+                       │                └──────────────┬────────────────┘
+                       ▼                               ▼
+          ┌─────────────────────────┐   ┌───────────────────────────────┐
+          │      ADC Channel 1      │   │        ADC Channel 2          │
+          └────────────┬────────────┘   └──────────────┬────────────────┘
+                       └───────────────┬───────────────┘
+                                       ▼
+                ┌──────────────────────────────────────────────┐
+                │          Kiểm Tra Tính Hợp Lý:               │
+                │   | S1 - (2 * S2) | < Sai Số Cho Phép        │
+                └──────────────┬────────────────┬──────────────┘
+                               │                │
+                     HỢP LỆ    │                │  BẤT THƯỜNG / ĐỨT DÂY
+                               ▼                ▼
+   ┌────────────────────────────────────┐   ┌────────────────────────────────────┐
+   │ Tính % Vị Trí Chân Ga              │   │ Báo Lỗi DEM DTC P2138              │
+   │ ──► Cấp Mô-men Xoắn                │   │ ──► Cắt Ga Về 0% (Safe State)      │
+   └────────────────────────────────────┘   └────────────────────────────────────┘
 ```
 
 **Code C Đầy Đủ: Plausibility Check 2 Cảm Biến Chân Ga (Tạo mã DTC P2138)**
@@ -602,54 +538,62 @@ void WiperControl_Runnable(void)
 #### Central Lock Sequence Diagram
 Khi tài xế bấm nút khóa từ xa (Smartkey), có cả một hệ thống mã hóa phức tạp diễn ra để chống trộm.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Driver as Tài Xế
-    participant RKE as Chìa Khóa Smartkey
-    participant BCM as Hộp BCM
-    participant Motor as Mô-tơ Khóa Cửa
-
-    Driver->>RKE: Bấm Lock
-    RKE->>BCM: RF Signal (Encrypted Rolling Code)
-    BCM->>BCM: Giải mã & Xác thực Crypto (Csm Module)
-    BCM->>Motor: Dio_WriteChannel(DO_LOCK, HIGH) (Pulse 100ms)
-    Motor-->>BCM: Cửa đã chốt vật lý (Cảm biến chốt cửa)
-    BCM->>Motor: Dio_WriteChannel(DO_LOCK, LOW)
+```text
+  Tài Xế                Chìa Khóa Smartkey              Hộp BCM                 Mô-tơ Khóa Cửa
+    │                           │                          │                          │
+    │─── 1. Bấm Lock ──────────►│                          │                          │
+    │                           │─ 2. RF Signal            │                          │
+    │                           │  (Encrypted Rolling Code)│                          │
+    │                           │─────────────────────────►│                          │
+    │                           │                          │── 3. Giải mã & Xác thực  │
+    │                           │                          │      Crypto (Csm Module) │
+    │                           │                          │                          │
+    │                           │                          │── 4. Dio_WriteChannel    │
+    │                           │                          │  (DO_LOCK, HIGH, 100ms) ─►│
+    │                           │                          │                          │
+    │                           │                          │◄─ 5. Cửa đã chốt vật lý ─│
+    │                           │                          │  (Cảm biến chốt cửa)     │
+    │                           │                          │                          │
+    │                           │                          │── 6. Dio_WriteChannel    │
+    │                           │                          │      (DO_LOCK, LOW) ────►│
+    ▼                           ▼                          ▼                          ▼
 ```
 
 #### 4.2 Chu Trình Đi Ngủ & Đánh Thức Tiết Kiệm Điện (EcuM Sleep & Wakeup)
 
 Khi xe đỗ tắt máy qua đêm, BCM phải chuyển sang chế độ ngủ sâu (*Deep Sleep / Halt*) để không làm cạn ắc-quy. Đây là chức năng quan trọng bậc nhất của BCM.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Driver as Tài Xế
-    participant BCM as Hộp BCM (EcuM / BswM)
-    participant CAN as Mạng CAN Bus
-    participant HW as MCU Power Management
-
-    Driver->>BCM: Tắt máy (Key-Off) & Khóa cửa
-    Note over BCM: BswM chuyển trạng thái sang PREPARE_SLEEP
-    BCM->>BCM: NvM_WriteAll() lưu toàn bộ dữ liệu Odometer/Settings
-    BCM->>CAN: CanIf_SetControllerMode(SLEEP)
-    BCM->>HW: EcuM_GoHalt() -> Đưa CPU vào Low Power Mode
-    
-    Note over HW: CPU dừng thực thi, chỉ giữ ngắt CAN Rx hoặc Công Tắc Cửa
-    
-    Driver->>BCM: Bấm chìa khóa mở cửa (Smartkey / CAN Wakeup)
-    HW->>BCM: Kích hoạt Ngắt Wakeup Interrupt
-    BCM->>BCM: EcuM_SetWakeupEvent(ECUM_WKSOURCE_CAN)
-    BCM->>BCM: EcuM_ValidateWakeupEvent() -> Đánh thức toàn bộ BSW
-    Note over BCM: ECU trở lại trạng thái RUN bình thường, sẵn sàng phục vụ!
+```text
+  Tài Xế             Hộp BCM (EcuM / BswM)              Mạng CAN Bus          MCU Power Management
+    │                          │                             │                        │
+    │── 1. Tắt máy (Key-Off)   │                             │                        │
+    │      & Khóa cửa ────────►│                             │                        │
+    │                          │─ [BswM chuyển trạng thái    │                        │
+    │                          │   sang PREPARE_SLEEP]       │                        │
+    │                          │─ 2. NvM_WriteAll() lưu toàn │                        │
+    │                          │     bộ Odometer/Settings    │                        │
+    │                          │─ 3. CanIf_SetControllerMode │                        │
+    │                          │     (SLEEP) ───────────────►│                        │
+    │                          │─ 4. EcuM_GoHalt() -> Đưa    │                        │
+    │                          │     CPU vào Low Power Mode ─┼───────────────────────►│
+    │                          │                             │   [CPU dừng, chỉ giữ   │
+    │                          │                             │    ngắt CAN Rx / Cửa]  │
+    │── 5. Bấm mở cửa          │                             │                        │
+    │  (Smartkey / CAN Wakeup)─┼─────────────────────────────┼───────────────────────►│
+    │                          │◄─ 6. Ngắt Wakeup Interrupt ─┼────────────────────────│
+    │                          │─ 7. EcuM_SetWakeupEvent     │                        │
+    │                          │     (ECUM_WKSOURCE_CAN)     │                        │
+    │                          │─ 8. EcuM_ValidateWakeupEvent│                        │
+    │                          │     -> Đánh thức toàn BSW   │                        │
+    │                          │─ [ECU trở lại RUN, sẵn sàng]│                        │
+    ▼                          ▼                             ▼                        ▼
 ```
 
 ### NÂNG CAO
 📊 **Power Consumption:** Trong chế độ ngủ sâu (Deep Sleep), BCM phải tiêu thụ dưới **100µA** (100 Micro-Ampe). Nếu cao hơn, ắc-quy 12V (dung lượng khoảng 45Ah) sẽ cạn sạch sau 2-3 tuần đỗ xe ở bãi, tài xế sẽ không thể khởi động được xe.
-💀 **Critical Bug:** Chu trình EcuM Sleep thất bại do một SWC nào đó liên tục giữ cờ Wakeup (Ví dụ lỗi logic nút bấm bị dính, không trả về trạng thái nhả). Hệ quả: MCU không thể vào trạng thái ngủ (lệnh `EcuM_GoHalt` trong chuẩn AUTOSAR 4.x; lưu ý trong codebase `as` dùng [`EcuM.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/EcuM.h) bản 3.1.5 nên không có hàm `EcuM_GoHalt`, việc chuyển ngủ thực hiện qua `enter_go_sleep_mode()` tại [`EcuM_Main.c: L243-L260`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM_Main.c#L243-L260) và `BswM.c` là stub trống).
+💀 **Critical Bug:** Chu trình EcuM Sleep thất bại do một SWC nào đó liên tục giữ cờ Wakeup (Ví dụ lỗi logic nút bấm bị dính, không trả về trạng thái nhả). Hệ quả: MCU không thể vào trạng thái ngủ (lệnh `EcuM_GoHalt` trong chuẩn AUTOSAR 4.x; lưu ý trong codebase `as` dùng [`EcuM.h`](../../as/com/as.infrastructure/include/EcuM.h) bản 3.1.5 nên không có hàm `EcuM_GoHalt`, việc chuyển ngủ thực hiện qua `enter_go_sleep_mode()` tại [`EcuM_Main.c: L243-L260`](../../as/com/as.infrastructure/system/EcuM/EcuM_Main.c#L243-L260) và `BswM.c` là stub trống).
 
-*(Ghi chú thực hành trên STM32F107VC: ví dụ điều khiển LED GPIO thực tế của board nằm tại [`leds_app.c: L27-L55`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/leds/leds_app.c#L27-L55), sử dụng state machine `KSM(LEDsAPP, Running)` gọi `Dio_WriteChannel(DIO_CHL_LED1, ioStsLed1)` mỗi 500ms).*
+*(Ghi chú thực hành trên STM32F107VC: ví dụ điều khiển LED GPIO thực tế của board nằm tại [`leds_app.c: L27-L55`](../../as/com/as.application/board.stm32f107vc/leds/leds_app.c#L27-L55), sử dụng state machine `KSM(LEDsAPP, Running)` gọi `Dio_WriteChannel(DIO_CHL_LED1, ioStsLed1)` mỗi 500ms).*
 
 ---
 
@@ -665,7 +609,7 @@ Một **BSW Integrator** thực hiện chuỗi công việc chuẩn hóa trên c
    * Cấu hình Mailbox HTH/HRH trong module `Can`.
    * Cấu hình bộ lọc ID trong `CanIf`.
    * Cấu hình bảng định tuyến Routing Table trong `PduR`.
-   * Cấu hình chu kỳ phát `TxPeriod = 10ms` trong `Com`.
+   * Cấu hình chu kỳ phát `TxPeriod` là `10ms` trong `Com`.
 3. **Cấu hình DiagStack (UDS/DCM/DEM):**
    * Định nghĩa danh sách các DID (`0x22`, `0x2E`).
    * Cấu hình thuật toán Debounce và gắn mã DTC trong `Dem`.
@@ -699,52 +643,98 @@ on key 't' {
 | Vấn Đề Gặp Phải Khi Tích Hợp | Nguyên Nhân Kỹ Thuật (Root Cause Analysis) | Phương Pháp Điều Tra & Xử Lý |
 |---|---|---|
 | 1. **Lỗi Linker: Undefined Reference to `Rte_Read_...`** | File SWC gọi cổng RTE nhưng trong file `SWCD.arxml` chưa khai báo cổng đó hoặc chưa kết nối (Unconnected Port). Tầng RTE generator không sinh ra hàm implement. | Mở DaVinci Developer, kiểm tra tab Port Connections, kéo thả kết nối và chạy lại Run RTE. |
-| 2. **ECU bị Reset liên tục lúc khởi động** | Tràn bộ nhớ Stack của Task khởi động, Task 10ms chạy mất 12ms (Deadline Miss), hoặc Watchdog hết hạn trước khi kịp gọi `StartOS()`. Việc này làm MCU kích hoạt Hard Fault. | Cắm Lauterbach, bật Stack Watermark. Tăng kích thước `OS_STACK_SIZE` và kiểm tra lệnh refresh Watchdog trong `EcuM_Init()`. Tránh vòng lặp `while` chờ IO trong SWC. |
+| 2. **ECU bị Reset liên tục lúc khởi động** | Tràn bộ nhớ Stack của Task khởi động, Task 10ms chạy mất 12ms (Deadline Miss), hoặc Watchdog hết hạn trước khi kịp gọi `StartOS`. Việc này làm MCU kích hoạt Hard Fault. | Cắm Lauterbach, bật Stack Watermark. Tăng kích thước `OS_STACK_SIZE` và kiểm tra lệnh refresh Watchdog trong `EcuM_Init()`. Tránh vòng lặp `while` chờ IO trong SWC. |
 | 3. **Không nhận được gói tin CAN từ bus, ECU chìm vào Bus-Off** | Cấu hình sai Bit Timing (Sample Point lệch quá 5%), thiếu điện trở đầu cuối 120 Ohm vật lý, hoặc sai bộ lọc phần cứng Can Hardware Filter. ECU liên tục phát sinh Error Frame. | Dùng máy đo dao động Oscilloscope kiểm tra mức điện áp vi sai CAN_H/CAN_L (từ 1.5V - 2.5V - 3.5V). Kiểm tra mảng HTH/HRH trong `Can_PBcfg.c`. |
 | 4. **Gói tin UDS dài > 8 bytes (như nạp Flash) bị nghẽn ngắt quãng** | Module `CanTp` cấu hình sai tham số `STmin` (bên phát gửi quá nhanh bên nhận không kịp đọc) hoặc buffer PduR bị tràn. Bên nhận gửi frame FC (Flow Control) báo Wait liên tục. | Bắt log CANoe, kiểm tra tham số `BlockSize (BS)` và `STmin` trong khung Flow Control (FC) của CanTp. Tăng `STmin` từ 0ms lên 10ms trong cấu hình CanTp. |
 | 5. **Contactor của pin không đóng được khi bật khóa** | Thiếu logic Precharge. Hệ thống không đóng Precharge Relay trước khi đóng Main Contactor, dẫn đến Inverter báo lỗi (do không có tụ bù) hoặc hàn dính tiếp điểm vật lý do inrush current cực lớn. | Kiểm tra lại logic sequence của Mode Manager. Bắt buộc kích hoạt Precharge Relay 150-300ms, theo dõi điện áp hai đầu contactor cân bằng rồi mới đóng Main Contactor. |
 
 ---
 
-## 6. Bộ Kịch Bản Phỏng Vấn Tình Huống Dự Án (Project Scenario Interview)
+## 6. Bộ Câu Hỏi Phỏng Vấn Thực Chiến (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)
 
+> **Bối cảnh buổi phỏng vấn:** Bạn xuất thân từ làm Bare-metal / FreeRTOS / Embedded Linux, nay ứng tuyển vào dự án ECU thực tế (BMS, VCU, Body Control). Anh Senior BSW/System ở công ty Việt Nam không đánh đố lý thuyết suông mà hỏi xoáy vào các tình huống đụng độ giữa thói quen lập trình nhúng truyền thống với kiến trúc an toàn trên xe.
 
-**5 Kịch Bản Phỏng Vấn Tình Huống Mới (Thiết kế cho ECU Developer):**
+---
 
-1. ❓ *"Làm sao để đọc tín hiệu tốc độ xe từ CAN và tính quãng đường (Odometer)?"*
-   * *Trả lời chuẩn mực:* Dùng tầng COM nhận CAN msg tốc độ định kỳ. Trong SWC, viết hàm Runnable chu kỳ 10ms, tích phân tốc độ theo thời gian ($s = v \times t$) để ra quãng đường. Cực kỳ quan trọng: lưu biến quãng đường cộng dồn này xuống khối nhớ NvM mỗi khi xe tắt khóa (Shutdown Phase) để không bị mất số km.
-2. ❓ *"Mô tả luồng dữ liệu đi từ lúc cảm biến nhiệt độ phát hiện 80 độ đến khi kích báo lỗi màu đỏ trên màn hình táp-lô?"*
-   * *Trả lời chuẩn mực:* Cảm biến NTC thay đổi điện trở -> ADC đo điện áp -> IoHwAb chuẩn hóa ra mV -> RTE gửi vào SWC. SWC thấy 80 độ -> Gọi hàm `Dem_SetEventStatus` báo failed. DEM sẽ lưu DTC vào Flash, gửi cờ hiệu qua Dcm/CanTp lên Tester báo lỗi UDS, và đồng thời kích cờ `Com` thông báo trạng thái lỗi qua I-PDU truyền lên màn hình Cluster.
-3. ❓ *"SoC drift là gì và giải quyết như thế nào trong BMS?"*
-   * *Trả lời chuẩn mực:* Phương pháp Coulomb counting (đếm dòng điện) bị tích lũy sai số đo lường theo thời gian (drift). Giải quyết: Calibrate (hiệu chỉnh) lại giá trị SoC bằng đường cong OCV (Open Circuit Voltage) khi xe nghỉ đủ lâu (Vd > 4 tiếng), lúc này điện áp tĩnh phản ánh chính xác nhất dung lượng còn lại.
-4. ❓ *"Precharge Relay ở BMS có tác dụng gì? Nếu bỏ đi có được không?"*
-   * *Trả lời chuẩn mực:* Tuyệt đối không được bỏ. Precharge Relay nối tiếp với một điện trở để nạp dần điện cho hệ thống tụ điện khổng lồ trong VCU/Inverter. Việc này giúp tránh dòng điện tức thời cực lớn (Inrush Current) phá hỏng Main Relay do hiện tượng hồ quang điện hàn dính tiếp điểm.
-5. ❓ *"Khi NvM đang ghi dữ liệu mà bị mất nguồn điện đột ngột (Power Cut), làm sao để bảo vệ dữ liệu không bị hỏng (corrupted)?"*
-   * *Trả lời chuẩn mực:* Về phần mềm: Dùng cơ chế Block Redundant trong NvM (Lưu 2 bản sao A và B) và check CRC. Về phần cứng: Thiết kế mạch nguồn có tụ bù (Hardware Capacitor) giữ nguồn nuôi MCU sống đủ vài trăm mili-giây để hàm `NvM_WriteBlock` hoàn tất chu trình ghi vật lý xuống Flash.
+### Vòng 1: Chuyển Đổi Tư Duy Từ Bare-metal / RTOS Sang Bài Toán Xe Thật
 
-Dưới đây là các câu hỏi tình huống thực tế dành riêng cho vị trí **BSW Integrator**:
+**Câu 1 (Senior hỏi):** *"Làm nhúng bình thường muốn đo tốc độ hay nhiệt độ pin thì đọc thẳng thanh ghi ADC hay biến toàn cục là xong. Sang xe thật làm BMS/VCU, sao phải đẻ ra tầng chuẩn hóa tín hiệu phần cứng rồi RTE, sao không cho code tính pin gọi thẳng hàm đọc ADC cho lẹ?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Ở dự án nhỏ một mình một chip thì gọi thẳng rất nhanh, nhưng trên xe một phần mềm BMS chạy nhiều năm có thể đổi cảm biến nhiệt độ NTC hoặc đổi dòng MCU khác.
+  * Tầng chuẩn hóa I/O (IoHwAb) làm nhiệm vụ quy đổi điện áp ADC thô thành đơn vị vật lý (mV, độ C) hoặc lọc nhiễu phần cứng. Nhờ vậy, code thuật toán tính pin (SWC) phía trên chỉ làm việc với giá trị vật lý sạch qua cổng RTE mà không dính dáng tới thanh ghi hay chân pin nào. Khi đổi phần cứng, nhóm thuật toán gần như không phải sửa code.
 
-### ❓ Tình huống 1: *"Trong dự án BMS, nếu mạng CAN bị nhiễu làm mất gói tin dung lượng pin gửi sang VCU trong 100ms, hệ thống xử lý thế nào?"*
-* **Trả lời chuẩn mực:**  
-  * Tầng `COM` của VCU được cấu hình cơ chế **Deadline Monitoring** cho I-PDU của BMS với thời gian timeout (ví dụ: `Timeout = 50ms`).
-  * Khi quá hạn không nhận được tin, COM kích hoạt hàm Callback `Com_RxTimeoutNotification()`.
-  * RTE nhận thông báo và trả về mã lỗi `RTE_E_TIMEOUT` khi SWC của VCU gọi `Rte_Read()`.
-  * VCU kích hoạt thuật toán an toàn Limp-Home: Giới hạn công suất động cơ và báo lỗi DEM DTC mạng CAN (`U0111 - Lost Communication with BMS`).
+**Câu 2 (Senior hỏi):** *"Trong FreeRTOS hay làm biến toàn cục (global variable) để hai task đọc ghi chung, có thêm `mutex` bảo vệ. Sang AUTOSAR không cho dùng biến toàn cục trần giữa các module, vậy em chia sẻ dữ liệu giữa hai hàm chạy chu kỳ khác nhau kiểu gì?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Dùng biến toàn cục trần rất dễ bị *tranh chấp dữ liệu* (race condition) hoặc vỡ cấu trúc khi cấu hình lại lịch chạy Task mà dev không để ý.
+  * Trong cùng một thành phần phần mềm (SWC), hai hàm định kỳ (Runnable) trao đổi qua biến nội bộ do công cụ sinh ra (*Inter-Runnable Variable* — IRV). Nếu chọn chế độ implicit, bộ sinh mã RTE tự tạo bản sao dữ liệu trước khi hàm chạy hoặc tự bọc vùng khóa bảo vệ ngắt/tài nguyên, giúp giữ dữ liệu nhất quán mà dev không phải tự viết `mutex` tay.
+  * Nếu giữa hai SWC khác nhau, dữ liệu đi qua cổng Sender-Receiver trên RTE; nếu hai SWC nằm trên hai nhân CPU khác nhau, RTE tự bọc cơ chế truyền liên nhân (IOC) ở bên dưới.
 
-### ❓ Tình huống 2: *"Khi tích hợp một SWC mới vào ECU, làm sao bạn đảm bảo 2 Runnable cùng truy cập vào 1 biến toàn cục không bị xung đột dữ liệu (Race Condition)?"*
-* **Trả lời chuẩn mực:**  
-  * Không dùng biến toàn cục trần trong file .c. Thay vào đó sử dụng **Inter-Runnable Variable (IRV) Implicit** trong file ARXML thiết kế của AUTOSAR.
-  * Khi sinh mã, RTE sẽ tự động bọc vùng Critical Section hoặc tạo bản sao dữ liệu trước khi Runnable thực thi, đảm bảo tính nhất quán dữ liệu (*Data Consistency*) tuyệt đối kể cả khi bị preempt (chiếm quyền bởi task khác).
+**Câu 3 (Senior hỏi):** *"Ở dự án BMS/VCU, ví dụ gói tin dung lượng pin gửi qua CAN bị rớt mạng 100ms do nhiễu, nếu làm Bare-metal em tự viết biến đếm timer check timeout. Sang AUTOSAR thì tầng nào lo việc này và ứng dụng nhận biết lỗi bằng cách nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không cần tự viết bộ đếm tay trong code ứng dụng. Tầng `COM` có sẵn cơ chế *giám sát hạn nhận tin* (Deadline Monitoring), cấu hình ngưỡng timeout (ví dụ 50ms) cho từng gói tin I-PDU.
+  * Khi quá hạn mà không có gói tin mới về, `COM` tự kích hoạt callback báo hết giờ (như `Com_RxTimeoutNotification`), hoặc trả cờ lỗi `RTE_E_TIMEOUT` khi ứng dụng gọi `Rte_Read`.
+  * Khi thấy cờ này, VCU không dùng giá trị cũ đóng băng nữa mà chuyển sang chế độ chạy an toàn giới hạn công suất (*Limp-Home*), đồng thời gọi `Dem_SetEventStatus` để ghi mã lỗi mất kết nối mạng.
 
-### ❓ Tình huống 3: *"Tại sao khi ghi NvM lúc xe đang chạy bình thường, chúng ta không được phép gọi hàm chờ đồng bộ mà bắt buộc phải dùng hàng đợi bất đồng bộ?"*
-* **Trả lời chuẩn mực:**  
-  * Thao tác ghi Flash vật lý chậm vô cùng, mất từ vài mili-giây đến hàng trăm mili-giây cho mỗi Sector.
-  * Nếu gọi hàm chờ đồng bộ (Blocking / Polling), Task 10ms điều khiển động cơ/phanh sẽ bị nghẽn lại chờ quá hạn (Deadline Miss) gây tai nạn xe nghiêm trọng.
-  * Do đó, ứng dụng chỉ được cập nhật dữ liệu vào RAM Mirror và gọi `NvM_WriteBlock()` để đẩy yêu cầu vào hàng đợi *NvM Queue*. Hàm nền `NvM_MainFunction()` sẽ âm thầm ghi từng khối nhỏ xuống Flash trong các chu kỳ nhàn rỗi (Background Task).
+---
 
-### NÂNG CAO
-**Technical Deep-Dive Questions:**
-- ❓ *"Trong OS Multicore (VD: Infineon Aurix TC397), làm sao chia sẻ dữ liệu an toàn giữa Core 0 (chạy BSW) và Core 1 (chạy SWC) mà không làm chậm hệ thống?"*
-   * *Trả lời chuẩn mực:* Dùng cơ chế Spinlock kết hợp (Inter-OS Application Communicaton) IOC do RTE sinh ra. Spinlock sử dụng tập lệnh phần cứng đặc biệt để lock tài nguyên, đảm bảo Data Consistency giữa các core thật sự chạy song song.
-- ❓ *"Trong quá trình thực hiện UDS Flash Bootloader qua mạng OTA (Over The Air), làm sao đảm bảo ECU không bị Brick (lỗi khởi động không thể phục hồi) nếu đang nạp thì rớt mạng 4G?"*
-   * *Trả lời chuẩn mực:* Sử dụng kiến trúc vùng nhớ chia 2 phân vùng (A/B) với cơ chế Boot Manager có kiểm tra toàn vẹn (Fail-safe Boot Manager). Bản phần mềm cũ ở Bank A vẫn được giữ lại, bản mới được tải dần vào Bank B. Chỉ khi Bank B tải xong 100% và Boot Manager verify mã băm Hash/Signature thành công thì MCU mới switch vector boot sang Bank B. Nếu lỗi, nó vẫn boot từ Bank A, ECU không bị mất khả năng khởi động.
+### Vòng 2: Bài Toán Bất Đồng Bộ, Ghi Nhớ & Chạy Đa Nhân
+
+**Câu 4 (Senior hỏi):** *"Dân làm Linux hay RTOS quen gọi hàm ghi flash kiểu chờ xong mới đi tiếp (`blocking` hoặc ngủ chờ semaphore). Trên xe đang chạy 100 km/h, tại sao lưu tổng số km (Odometer) hay mã lỗi vào bộ nhớ mà lại cấm chờ đồng bộ?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Xóa/ghi NOR Flash vật lý tốn từ vài mili-giây đến cả trăm mili-giây. Nếu dừng Task điều khiển chính để chờ Flash xong thì các vòng lặp 10ms điều khiển mô-tơ hay phanh sẽ bị trễ hạn (*deadline miss*), cực kỳ nguy hiểm.
+  * Do đó, trên xe ghi nhớ theo kiểu bất đồng bộ: lúc chạy bình thường, ứng dụng cập nhật dữ liệu lên vùng đệm RAM (*RAM Mirror*) và gọi `NvM_WriteBlock` để xếp yêu cầu vào hàng đợi rồi thoát ra ngay. Hàm nền `NvM_MainFunction` và các tầng dưới (`Fee`, `Fls`) tự chia nhỏ từng mảnh vài byte ghi dần trong các chu kỳ 10ms, và thường chỉ dồn ghi toàn bộ dữ liệu lớn lúc tắt khóa xe (*Shutdown Phase*).
+
+**Câu 5 (Senior hỏi):** *"Trong BMS hay có bài toán ghi tổng số km hoặc dữ liệu pin lúc tắt máy, nhỡ khách hàng rút chìa khóa hoặc sập nguồn đột ngột đúng lúc Flash đang ghi dở thì có bị hỏng luôn dữ liệu cũ không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Nếu ghi đè trực tiếp lên một chỗ duy nhất như kiểu nhúng đơn giản thì chắc chắn hỏng trắng dữ liệu.
+  * Trên ECU thực tế giải quyết cả phần cứng lẫn phần mềm: phần cứng có tụ bù giữ nguồn đủ vài trăm mili-giây khi mất điện khóa để kịp ghi nốt; phần mềm cấu hình khối NvM dự phòng 2 bản sao (Redundant Block) kèm mã kiểm tra CRC, kết hợp tầng `Fee` ghi xoay vòng kiểu nhật ký (*append-only*) — chỉ đánh dấu bản mới hợp lệ ở bước cuối cùng. Nhờ vậy dù mất điện giữa chừng thì lần sau bật máy vẫn đọc lại được bản cũ nguyên vẹn.
+
+**Câu 6 (Senior hỏi):** *"Ở FreeRTOS hay Linux anh hay thấy dùng `pthread_mutex` hay `Semaphore` khóa tài nguyên chung. Lên chip ô tô đa nhân (ví dụ Core 0 chạy mạng CAN, Core 1 chạy điều khiển động cơ), nếu Core 1 cần đọc/ghi chung vùng nhớ với Core 0 thì `DisableInterrupt` có ăn thua không?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Không ăn thua, vì tắt ngắt chỉ chặn được ngắt trên chính nhân đang chạy, nhân còn lại vẫn chạy song song và sửa bộ nhớ bình thường.
+  * Trên đa nhân phải dùng *khóa xoay* phần cứng (Spinlock, gọi qua dịch vụ OS như `GetSpinlock` / `ReleaseSpinlock`) cho các đoạn cực ngắn, hoặc chuẩn hơn là tách riêng dữ liệu theo từng nhân và giao tiếp qua kênh *IOC* (Inter-OS-Application Communicator) do OS/RTE quản lý để tránh khóa chết và giảm nghẽn bus bộ nhớ.
+
+---
+
+### Vòng 3: Kiến Trúc An Toàn Thực Chiến Trên Xe (BMS / VCU / OTA)
+
+**Câu 7 (Senior hỏi):** *"Nhìn sơ đồ phần cứng BMS thấy có con Precharge Relay mắc nối tiếp điện trở trước khi đóng Main Relay. Em giải thích dưới góc nhìn phần mềm xem tại sao MCU phải điều khiển tuần tự chứ không đóng thẳng Main Relay?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Trong bộ biến tần (Inverter/VCU) có dàn tụ điện dung lượng rất lớn đang ở 0V. Nếu đóng thẳng Main Relay nối nguồn pin vài trăm Volt vào tụ rỗng, dòng điện nạp tức thời (*inrush current*) sẽ vọt lên hàng nghìn Ampe gây hồ quang điện, hàn dính chết tiếp điểm relay.
+  * Phần mềm BMS phải đóng rơ-le phụ (Precharge) qua điện trở hạn dòng trước, liên tục đọc cảm biến điện áp hai đầu tụ. Chỉ khi điện áp tụ lên xấp xỉ điện áp pack pin (ví dụ đạt 90–95%) mới đóng Main Relay rồi ngắt Precharge. Nếu quá thời gian chờ mà điện áp không lên (tụ chập hoặc đứt dây), BMS hủy đóng và báo lỗi ngay.
+
+**Câu 8 (Senior hỏi):** *"Làm Embedded Linux em quen kiểu cập nhật file qua mạng rồi reboot. Với ECU ô tô cập nhật từ xa (OTA), nếu đang nạp firmware mới mà xe mất sóng hoặc hết bình thì làm sao không biến cái hộp thành 'cục gạch' (brick)?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Phải tách riêng vùng *Bootloader* bất biến và dùng kiến trúc phân vùng đôi *A/B Dual-Bank* (hoặc tối thiểu vùng tải tạm + vùng chạy chính).
+  * Khi xe đang chạy bản A, firmware mới được tải âm thầm vào vùng B. Chỉ sau khi tải đủ 100%, kiểm tra chữ ký số và mã băm (Hash/Signature) khớp hoàn toàn thì Bootloader mới đổi cờ cho lần khởi động sau nhảy sang vùng B. Nếu đang tải mà rớt mạng hay mất nguồn, lần bật khóa tiếp theo Bootloader vẫn chạy lại bản A ổn định bình thường.
+
+---
+
+### Vòng 4: Góc Nhìn Mở Rộng — Thuật Toán Thực Chiến, Chẩn Đoán & Tối Ưu Năng Lượng
+
+**Câu 9 (Senior hỏi):** *"Trong BMS, phương pháp đếm dòng (Coulomb Counting) để tính % pin (SoC) chạy vài ngày là bị trôi sai số (SoC drift). Em xử lý bài toán hiệu chỉnh lại SoC bằng cách nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Sai số cảm biến dòng tích lũy theo thời gian làm SoC lệch dần. Cách khắc phục chuẩn là kết hợp hiệu chỉnh bằng **đường cong điện áp hở mạch (OCV — Open Circuit Voltage)**: khi xe đỗ nghỉ đủ lâu (ví dụ > 2–4 tiếng cho hóa học pin ổn định), BMS đo điện áp tĩnh từng cell, tra bảng OCV–SoC theo nhiệt độ để hiệu chỉnh lại mốc SoC chuẩn rồi lưu xuống `NvM`.
+
+**Câu 10 (Senior hỏi):** *"Trên chân ga điện tử gửi về VCU, sao người ta không dùng 1 cảm biến biến trở cho rẻ mà luôn phải kéo 2 dây tín hiệu (ví dụ một dây 0.5–4.5V, một dây 0.25–2.25V)?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Chân ga liên quan trực tiếp đến tính mạng (ASIL D — tránh xe tự tăng ga ngoài ý muốn). Nếu chỉ có 1 dây, khi dây bị chập nguồn 5V hoặc đứt mass, VCU sẽ tưởng tài xế đạp hết ga.
+  * Dùng 2 kênh độc lập có tỉ lệ chéo nhau giúp phần mềm `IoHwAb`/SWC luôn kiểm tra tính hợp lý (**Plausibility Check**): điện áp kênh 1 phải luôn bằng đúng 2 lần kênh 2 (trong sai số cho phép). Nếu lệch tỷ lệ, VCU lập tức cắt mô-men kéo hoặc chuyển sang chế độ *Limp-Home* chạy chậm an toàn và ghi mã lỗi `DEM`.
+
+**Câu 11 (Senior hỏi):** *"Với hộp điều khiển thân xe (BCM), xe đỗ trong bãi cả tháng mà ắc quy 12V vẫn phải còn điện để đề nổ. Phần mềm quản lý mạng và ngủ nghỉ (`ComM` / `Nm`) đóng vai trò gì ở đây?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Nếu giữ toàn bộ ECU thức thì dòng rò sẽ làm cạn bình ắc quy chỉ sau vài ngày.
+  * Nhờ cơ chế **Network Management (CanNm)** và **ComM**: khi không còn chức năng nào yêu cầu giữ mạng (cửa đã khóa, đèn đã tắt), các ECU phối hợp gửi bản tin `Nm` thống nhất cho phép toàn mạng đi ngủ đồng bộ (`Prepare Bus-Sleep` -> `Bus-Sleep`), ngắt xung clock MCU và đưa CAN Transceiver về trạng thái chờ dòng cực thấp (vài trăm micro-ampe).
+
+**Câu 12 (Senior hỏi):** *"Nếu một tín hiệu quan trọng như mô-men xoắn yêu cầu từ VCU gửi sang Inverter bị kẹt giá trị cũ do lỗi phần mềm bên gửi (nhưng gói CAN vẫn phát đều mỗi 10ms nên không bị Timeout), bên nhận phát hiện bằng cách nào?"*
+* **Gợi ý trả lời ghi điểm:**
+  * `Deadline Monitoring` của `COM` không bắt được lỗi này vì gói tin vẫn tới đều đặn. Cần bật bảo vệ **E2E (End-to-End Protection)**: bên gửi nhúng thêm bộ đếm **Alive Counter** (tăng sau mỗi lần cập nhật) và **CRC** vào payload. Bên nhận kiểm tra nếu thấy Counter đứng yên quá số chu kỳ cho phép hoặc CRC sai thì loại bỏ giá trị đó ngay lập tức.
+
+**Câu 13 (Senior hỏi):** *"Khi một hộp BMS báo lỗi quá nhiệt pin lúc xe đang leo dốc rồi nguội đi hết lỗi, thợ sửa xe cắm máy vào đọc làm sao biết được lúc lỗi xảy ra dòng xả đang bao nhiêu A và nhiệt độ bao nhiêu độ?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Nhờ tính năng **Freeze Frame (Snapshot Data)** của module `DEM`: ngay khoảnh khắc điều kiện lỗi chuyển sang thất bại, `DEM` tự động chụp lại các tín hiệu môi trường đã cấu hình sẵn (nhiệt độ cell cao nhất, dòng điện pack, điện áp, tốc độ xe) gắn kèm vào bản ghi DTC và lưu xuống `NvM`, giúp kỹ sư/thợ chẩn đoán tái hiện đúng bối cảnh lúc lỗi phát sinh.
+
+**Câu 14 (Senior hỏi):** *"Khi nhiệt độ biến tần hoặc pin bắt đầu vượt ngưỡng an toàn (ví dụ > 65°C), tại sao VCU thường giảm công suất từ từ (Thermal Derating) thay vì ngắt phụp rơ-le cao áp ngay lập tức?"*
+* **Gợi ý trả lời ghi điểm:**
+  * Ngắt nguồn cao áp đột ngột khi xe đang chạy cao tốc hoặc đang vượt xe khác sẽ làm mất lực kéo tức thì, gây nguy hiểm cho người lái.
+  * Chiến lược chuẩn là phân tầng cảnh báo: ở ngưỡng cảnh báo vừa phải, VCU thực hiện **Derating** (giới hạn dòng xả / công suất mô-tơ giảm dần) kèm bật đèn cảnh báo cho tài xế kịp tấp vào lề; chỉ khi chạm ngưỡng nguy hiểm cháy nổ hoặc ngắn mạch thì BMS mới buộc phải mở contactor ngắt khẩn cấp.

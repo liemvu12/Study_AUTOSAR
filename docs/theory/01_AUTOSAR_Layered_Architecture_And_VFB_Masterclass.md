@@ -4,8 +4,8 @@
 > **Ngôn ngữ:** Tiếng Việt Kỹ Nghệ Chuẩn Mực  
 > **Cấp độ:** Universal Learning Resource (Từ Newbie đến Expert)  
 > **Tiêu chuẩn tham chiếu:** AUTOSAR Classic Platform Release 4.x / R22-11 (`AUTOSAR_EXP_LayeredSoftwareArchitecture`, `AUTOSAR_EXP_VFB`)  
-> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as) (`com/as.infrastructure/`)  
-> **Vị trí tài liệu:** [`docs/theory/01_AUTOSAR_Layered_Architecture_And_VFB_Masterclass.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/theory/01_AUTOSAR_Layered_Architecture_And_VFB_Masterclass.md)  
+> **Mã nguồn đối chiếu thực tế:** Kho mã nguồn [Study_AUTOSAR-main/as/](../../as) (`com/as.infrastructure/`)  
+> **Vị trí tài liệu:** [`docs/theory/01_AUTOSAR_Layered_Architecture_And_VFB_Masterclass.md`](../../docs/theory/01_AUTOSAR_Layered_Architecture_And_VFB_Masterclass.md)  
 
 ---
 
@@ -273,8 +273,8 @@ Trong kỹ nghệ ô tô, **ECU** và **MCU** là hai khái niệm nền tảng 
 | **Chuỗi cung ứng & Nhà sản xuất** | Các tập đoàn sản xuất bán dẫn (**Silicon Vendors**): NXP, Infineon, STMicroelectronics, Renesas, Microchip. | Các tập đoàn sản xuất linh kiện ô tô cấp 1 (**Tier-1 Suppliers**): Bosch, Continental, Denso, LG VS, Hyundai Mobis, Aptiv. |
 
 ##### 🔗 Ánh Xạ Vào Kiến Trúc Phân Tầng AUTOSAR:
-* **Tầng đại diện cho MCU:** Chính là tầng **MCAL (Microcontroller Abstraction Layer)**. Các module như [`Mcu`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c), [`Port`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c), [`Dio`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c), [`Can`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c) do hãng chip (NXP/Infineon/ST) viết ra để điều khiển trực tiếp thanh ghi của con chip vi điều khiển đó.
-* **Tầng đại diện cho ECU:** Chính là tầng **ECU Abstraction Layer** (`CanIf`, `IoHwAb`, `WdgIf`) và **ECU State Manager ([`EcuM`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/EcuM/EcuM.c))**. Chúng quản lý các linh kiện gắn ngoài trên bo mạch (Transceiver ngoài, chip nguồn SBC, IC mở rộng) và quản lý chu trình bật nguồn/ngủ sâu của **toàn bộ hộp ECU** khi tài xế bật/tắt chìa khóa xe (KL15).
+* **Tầng đại diện cho MCU:** Chính là tầng **MCAL (Microcontroller Abstraction Layer)**. Các module như [`Mcu`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c), [`Port`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c), [`Dio`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c), [`Can`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c) do hãng chip (NXP/Infineon/ST) viết ra để điều khiển trực tiếp thanh ghi của con chip vi điều khiển đó.
+* **Tầng đại diện cho ECU:** Chính là tầng **ECU Abstraction Layer** (`CanIf`, `IoHwAb`, `WdgIf`) và **ECU State Manager ([`EcuM`](../../as/com/as.infrastructure/system/EcuM/EcuM.c))**. Chúng quản lý các linh kiện gắn ngoài trên bo mạch (Transceiver ngoài, chip nguồn SBC, IC mở rộng) và quản lý chu trình bật nguồn/ngủ sâu của **toàn bộ hộp ECU** khi tài xế bật/tắt chìa khóa xe (KL15).
 
 ---
 
@@ -287,7 +287,7 @@ Trong kỹ nghệ ô tô, **ECU** và **MCU** là hai khái niệm nền tảng 
    * **Program Flash (Flash ROM):** Lưu trữ mã nhị phân thực thi (.text section), bảng vector ngắt (.isr_vector) và hằng số tĩnh (.rodata).
    * **Data Flash (NVM Flash / DFlash):** Vùng Flash chuyên dụng giả lập EEPROM để lưu thông số căn chỉnh (Calibration) và mã lỗi DTC qua tầng `Fee`.
    * **SRAM Nội (Static RAM):** Lưu trữ ngăn xếp (Stack), các biến toàn cục và trạng thái runtime (.data, .bss).
-   * *(Xem bảng phân tích chi tiết VMA/LMA, lý do kỹ thuật và nguy cơ RWW Hazard tại [ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md: L80-L95](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md#L80-L95) và [03_Linker_Script_And_Memory_Mapping_Masterclass.md: L96-L144](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/supplementary_knowledge/03_Linker_Script_And_Memory_Mapping_Masterclass.md#L96-L144)).*
+   * *(Xem bảng phân tích chi tiết VMA/LMA, lý do kỹ thuật và nguy cơ RWW Hazard tại [ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md: L80-L95](../../docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md#L80-L95) và [03_Linker_Script_And_Memory_Mapping_Masterclass.md: L96-L144](../../docs/supplementary_knowledge/03_Linker_Script_And_Memory_Mapping_Masterclass.md#L96-L144)).*
 3. **Khối Truyền Thông & Ngoại Vi Logic (On-Chip Peripherals):**
    * **CAN Controller (FlexCAN / MCAN Controller):** Xử lý khung truyền CAN ở mức logic, quản lý bộ đệm Mailbox, Message RAM, tự động kiểm tra CRC và Bit-stuffing.
    * **SPI / QSPI Master/Slave:** Bus truyền thông nối tiếp đồng bộ tốc độ cao (10–50 Mbps) điều khiển các IC phụ trên bo mạch.
@@ -315,14 +315,14 @@ Khác với máy tính cá nhân (PC/Laptop) hay điện thoại thông minh (n�
 
 ##### A. Bảng Phân Bổ Bộ Nhớ Toàn Diện: Vùng Nào Chạy Trên RAM, Vùng Nào Chạy Trên ROM (Flash)?
 
-Theo chỉ định của Linker Script vi điều khiển Cortex-M ([`as/com/as.application/board.stm32f107vc/script/linker-common.lds: L8-L69`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-common.lds#L8-L69)):
+Theo chỉ định của Linker Script vi điều khiển Cortex-M ([`as/com/as.application/board.stm32f107vc/script/linker-common.lds: L8-L69`](../../as/com/as.application/board.stm32f107vc/script/linker-common.lds#L8-L69)):
 
 | Phân Vùng (Section) | Nơi Lưu Trữ Khi Tắt Điện (LMA) | Nơi Chạy / Truy Xuất Khi Hoạt Động (VMA) | Dữ Liệu Chứa Bên Trong & Dẫn Chứng Codebase Thật | Lý Do Kỹ Thuật Bản Chất (Hardware & System Rationale) |
 | :--- | :---: | :---: | :--- | :--- |
 | **`.text`** *(Mã máy thực thi)* | **FLASH ROM** | **FLASH ROM** *(XIP)* | Toàn bộ mã nhị phân thực thi của các hàm C (`main`, `Can_Init`, `Com_RxProcess`, `Swc_Gauge_Step`), bảng vector ngắt (`.isr_vector`). | 1. **Bất biến (Non-volatile):** Mã lệnh không bị biến mất khi xe tắt khóa điện (IGN OFF).<br>2. **Bảo vệ mã lệnh (Hardware Write-Protection):** Flash ROM bị khóa ghi ở runtime, ngăn chặn triệt để rủi ro con trỏ hoang (*wild pointer*) ghi đè phá hủy mã lệnh hệ thống.<br>3. **Cơ chế XIP (eXecute-In-Place):** CPU Cortex-M fetch trực tiếp lệnh từ Flash qua bus I-Code, khởi động tức thì trong vài $\mu s$ mà không mất thời gian nạp lên RAM. |
-| **`.rodata`** *(Read-Only Data)* | **FLASH ROM** | **FLASH ROM** | Hằng số `const`, chuỗi ký tự, các bảng struct cấu hình sinh từ file ARXML: [`CanIf_Config`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L509), [`ComConfiguration`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L517). | 1. **Dữ liệu chỉ đọc:** Không bao giờ thay đổi giá trị trong suốt vòng đời xe.<br>2. **Tiết kiệm dung lượng RAM:** Bảng cấu hình BSW từ ARXML rất lớn (hàng chục đến hàng trăm KB), nếu copy lên RAM sẽ làm cạn kiệt tài nguyên RAM đắt đỏ của MCU ngay lập tức. |
-| **`.data`** *(Biến toàn cục có khởi tạo)* | **FLASH ROM** (`AT(__etext)`) | **RAM** (`0x20000000`) | Các biến toàn cục / static **có khởi tạo giá trị ban đầu khác 0** (ví dụ: `Can_Global.initRun = CAN_UNINIT;`, timer ban đầu). | 1. **Lưu trữ gốc ở Flash:** Giữ nguyên giá trị khởi tạo khi xe tắt máy.<br>2. **Bắt buộc thực thi ở RAM:** Khi xe vận hành, giá trị biến thay đổi hàng triệu lần mỗi giây. Bộ nhớ RAM cho phép đọc/ghi chu kỳ đơn (Single-cycle R/W), trong khi Flash ROM không thể ghi đè từng byte đơn lẻ.<br>3. [`startup.S: L325-L337`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L325-L337) thực hiện copy từ Flash sang RAM trước khi gọi `main()`. |
-| **`.bss`** *(Biến toàn cục không khởi tạo)* | **Không chiếm Flash** | **RAM** | Toàn bộ biến toàn cục / static **không khởi tạo hoặc khởi tạo = 0** (ví dụ: bộ đệm I-PDU [`TxMsgBmsStatus_IPduBuffer[8]`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L139), mảng RingBuffer [`rbBuf_canifRx`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L142)). | 1. **Tiết kiệm dung lượng Flash:** Không cần ghi hàng ngàn byte `0x00` vào file Hex nạp chip.<br>2. **Dữ liệu runtime biến động:** Chứa toàn bộ trạng thái xe thay đổi liên tục khi chạy $\rightarrow$ bắt buộc nằm ở RAM.<br>3. [`startup.S: L342-L352`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L342-L352) quét sạch (zero-fill) vùng này về `0` khi reset. |
+| **`.rodata`** *(Read-Only Data)* | **FLASH ROM** | **FLASH ROM** | Hằng số `const`, chuỗi ký tự, các bảng struct cấu hình sinh từ file ARXML: [`CanIf_Config`](../../as/build/nt/stm32f107vc/ascore/config/CanIf_Cfg.c#L509), [`ComConfiguration`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L517). | 1. **Dữ liệu chỉ đọc:** Không bao giờ thay đổi giá trị trong suốt vòng đời xe.<br>2. **Tiết kiệm dung lượng RAM:** Bảng cấu hình BSW từ ARXML rất lớn (hàng chục đến hàng trăm KB), nếu copy lên RAM sẽ làm cạn kiệt tài nguyên RAM đắt đỏ của MCU ngay lập tức. |
+| **`.data`** *(Biến toàn cục có khởi tạo)* | **FLASH ROM** (`AT(__etext)`) | **RAM** (`0x20000000`) | Các biến toàn cục / static **có khởi tạo giá trị ban đầu khác 0** (ví dụ: `Can_Global.initRun = CAN_UNINIT;`, timer ban đầu). | 1. **Lưu trữ gốc ở Flash:** Giữ nguyên giá trị khởi tạo khi xe tắt máy.<br>2. **Bắt buộc thực thi ở RAM:** Khi xe vận hành, giá trị biến thay đổi hàng triệu lần mỗi giây. Bộ nhớ RAM cho phép đọc/ghi chu kỳ đơn (Single-cycle R/W), trong khi Flash ROM không thể ghi đè từng byte đơn lẻ.<br>3. [`startup.S: L325-L337`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L325-L337) thực hiện copy từ Flash sang RAM trước khi gọi `main()`. |
+| **`.bss`** *(Biến toàn cục không khởi tạo)* | **Không chiếm Flash** | **RAM** | Toàn bộ biến toàn cục / static **không khởi tạo hoặc khởi tạo = 0** (ví dụ: bộ đệm I-PDU [`TxMsgBmsStatus_IPduBuffer[8]`](../../as/build/nt/stm32f107vc/ascore/config/Com_PbCfg.c#L139), mảng RingBuffer [`rbBuf_canifRx`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L142)). | 1. **Tiết kiệm dung lượng Flash:** Không cần ghi hàng ngàn byte `0x00` vào file Hex nạp chip.<br>2. **Dữ liệu runtime biến động:** Chứa toàn bộ trạng thái xe thay đổi liên tục khi chạy $\rightarrow$ bắt buộc nằm ở RAM.<br>3. [`startup.S: L342-L352`](../../as/com/as.infrastructure/system/kernel/askar/portable/cortex-m/startup.S#L342-L352) quét sạch (zero-fill) vùng này về `0` khi reset. |
 | **`.stack`** *(Ngăn xếp hàm & ngắt)* | **Không chiếm Flash** | **RAM** | Biến cục bộ trong hàm, địa chỉ quay về (`LR`), khung thanh ghi ngắt ISR (`R0-R3, R12, LR, PC, xPSR`). | 1. **Tốc độ đẩy/rút (Push/Pop) cực nhanh:** Yêu cầu đáp ứng trong đúng 1 chu kỳ xung nhịp CPU.<br>2. Kích thước biến động liên tục theo độ sâu lời gọi hàm $\rightarrow$ 100% nằm trên RAM. |
 | **`.ramcode`** *(Trường hợp ngoại lệ 1)* | **FLASH ROM** | **RAM** | Các hàm Flash Driver xóa/ghi chip Flash (`Fls_Write`, `Fls_Erase`) hoặc hàm nạp Firmware của Bootloader. | **Nguy cơ Read-While-Write (RWW) Hazard:** Phần cứng vi điều khiển KHÔNG THỂ vừa nạp lệnh từ Flash vừa thực thi lệnh xóa/ghi sector trên chính chip Flash đó. Bắt buộc phải copy mã máy của hàm lên RAM để CPU chạy trên RAM khi thao tác với Flash! |
 | **`.noinit`** *(Trường hợp ngoại lệ 2)* | **Không chiếm Flash** | **RAM** | Cờ nhảy Bootloader (`FBL_REPROGRAMMING_FLAG`), Crash Dump khi xe gặp tai nạn hoặc mã lỗi Reset. | Startup `Reset_Handler` **bỏ qua không xóa về 0** khi Reset ấm (Warm Reset), giúp phần mềm giữ nguyên dấu vết lỗi sau cú crash hoặc nhảy từ App sang Bootloader. |
@@ -354,7 +354,7 @@ Dù là chip giá vài USD hay chip siêu an toàn ASIL-D của Infineon giá h�
 * Tại thời điểm này, mạch bơm áp (*Charge Pump*) nội bộ làm **bus dữ liệu của Flash Bank đó bị cô lập hoàn toàn**.
 * Nếu CPU cố gắng fetch lệnh tiếp theo từ Flash, hệ thống sẽ rơi vào trạng thái bế tắc (*Bus Stall*) hoặc phát sinh ngắt ngoại lệ chết chip: **HardFault / BusFault (Cortex-M)** hoặc **Trap Class 4 (Infineon TriCore)**.
 * **Giải pháp chuẩn mực:** Toàn bộ các hàm thực thi việc xóa/ghi Flash driver (`Fls_Write`, `Fls_Erase`) bắt buộc phải được đặt thuộc tính gán vào phân vùng **`.ramcode`** (hoặc `__ramfunc`) để CPU thực thi hoàn toàn từ RAM.
-* **Minh chứng codebase dự án:** File cấu hình Linker Script [`as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds: L8-L23`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds#L8-L23) quy định rõ ràng vùng nhớ chạy của Flash Driver được ép chạy ở địa chỉ `ORIGIN = 0x20000000` (địa chỉ RAM vật lý của chip):
+* **Minh chứng codebase dự án:** File cấu hình Linker Script [`as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds: L8-L23`](../../as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds#L8-L23) quy định rõ ràng vùng nhớ chạy của Flash Driver được ép chạy ở địa chỉ `ORIGIN = 0x20000000` (địa chỉ RAM vật lý của chip):
   ```lds
   /* Trích từ: as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds */
   MEMORY
@@ -404,7 +404,7 @@ Dù là chip giá vài USD hay chip siêu an toàn ASIL-D của Infineon giá h�
      * Trong phần mềm ECU ô tô, **90% thời gian thực thi là các vòng lặp định kỳ lặp đi lặp lại** (vòng lặp 10ms của ComStack, vòng lặp điều khiển PID motor, thuật toán lọc số Kalman). Lần đầu tiên chạy có thể tốn wait state, nhưng từ lần thứ hai trở đi, **toàn bộ khối mã vòng lặp đã nằm trọn vẹn trong Cache** $\rightarrow$ CPU chạy ở tốc độ tối đa của xung nhịp mà không bị suy giảm hiệu năng!
 
 * **Minh chứng mã nguồn thực tế trong tầng MCAL của dự án (`as`):**
-  Trong file cấu hình xung nhịp MCU [`as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c: L137-L143`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c#L137-L143), trước khi kích hoạt bộ nhân tần PLL đẩy xung nhịp lên 72MHz, code MCAL bắt buộc phải bật Prefetch Buffer và cài đặt 2 Wait States:
+  Trong file cấu hình xung nhịp MCU [`as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c: L137-L143`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c#L137-L143), trước khi kích hoạt bộ nhân tần PLL đẩy xung nhịp lên 72MHz, code MCAL bắt buộc phải bật Prefetch Buffer và cài đặt 2 Wait States:
   ```c
   /* Trích từ: as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c (Dòng 137 - 143) */
   if (HSEStatus == (uint32_t)0x01)
@@ -431,7 +431,7 @@ Dù là chip giá vài USD hay chip siêu an toàn ASIL-D của Infineon giá h�
 
 2. **Bẫy khai báo C với `.rodata` (Flash) vs `.data`/`.bss` (RAM):**
    * Chỉ biến toàn cục hoặc `static` + `const` có giá trị khởi tạo biết trước lúc biên dịch mới chắc chắn nằm ở **`.rodata` (Flash)**.
-   * **2 bẫy hay gặp:** *(i)* `const` cục bộ trong hàm thiếu `static` vẫn cấp trên Stack RAM; *(ii)* `const char * Names[] = {"A", "B"};` thiếu `const` sau dấu `*` khiến chuỗi ở `.rodata` nhưng bản thân mảng con trỏ `Names[]` vẫn rơi vào `.data` (tốn RAM) — phải viết `const char * const Names[]`.
+   * **2 bẫy hay gặp:** *(i)* `const` cục bộ trong hàm thiếu `static` vẫn cấp trên Stack RAM; *(ii)* khai báo mảng con trỏ chuỗi `Names[]` thiếu từ khóa `const` sau dấu `*` khiến chuỗi nằm ở `.rodata` nhưng bản thân mảng con trỏ `Names[]` vẫn rơi vào `.data` (tốn RAM) — phải viết `const char * const Names[]`.
 
 3. **Stack của Task & 4 hàng rào chống `Stack Overflow`:**
    * **Stack riêng của Task KHÔNG chứa mã lệnh của Task:** Code hàm Task vẫn chạy trên Flash (`.text`); mảng Stack RAM (ví dụ `TaskIdle_Stack[512]`) chỉ chứa biến cục bộ, `LR`, và bản chụp 16 thanh ghi CPU khi bị Task ưu tiên cao hơn chen ngang. *(Các OS Hook không có Stack riêng mà dùng ké Kernel Stack / Stack hiện hành nên phải viết cực gọn).*
@@ -453,7 +453,7 @@ Mô hình và các quy luật cốt lõi trên **áp dụng cho 100% ECU vi đi�
 | **Infineon AURIX TriCore**<br>*(TC2xx, TC3xx, TC4xx - Chiếm lĩnh Inverter EV, BMS, ADAS, Powertrain)* | **PFlash (Program Flash):** Lưu `.text`, `.rodata`.<br>**DFlash (Data Flash):** Giả lập EEPROM (Fee). | **DSPR (Data Scratchpad RAM):** RAM gắn trực tiếp vào lõi CPU chứa Stack và biến toàn cục. | Các hàm xóa/ghi Flash driver bắt buộc phải nạp và chạy từ **PSPR (Program Scratchpad RAM)** — vùng RAM chuyên dụng để chạy mã máy! |
 | **NXP S32K / MPC5xxx**<br>*(Cortex-M4/M7 & PowerPC e200 - Chiếm lĩnh Body, Gateway, Motor Control)* | **Internal Flash:** Chạy XIP qua bus nhớ nội bộ. | **SRAM nội & DTCM (Data Tightly Coupled Memory):** Đọc/ghi 0-wait state. | Sử dụng từ khóa `__ramfunc` để Linker ánh xạ hàm xóa/ghi Flash vào **ITCM (Instruction TCM)** hoặc SRAM. |
 | **Renesas RH850**<br>*(G3M, G4MH - Chiếm lĩnh xe Nhật: Toyota, Honda, Nissan, Mazda)* | **Code Flash:** Lưu mã nhị phân và hằng số tĩnh. | **PE-RAM (Local RAM) & Global RAM:** Chứa toàn bộ stack và biến runtime. | Các thư viện Flash T01/FCL của Renesas bắt buộc người dùng copy code vào RAM trước khi gọi lệnh ghi Flash. |
-| **STM32F107VC (Dự án `as`)**<br>*(ARM Cortex-M3)* | [`linker-app.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-app.lds): `.text` và `.rodata` nằm ở `FLASH`. | [`linker-common.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-common.lds): `.data` và `.bss` nằm ở `RAM`. | [`linker-flsdrv.lds`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds): Cấu hình chạy trực tiếp tại RAM `0x20000000`. |
+| **STM32F107VC (Dự án `as`)**<br>*(ARM Cortex-M3)* | [`linker-app.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-app.lds): `.text` và `.rodata` nằm ở `FLASH`. | [`linker-common.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-common.lds): `.data` và `.bss` nằm ở `RAM`. | [`linker-flsdrv.lds`](../../as/com/as.application/board.stm32f107vc/script/linker-flsdrv.lds): Cấu hình chạy trực tiếp tại RAM `0x20000000`. |
 
 3. **Mở Rộng: Máy Tính Hiệu Năng Cao (HPC / Domain Controller Chạy AUTOSAR Adaptive):**
    * Các ECU buồng lái (Cockpit) hay xe tự hành (ADAS) dùng SoC (NVIDIA DRIVE Orin, Qualcomm Snapdragon Ride) chạy Linux/QNX với bộ nhớ **LPDDR4/5 (8 GB – 32 GB)**. Nhóm này nạp OS lên RAM để chạy giống như PC.
@@ -595,7 +595,7 @@ Bootloader sinh ra **không phải để làm nền tảng nuôi ngoại vi cho 
 3. **Thiết lập giá trị ban đầu (Initial Values & Registers):** Nạp giá trị `InitialValue` cho tín hiệu COM, nạp thanh ghi phần cứng MCAL (Baudrate, Filter Mask) và kích hoạt bộ đếm thời gian chu kỳ.
 4. **Kích hoạt Máy trạng thái (FSM State Transition):** Đổi cờ trạng thái module từ `UNINIT` sang `INITIALIZED`, mở khóa cho các API runtime vượt qua chốt kiểm tra của Development Error Tracer (DET).
 
-> 📚 **Đọc thêm chuyên sâu:** Để xem phân tích chuyên sâu chi tiết từng micro-second của chuỗi khởi động từ Phase 0 đến Phase 5 (Reset Vector $\rightarrow$ EcuM Pre-OS $\rightarrow$ StartOS $\rightarrow$ EcuM Post-OS $\rightarrow$ BswM Mode Switch $\rightarrow$ Rte_Start) cùng giải phẫu chi tiết cấu trúc Callout Stubs của `EcuM`, vui lòng đọc thêm tại tài liệu chuyên khảo: [`docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md).
+> 📚 **Đọc thêm chuyên sâu:** Để xem phân tích chuyên sâu chi tiết từng micro-second của chuỗi khởi động từ Phase 0 đến Phase 5 (Reset Vector $\rightarrow$ EcuM Pre-OS $\rightarrow$ StartOS $\rightarrow$ EcuM Post-OS $\rightarrow$ BswM Mode Switch $\rightarrow$ Rte_Start) cùng giải phẫu chi tiết cấu trúc Callout Stubs của `EcuM`, vui lòng đọc thêm tại tài liệu chuyên khảo: [`docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md`](../../docs/deep_dive/ECU_STARTUP_AND_SHUTDOWN_DEEP_DIVE.md).
 
 ---
 
@@ -644,9 +644,9 @@ BSW được chia thành **3 phân tầng con chính** và **1 kênh bypass đ�
 ##### 2. Ý Đồ Kiến Trúc & Lý Do Ra Đời (Architectural Intent / Why this layer exists?):
 * **Vấn nạn cốt lõi:** Mỗi dòng chip vi điều khiển trên thế giới có kiến trúc thanh ghi phần cứng (*Hardware Registers*) hoàn toàn khác nhau:
   * Ví dụ, để kéo một chân đầu ra GPIO lên mức cao (Logic `1`):
-    * STM32 (ARM Cortex-M) ghi vào thanh ghi `BSRR`: `GPIOx->BSRR = (1 << pin);`
-    * NXP S32K ghi vào thanh ghi `PSOR`: `PORT->PSOR = (1 << pin);`
-    * Infineon TriCore AURIX ghi vào thanh ghi `OMR`: `P0_OMR.U = (1 << pin);`
+    * STM32 (ARM Cortex-M) ghi bit `(1 << pin)` vào thanh ghi `GPIOx->BSRR`;
+    * NXP S32K ghi bit `(1 << pin)` vào thanh ghi `PORT->PSOR`;
+    * Infineon TriCore AURIX ghi bit `(1 << pin)` vào thanh ghi `P0_OMR.U`;
 * **Lý do không thể lược bỏ hoặc gộp:**
   * Nếu không có MCAL mà để các tầng trên chọc trực tiếp vào thanh ghi, toàn bộ phần mềm ô tô sẽ bị khóa chặt vĩnh viễn vào một hãng chip (**Vendor Lock-in**). Khi xảy ra đứt gãy chuỗi cung ứng chip hoặc khi muốn nâng cấp sang dòng chip mới mạnh hơn, doanh nghiệp sẽ phải đập đi viết lại $100\%$ code của toàn bộ chiếc xe.
   * MCAL sinh ra như một **"Lớp vỏ bọc quy chuẩn hóa hạt nhân"**, bao bọc toàn bộ sự dị biệt phần cứng của từng con chip thành các hàm C chuẩn mực có chữ ký hàm (*API Signature*) giống hệt nhau trên toàn thế giới: `Dio_WriteChannel()`, `Can_Write()`, `Adc_ReadGroup()`, `Mcu_Init()`. Nhờ đó, các tầng bên trên hoàn toàn không cần biết CPU bên dưới là ARM, TriCore, RH850 hay PowerPC.
@@ -654,8 +654,8 @@ BSW được chia thành **3 phân tầng con chính** và **1 kênh bypass đ�
 ##### 3. Bản Chất Kỹ Thuật (MCAL Thực Chất Làm Những Thao Tác Gì?):
 * Trừu tượng hóa vi điều khiển ở tầng MCAL **không phải là khái niệm trừu tượng chung chung**, mà là tập hợp các thao tác vật lý cụ thể tại cấp độ thanh ghi Memory-Mapped I/O:
   1. **Thao tác con trỏ thanh ghi phần cứng:** Ép kiểu các địa chỉ bộ nhớ vật lý của chip thành con trỏ `volatile uint32*` và thực hiện các phép toán bitmask (`OR`, `AND`, `NOT`, `SHIFT`) để ghi cấu hình hoặc đọc trạng thái của các khối silicon nội bộ.
-  2. **Khởi tạo và phân phối xung nhịp (Clock & Power Tree):** Module [`Mcu`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c) bật bộ dao động thạch anh ngoài (HSE/OSC), cấu hình bộ nhân tần PLL, chờ khóa tần số (`PLL Locked`), và phân phối xung nhịp đến từng bus ngoại vi (AHB/APB).
-  3. **Đa hợp chân vật lý (Pin Multiplexing / PinMux):** Module [`Port`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Port.c) định tuyến chân chip ra chức năng mong muốn (ví dụ: chân số 42 là GPIO thường hay chân CAN TX hay chân PWM).
+  2. **Khởi tạo và phân phối xung nhịp (Clock & Power Tree):** Module [`Mcu`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Mcu.c) bật bộ dao động thạch anh ngoài (HSE/OSC), cấu hình bộ nhân tần PLL, chờ khóa tần số (`PLL Locked`), và phân phối xung nhịp đến từng bus ngoại vi (AHB/APB).
+  3. **Đa hợp chân vật lý (Pin Multiplexing / PinMux):** Module [`Port`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Port.c) định tuyến chân chip ra chức năng mong muốn (ví dụ: chân số 42 là GPIO thường hay chân CAN TX hay chân PWM).
   4. **Bắt và phục vụ ngắt phần cứng (Hardware ISR Handler):** Nhận ngắt từ khối NVIC/Vectored Interrupt Controller của chip, lưu ngữ cảnh, xóa cờ ngắt phần cứng (`Pending Flag`), đọc bộ đệm thanh ghi và chuyển thành lời gọi **Callback** chuẩn báo lên tầng trên.
 * **4 Nhóm Driver MCAL chuẩn hóa:**
   * **Microcontroller Drivers:** `Mcu` (Clock/Reset), `Wdg` (Watchdog nội chip), `Gpt` (Hardware Timer định thời micro-giây).
@@ -664,7 +664,7 @@ BSW được chia thành **3 phân tầng con chính** và **1 kênh bypass đ�
   * **Memory Drivers:** `Fls` (Flash Driver nội chip xóa/ghi theo từng Sector).
 
 ##### 4. Dẫn Chứng Thực Tế Từ Mã Nguồn Dự Án `as`:
-Khảo sát trực tiếp driver CAN của dòng chip STM32F107 trong dự án: [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L785):
+Khảo sát trực tiếp driver CAN của dòng chip STM32F107 trong dự án: [`as/com/as.infrastructure/arch/stm32f1/mcal/Can.c`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Can.c#L741-L785):
 
 * **Chiều 1 — API Cung Cấp Cho Tầng Trên (`CanIf` gọi xuống):**
   ```c
@@ -730,20 +730,20 @@ Khảo sát trực tiếp driver CAN của dòng chip STM32F107 trong dự án: 
 
 ##### 3. Bản Chất Kỹ Thuật (Trừu Tượng Hóa Bo Mạch Cụ Thể Là Làm Những Gì?):
 * "Trừu tượng hóa bo mạch" được hiện thực hóa qua 3 nhiệm vụ kỹ thuật chuẩn mực:
-  1. **Ánh Xạ Tín Hiệu Ngoại Vi Thành Đại Lượng Logic Nghiệp Vụ ([`IoHwAb`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb.h)):**
+  1. **Ánh Xạ Tín Hiệu Ngoại Vi Thành Đại Lượng Logic Nghiệp Vụ ([`IoHwAb`](../../as/com/as.infrastructure/include/IoHwAb.h)):**
      * Bo mạch ECU có cảm biến nhiệt độ gắn ở góc mạch nối vào chân `PA1`, điện áp bàn đạp ga nối vào chân `PB0` qua mạch chia áp.
      * Thay vì bắt tầng trên gọi `Adc_ReadGroup()` và tự tính công thức điện áp $\to$ nhiệt độ, `IoHwAb` giấu kín toàn bộ sơ đồ mạch và công thức tính toán. Nó cung cấp cho tầng trên các hàm mang ý nghĩa kỹ thuật: `IoHwAb_GetPedalPosition(&percentage)` hoặc `IoHwAb_GetBoardTemperature(&tempC)`.
-  2. **Trừu Tượng Hóa Bộ Nhớ Đa Thiết Bị ([`MemIf`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c)):**
+  2. **Trừu Tượng Hóa Bộ Nhớ Đa Thiết Bị ([`MemIf`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c)):**
      * Trên bo mạch, một số thông số được lưu trong Flash nội của MCU (qua `Fee` + `Fls`), trong khi các thông số khác cần lưu trên chip EEPROM ngoài qua bus SPI (qua `Ea` + `Eep` + `Spi`).
      * `MemIf` đóng vai trò là **"Bộ điều hợp thống nhất"**, gộp cả 2 nguồn nhớ vật lý thành một không gian logic duy nhất được đánh số theo `BlockNumber`. Tầng Service `NvM` chỉ cần gọi `MemIf_Write(DeviceIndex, BlockNumber, Buffer)` mà không cần quan tâm dữ liệu thực sự nằm ở đâu trên bo mạch!
-  3. **Trừu Tượng Hóa Kênh Mạng & Quản Lý Trạng Thái ([`CanIf`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c)):**
+  3. **Trừu Tượng Hóa Kênh Mạng & Quản Lý Trạng Thái ([`CanIf`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c)):**
      * Bo mạch có thể có nhiều kênh CAN vật lý (CAN1, CAN2) nối ra nhiều chip CAN Transceiver ngoài khác nhau.
      * `CanIf` gom CAN Controller (nội MCU) và CAN Transceiver (ngoài PCB) thành một thực thể quản lý duy nhất. Quản lý chế độ nguồn của mạng (`CANIF_CS_STARTED`, `CANIF_CS_SLEEP`) và định tuyến các gói tin L-PDU lên các module tầng trên (`PduR`, `CanTp`, `CanNm`).
 
 ##### 4. Dẫn Chứng Thực Tế Từ Mã Nguồn Dự Án `as`:
 
 ###### 🔹 Dẫn chứng 1 — Bộ Điều Hợp Bộ Nhớ Trong `MemIf.c`:
-Khảo sát trực tiếp file [`as/com/as.infrastructure/memory/MemIf/MemIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/memory/MemIf/MemIf.c#L32-L51):
+Khảo sát trực tiếp file [`as/com/as.infrastructure/memory/MemIf/MemIf.c`](../../as/com/as.infrastructure/memory/MemIf/MemIf.c#L32-L51):
 
 * **Chiều 1 — API Cung Cấp Cho Tầng Trên (`NvM` gọi xuống):**
   ```c
@@ -774,7 +774,7 @@ Khảo sát trực tiếp file [`as/com/as.infrastructure/memory/MemIf/MemIf.c`]
   👉 **Minh chứng rõ ràng:** Tầng `NvM` phía trên chỉ nhìn thấy một giao diện đọc duy nhất. `MemIf` tự động phân luồng dữ liệu xuống Flash nội chip hoặc chip EEPROM ngoài bo mạch tùy theo `DeviceIndex`.
 
 ###### 🔹 Dẫn chứng 2 — Định Tuyến Khung CAN Trong `CanIf.c`:
-Khảo sát trực tiếp file [`as/com/as.infrastructure/communication/CanIf/CanIf.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/CanIf/CanIf.c#L774-L823):
+Khảo sát trực tiếp file [`as/com/as.infrastructure/communication/CanIf/CanIf.c`](../../as/com/as.infrastructure/communication/CanIf/CanIf.c#L774-L823):
 
 * **Chiều 1 — API Cung Cấp Cho Tầng Trên (`PduR` gọi xuống):**
   ```c
@@ -791,7 +791,7 @@ Khảo sát trực tiếp file [`as/com/as.infrastructure/communication/CanIf/Ca
 
 ###### 🔹 Dẫn chứng 3 — Bộ Trừu Tượng Hóa I/O Bo Mạch Trong `IoHwAb.h` & `IoHwAb_Types.h` (Deep-Dive Tầng Sâu):
 
-Trong toàn bộ kiến trúc AUTOSAR BSW, **`IoHwAb` (I/O Hardware Abstraction)** là module **đặc biệt nhất và bắt buộc phải viết tay 100% (Hand-coded in-house)**. Các công cụ sinh mã tự động (như Vector DaVinci hay EB tresos) không thể tự sinh code cho `IoHwAb` vì không một công cụ nào có thể tự đoán được sơ đồ mạch điện tử PCB (Schematic) mà kỹ sư phần cứng vẽ ra!
+Trong toàn bộ kiến trúc AUTOSAR BSW, **`IoHwAb` (I/O Hardware Abstraction)** luôn gồm **2 phần phối hợp**: **(1) Phần cấu hình & giao diện** (khai báo Service Component / Client-Server Port trong ARXML, bảng ánh xạ kênh tĩnh 1-1 như `TelltaleAirbag` sang `DIO_CHL_TelltaleAirbag`, `ActiveLevel`, `DefaultLevel` trong `IoHwAb_Cfg.h/.c`) được **sinh tự động từ ARXML** (xem minh họa thực tế tại [`task_fix/12`](../hands_on_tasks/task_fix/12_task_6_2_arxml_rte_iohwab_codegen/README.md)); **(2) Phần logic mạch điện đặc thù PCB** (`IoHwAb.c` — công thức cầu phân áp, nội suy điện trở nhiệt NTC, lọc nhiễu, chẩn đoán đứt dây/chạm mass, override UDS `$2F`) **bắt buộc phải viết tay** vì không công cụ nào tự đoán được sơ đồ mạch điện tử PCB (Schematic) mà kỹ sư phần cứng vẽ ra!
 
 ```mermaid
 graph TD
@@ -869,7 +869,7 @@ graph TD
 >    Mặc dù không đứng giữa luồng dữ liệu chính, Tầng Service gắn kết chặt chẽ với `IoHwAb` qua **3 nhánh phối hợp ngang/chéo sống còn**:
 >    * **Nhánh 1 — Chẩn đoán cưỡng bức UDS Service 0x2F (`Dcm` $\longrightarrow$ `IoHwAb`):**  
 >      Khi kỹ sư cắm máy chẩn đoán Tester (OBD/UDS tool) vào xe và gửi bản tin ISO 14229 Service `0x2F` (*InputOutputControlByIdentifier*), module `Dcm` ở Service Layer sẽ gọi xuống `IoHwAb` để ép buộc phần cứng thực thi (như bật còi xe, kích mở rơ-le, khóa quạt tản nhiệt quay 100% để kiểm tra bo mạch).  
->      Dẫn chứng trực tiếp từ [`IoHwAb_Types.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb_Types.h#L43-L48):
+>      Dẫn chứng trực tiếp từ [`IoHwAb_Types.h`](../../as/com/as.infrastructure/include/IoHwAb_Types.h#L43-L48):
 >      ```c
 >      /* ISO14229, IoControl (Dcm gọi xuống IoHwAb khi chạy dịch vụ UDS 0x2F) */
 >      #define IOHWAB_RETURNCONTROLTOECU 0  /* Trả quyền điều khiển lại cho thuật toán SWC */
@@ -879,9 +879,9 @@ graph TD
 >      ```
 >    * **Nhánh 2 — Ghi nhận lỗi phần cứng & Báo cáo sự cố (`IoHwAb` $\longrightarrow$ `Dem`, `Det`):**  
 >      Khi `IoHwAb` lấy mẫu và phát hiện mạch điện bị đứt dây hoặc chập mass (`IOHWAB_ERR`), nó gọi trực tiếp `Dem_SetEventStatus()` của Service Layer để ghi nhận mã lỗi DTC và đóng băng dữ liệu Freeze Frame.  
->      Đồng thời, khi phát hiện lỗi tham số lập trình (sai Channel ID, sai dải Duty), `IoHwAb` báo cáo sang `Det` qua macro `IOHWAB_DET_REPORT_ERROR()` (trích [`IoHwAb.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb.h#L72-L75)).
+>      Đồng thời, khi phát hiện lỗi tham số lập trình (sai Channel ID, sai dải Duty), `IoHwAb` báo cáo sang `Det` qua macro `IOHWAB_DET_REPORT_ERROR()` (trích [`IoHwAb.h`](../../as/com/as.infrastructure/include/IoHwAb.h#L72-L75)).
 >    * **Nhánh 3 — Lập lịch thời gian thực định kỳ (`SchM` / `AUTOSAR OS` $\longrightarrow$ `IoHwAb_MainFunction`):**  
->      Hệ điều hành `OS` và bộ điều phối BSW `SchM` thuộc Service Layer định kỳ kích hoạt hàm `IoHwAb_MainFunction()` (trích [`IoHwAb.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb.h#L105)) để thực hiện quét ADC liên tục, chạy bộ lọc số IIR và kiểm tra tính toàn vẹn phần cứng.
+>      Hệ điều hành `OS` và bộ điều phối BSW `SchM` thuộc Service Layer định kỳ kích hoạt hàm `IoHwAb_MainFunction()` (trích [`IoHwAb.h`](../../as/com/as.infrastructure/include/IoHwAb.h#L105)) để thực hiện quét ADC liên tục, chạy bộ lọc số IIR và kiểm tra tính toàn vẹn phần cứng.
 
 **Bảng So Sánh 3 Tầng: MCAL vs IoHwAb vs SWC:**
 | Tiêu Chí Kỹ Thuật | MCAL (Drivers Cấp Thấp) | `IoHwAb` (Trừu Tượng Hóa Bo Mạch) | SWC (Thuật Toán Ứng Dụng) |
@@ -894,7 +894,7 @@ graph TD
 
 ##### 1. Giải Phẫu Cấu Trúc API & Struct Trực Tiếp Từ Mã Nguồn `as`:
 
-Khảo sát trực tiếp tệp [`as/com/as.infrastructure/include/IoHwAb.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb.h) và [`IoHwAb_Types.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb_Types.h):
+Khảo sát trực tiếp tệp [`as/com/as.infrastructure/include/IoHwAb.h`](../../as/com/as.infrastructure/include/IoHwAb.h) và [`IoHwAb_Types.h`](../../as/com/as.infrastructure/include/IoHwAb_Types.h):
 
 * **Các API chuẩn mực theo AUTOSAR SWS IoHwAb:**
   ```c
@@ -907,7 +907,7 @@ Khảo sát trực tiếp tệp [`as/com/as.infrastructure/include/IoHwAb.h`](fi
   #define IOHWAB_PWMFREQUENCYANDDUTY_SET_ID   0x41  /* Đổi tần số và chu kỳ PWM */
   #define IOHWAB_CAPTURE_GET_ID               0x50  /* Đo độ rộng xung/tần số (ICU) */
   ```
-* **Các kiểu dữ liệu chuẩn mực ([`IoHwAb_Types.h`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/include/IoHwAb_Types.h)):**
+* **Các kiểu dữ liệu chuẩn mực ([`IoHwAb_Types.h`](../../as/com/as.infrastructure/include/IoHwAb_Types.h)):**
   ```c
   typedef uint8  IoHwAb_LevelType;         /* Mức logic: IOHWAB_LOW (0) / IOHWAB_HIGH (1) */
   typedef sint32 IoHwAb_AnalogValueType;   /* Giá trị Analog sau giải mã (mV, mA, 0.1°C) */
@@ -1074,7 +1074,7 @@ Khảo sát trực tiếp tệp [`as/com/as.infrastructure/include/IoHwAb.h`](fi
 
 ##### 3. Bản Chất Kỹ Thuật (Nhiệm Vụ Cụ Thể Của 4 Ngăn Xếp Dịch Vụ Cốt Lõi):
 1. **Ngăn Xếp Truyền Thông (Communication Stack — `COM`, `PduR`):**
-   * *Nhiệm vụ cụ thể:* **Đóng gói / Bóc tách tín hiệu (Signal Packing & Unpacking)**. Khung truyền CAN chỉ là một mảng 8 byte vô nghĩa (`uint8 Data[8]`). `COM` có nhiệm vụ bóc tách các bit cụ thể (ví dụ: lấy từ Bit 12 đến Bit 23, nhân với hệ số `Factor = 0.1`, cộng `Offset = -40`) để tạo ra một biến C có ý nghĩa vật lý (`float Temperature = 85.5 °C`) cung cấp cho RTE và Application.
+   * *Nhiệm vụ cụ thể:* **Đóng gói / Bóc tách tín hiệu (Signal Packing & Unpacking)**. Khung truyền CAN chỉ là một mảng 8 byte vô nghĩa (`uint8 Data[8]`). `COM` có nhiệm vụ bóc tách các bit cụ thể (ví dụ: lấy từ Bit 12 đến Bit 23, nhân với hệ số `Factor` bằng `0.1`, cộng `Offset` bằng `-40`) để tạo ra một biến `float Temperature` có ý nghĩa vật lý (`85.5 °C`) cung cấp cho RTE và Application.
    * *Quản lý phát tin:* Hỗ trợ truyền chu kỳ (Periodic), truyền theo sự kiện (Triggered), truyền lặp lại (Direct/Repetition).
    * *Giám sát thời gian chết (Deadline Monitoring):* Nếu quá 500ms không nhận được bản tin định kỳ của hộp phanh ABS, tự động gửi cảnh báo sang DEM để báo lỗi mất kết nối mạng.
 2. **Ngăn Xếp Bộ Nhớ (Memory Stack — `NvM`):**
@@ -1097,11 +1097,11 @@ Khảo sát trực tiếp tệp [`as/com/as.infrastructure/include/IoHwAb.h`](fi
      - **`BswM` (Basic Software Mode Manager — Bộ Não Phán Đoán Trạng Thái Runtime):**
        Khác với `EcuM` có chu trình đóng khung, `BswM` hoạt động như một **công cụ trọng tài dựa trên tập luật (Rule-based Arbitration Engine)** xuyên suốt thời gian xe vận hành:
        1. *Mode Arbitration (Trọng tài điều kiện):* Lắng nghe các yêu cầu/chỉ báo chế độ (*Mode Requests / Indications*) từ khắp các tầng: điện áp bình ắc-quy từ `IoHwAb`, trạng thái khóa điện Ignition, tín hiệu va chạm túi khí Crash từ `Com`, phiên chẩn đoán từ `Dcm`.
-       2. *Logic Evaluation:* Đánh giá các biểu thức logic Boolean (ví dụ: `(Ignition == ON) && (BatteryVoltage >= 10.5V) && (CrashDetected == FALSE)`).
+       2. *Logic Evaluation:* Đánh giá các biểu thức logic Boolean (ví dụ: `Ignition` bằng `ON`, `BatteryVoltage` $\ge 10.5\text{V}$ và `CrashDetected` bằng `FALSE`).
        3. *Action Lists (Thực thi chuỗi hành động):* Khi biểu thức thỏa mãn, `BswM` kích hoạt danh sách hành động quy chuẩn: ra lệnh cho `ComM` chuyển sang `COMM_FULL_COMMUNICATION`, ra lệnh `CanSM` bật mạng, ra lệnh cho RTE chuyển Partition/Mode Switch sang chế độ `RUN`, hoặc kích hoạt `EcuM_GoSleep()` khi người lái tắt chìa khóa xe.
 
 ##### 4. Dẫn Chứng Thực Tế Từ Mã Nguồn Dự Án `as`:
-Khảo sát trực tiếp module COM trong file [`as/com/as.infrastructure/communication/Com/Com_Com.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70):
+Khảo sát trực tiếp module COM trong file [`as/com/as.infrastructure/communication/Com/Com_Com.c`](../../as/com/as.infrastructure/communication/Com/Com_Com.c#L39-L70):
 
 * **Chiều 1 — API Cung Cấp Cho Tầng Trên (`RTE` gọi xuống):**
   ```c
@@ -1200,7 +1200,7 @@ CDD được cấp đặc quyền vượt tầng thông qua cơ chế hai đầu
 
 ##### 4.4.4 Thực Tế Dự Án `as` & Cảnh Báo Kiến Trúc Trong Công Nghiệp:
 * 📌 **Lưu ý đối chiếu mã nguồn dự án `as`:**
-  * Trong toàn bộ kho mã nguồn nghiên cứu [`Study_AUTOSAR-main/as`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as), tác giả **không triển khai module CDD**.
+  * Trong toàn bộ kho mã nguồn nghiên cứu [`Study_AUTOSAR-main/as`](../../as), tác giả **không triển khai module CDD**.
   * **Lý do:** Dự án `as` tập trung vào mô phỏng và nghiên cứu các cơ chế lõi của AUTOSAR trên các vi điều khiển tiêu chuẩn (STM32F107, LM3S6965, POSIX PC). Tất cả các bài toán trong dự án đều giải quyết trọn vẹn thông qua các ngoại vi chuẩn mực có sẵn của MCAL (`Dio.c`, `Can.c`, `Adc.c`, `Pwm.c`, `Spi.c`), không gắn với các linh kiện phi chuẩn hay cơ cấu chấp hành thời gian thực đặc thù.
 * ⚠️ **Cảnh báo sống còn trong công nghiệp:** 
   * CDD là con dao hai lưỡi. Nếu lạm dụng CDD cho các tác vụ thông thường (như đọc nút bấm, bật đèn LED, nhận khung CAN thông thường), bạn sẽ phá vỡ toàn bộ cấu trúc phân tầng, làm mất khả năng tái sử dụng phần mềm và biến dự án trở lại thành mớ mã nguồn hỗn loạn ("Spaghetti Code") thời kỳ Pre-AUTOSAR.
@@ -1262,7 +1262,7 @@ if (voltage_mv > 3000) {
   * Vector Informatik (DaVinci Developer & DaVinci Configurator / RTE Generator).
   * ETAS (ISOLAR-A/B & RTA-RTE).
   * Elektrobit (EB tresos Studio & RTE Generator).
-  * Nền tảng mã nguồn mở ArcCore / OpenSAR (`parai/as`): Script Python [`GenRte.py`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.tool/config.infrastructure.system/argen/GenRte.py).
+  * Nền tảng mã nguồn mở ArcCore / OpenSAR (`parai/as`): Script Python [`GenRte.py`](../../as/com/as.tool/config.infrastructure.system/argen/GenRte.py).
 * **Quy chuẩn bắt buộc:** Lập trình viên ứng dụng (App Engineer) và kỹ sư tích hợp BSW **tuyệt đối KHÔNG BAO GIỜ được viết tay hay sửa đổi thủ công** các file mã nguồn C của RTE (`Rte.c`, `Rte.h`, `Rte_Type.h`, `Rte_<SWC>.h`).
 * **Dữ liệu đầu vào của RTE Generator:**
   1. `SwcDescription.arxml`: Khai báo các Runnable, các Port (PPort, RPort), kiểu dữ liệu (Data Types), và các sự kiện kích hoạt (Events).
@@ -1361,7 +1361,7 @@ sequenceDiagram
 #### 5.4 Dẫn Chứng Thực Tế Từ Mã Nguồn Dự Án `as`:
 
 ##### 🔹 Dẫn chứng 1 — Hiện Thực Hóa `Rte_Write` Trong `Rte_SwcTelltale.c`:
-Khảo sát trực tiếp file [`as/com/as.application/swc/telltale/Rte_SwcTelltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L25-L35) và [L92-L102](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L92-L102):
+Khảo sát trực tiếp file [`as/com/as.application/swc/telltale/Rte_SwcTelltale.c`](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L25-L35) và [L92-L102](../../as/com/as.application/swc/telltale/Rte_SwcTelltale.c#L92-L102):
 
 ```c
 /* Macro định nghĩa hàm Rte_Write chuẩn AUTOSAR cho từng loại đèn cảnh báo */
@@ -1385,7 +1385,7 @@ RTE_WRITE_PORT_FOR_TELLTALE(HighBeam)
 * **Chiều 1 — API Cung Cấp Cho Tầng Trên (Application SWC gọi):**
   Application SWC gọi `Rte_Write_Telltale_Telltale_TPMSState(eTelltaleStatusOn)`.
 * **Chiều 2 — Tiêu Thụ Tài Nguyên Tầng Dưới:**
-  RTE lưu trạng thái vào mảng nội bộ `TelltaleStatus[]`. Sau đó, trong chu kỳ $5\,\text{ms}$ của `Swc_TelltaleManager()`, RTE gọi xuống driver MCAL [`Dio_WriteChannel()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c) để điều khiển bóng đèn vật lý trên bo mạch:
+  RTE lưu trạng thái vào mảng nội bộ `TelltaleStatus[]`. Sau đó, trong chu kỳ $5\,\text{ms}$ của `Swc_TelltaleManager()`, RTE gọi xuống driver MCAL [`Dio_WriteChannel()`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c) để điều khiển bóng đèn vật lý trên bo mạch:
   ```c
   for(i=0; i<eTelltaleMax; i++) {
       Dio_WriteChannel(TellatleChannel[i], TellatleLevel[TelltaleStatus[i]]);
@@ -1393,7 +1393,7 @@ RTE_WRITE_PORT_FOR_TELLTALE(HighBeam)
   ```
 
 ##### 🔹 Dẫn chứng 2 — Ánh Xạ OS Alarm/Task Vào Runnable Trong `rte_basic.c`:
-Khảo sát trực tiếp file [`as/com/as.application/common/rte/rte_basic.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/common/rte/rte_basic.c#L40-L60):
+Khảo sát trực tiếp file [`as/com/as.application/common/rte/rte_basic.c`](../../as/com/as.application/common/rte/rte_basic.c#L40-L60):
 
 ```c
 /* 1. Alarm của AUTOSAR OS nổ định kỳ mỗi 10ms -> Đánh thức Task */
@@ -1542,7 +1542,7 @@ Một Software Component được cấu thành từ 4 thực thể kỹ thuật 
 ---
 
 #### 6.4 Dẫn Chứng Thực Tế Từ Mã Nguồn Dự Án `as`:
-Khảo sát trực tiếp SWC điều khiển đèn cảnh báo táp-lô trong file [`as/com/as.application/swc/telltale/Swc_Telltale.c`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.application/swc/telltale/Swc_Telltale.c#L15-L39):
+Khảo sát trực tiếp SWC điều khiển đèn cảnh báo táp-lô trong file [`as/com/as.application/swc/telltale/Swc_Telltale.c`](../../as/com/as.application/swc/telltale/Swc_Telltale.c#L15-L39):
 
 ```c
 /* ============================ [ INCLUDES  ] ====================================================== */
@@ -1574,7 +1574,7 @@ void Telltale_run(void)
   * **Chiều 2 — Tiêu Thụ Tài Nguyên Tầng Dưới:**
     * Bản thân SWC không hề biết chân vi điều khiển nào điều khiển đèn TPMS, cũng không biết đèn cảnh báo nằm trên cụm đồng hồ qua bus CAN hay đèn LED cắm trực tiếp trên bo mạch PCB.
     * Khi cần chạy, nó được OS Task kích hoạt thông qua RTE (hàm `TASK(Rte_Runnable)` trong `rte_basic.c`).
-    * Dữ liệu từ `Rte_Write` được tầng RTE bên dưới chuyển tiếp xuống driver MCAL [`Dio_WriteChannel()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c) hoặc đóng gói thành I-PDU qua [`Com_SendSignal()`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/communication/Com/Com_Com.c).
+    * Dữ liệu từ `Rte_Write` được tầng RTE bên dưới chuyển tiếp xuống driver MCAL [`Dio_WriteChannel()`](../../as/com/as.infrastructure/arch/stm32f1/mcal/Dio.c) hoặc đóng gói thành I-PDU qua [`Com_SendSignal()`](../../as/com/as.infrastructure/communication/Com/Com_Com.c).
 
 ---
 
@@ -1589,7 +1589,7 @@ void Telltale_run(void)
 ---
 
 ### NÂNG CAO
-💀 **Critical Bug / Pitfall:** Không bao giờ dùng vòng lặp vô tận (`while(1)`) hoặc hàm trễ (`delay_ms()`) bên trong Runnable của SWC! Runnable chạy trên OS Task có giới hạn thời gian thực (Execution Budget). Nếu Runnable bị kẹt quá thời gian quy định, module giám sát thời gian [`WdgM`](file:///C:/Users/liem.vu/Liem.vuOD/Study_AUTOSAR-main/as/com/as.infrastructure/system/WdgM) sẽ phát hiện lỗi Deadline Violation và lập tức kích hoạt Reset vi điều khiển!
+💀 **Critical Bug / Pitfall:** Không bao giờ dùng vòng lặp vô tận (`while(1)`) hoặc hàm trễ (`delay_ms()`) bên trong Runnable của SWC! Runnable chạy trên OS Task có giới hạn thời gian thực (Execution Budget). Nếu Runnable bị kẹt quá thời gian quy định, module giám sát thời gian [`WdgM`](../../as/com/as.infrastructure/include/WdgM.h) sẽ phát hiện lỗi Deadline Violation và lập tức kích hoạt Reset vi điều khiển!
 
 🛠️ **Hands-On Exercise: Chia Sẻ Dữ Liệu An Toàn Qua Explicit IRV**
 ```c
@@ -1636,36 +1636,36 @@ void Fan_Control_Runnable(void)
 ---
 
 <a id="8"></a>
-## 8. Câu Hỏi Phỏng Vấn (Interview Questions & Detailed Answers)
+## 8. Câu Hỏi Phỏng Vấn (Góc Nhìn Senior VN Hỏi Dân Nhúng / RTOS / Linux Chuyển Sang AUTOSAR)
 
-### 🟢 LEVEL 1: NEWBIE (Fresher / Junior)
+### 🟢 LEVEL 1: NỀN TẢNG KIẾN TRÚC (Làm quen từ nhúng thuần sang AUTOSAR)
 
-#### ❓ Câu 1: Hãy liệt kê 4 tầng cơ bản của kiến trúc AUTOSAR và nêu mục đích cốt lõi của từng tầng.
+#### ❓ Câu 1: Em từng làm nhúng thuần gọi thẳng driver thanh ghi trong hàm ứng dụng — sang AUTOSAR sao lại phải tách rắc rối thành 4 tầng (Hardware, BSW, RTE, Application)?
 > 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
-> 1. **Tầng 1: Microcontroller & ECU Hardware (Phần cứng):** Con chip vi điều khiển vật lý (ARM Cortex, TriCore) và các linh kiện ngoại vi trên bo mạch (SBC, Transceiver, EEPROM ngoài).
-> 2. **Tầng 2: Basic Software (BSW - Phần mềm cơ bản):** Chia làm 3 phân tầng (`MCAL` trừu tượng hóa chip, `ECU Abstraction` trừu tượng hóa bo mạch, `Service Layer` cung cấp OS/ComStack/DiagStack/MemStack) và kênh `CDD` (bypass). Nhiệm vụ: Cung cấp toàn bộ dịch vụ nền tảng độc lập phần cứng cho ứng dụng.
-> 3. **Tầng 3: Runtime Environment (RTE) & VFB:** Tầng trung gian sinh mã tự động đóng vai trò cầu nối, cung cấp bộ API chuẩn hóa (`Rte_Read`, `Rte_Write`, `Rte_Call`), đảm bảo an toàn luồng (Exclusive Areas) và điều hướng dữ liệu (Intra-ECU qua RAM vs Inter-ECU qua CAN).
-> 4. **Tầng 4: Application Layer (Tầng ứng dụng):** Bao gồm các Software Components (SWC) chứa thuật toán điều khiển thuần túy (tính pin BMS, điều khiển chân ga VCU). SWC hoàn toàn độc lập với vi điều khiển và có thể tái sử dụng trên bất kỳ dòng xe nào.
+> Mục tiêu lớn nhất là **tách code nghiệp vụ xe khỏi con chip cụ thể** để tái sử dụng qua nhiều đời xe và nhiều hãng chip:
+> 1. **Microcontroller & ECU Hardware:** Con chip thật (ARM, TriCore) và linh kiện trên mạch (CAN transceiver, EEPROM ngoài).
+> 2. **BSW (Basic Software):** Chia 3 lớp — `MCAL` (chạm thanh ghi chip), `ECU Abstraction` (trừu tượng hóa mạch bo), `Service Layer` (OS, mạng CAN, chẩn đoán UDS, lưu Flash) + kênh `CDD` cho ngoại vi đặc thù cần tốc độ siêu cao.
+> 3. **RTE (Runtime Environment):** Lớp keo sinh tự động từ ARXML; trên Linux/RTOS bạn tự dùng queue/mutex để các module nói chuyện với nhau, còn ở AUTOSAR **RTE tự sinh toàn bộ hàm giao tiếp đó** (`Rte_Read`, `Rte_Write`, `Rte_Call`), tự lo khóa bảo vệ dữ liệu và định tuyến nội bộ RAM hay qua CAN.
+> 4. **Application (SWC):** Chỉ chứa thuật toán điều khiển xe (BMS, VCU, túi khí), hoàn toàn không biết mình đang chạy trên chip STM32 hay Infineon.
 
 ---
 
-#### ❓ Câu 2: Tại sao trong các dự án AUTOSAR thực tế, kỹ sư tuyệt đối không được phép chỉnh sửa trực tiếp vào file mã nguồn do RTE sinh ra?
+#### ❓ Câu 2: Thấy file `Rte.c` chỉ là code C bình thường, nếu cần sửa nhanh 1 dòng bug trong đó cho kịp deadline thì có sửa tay trực tiếp được không?
 > 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
-> Có 3 lý do kỹ thuật sống còn:
-> 1. **Bị ghi đè hoàn toàn (Overwritten):** RTE là mã nguồn sinh tự động từ file cấu hình ARXML. Mỗi khi có thay đổi trong hệ thống (thêm signal, đổi chu kỳ task), công cụ sinh mã (DaVinci/EB tresos) sẽ xóa sạch và gen lại toàn bộ file `Rte.c` / `Rte.h` $\rightarrow$ Mọi dòng code sửa tay sẽ mất trắng.
-> 2. **Vi phạm nguyên tắc "Single Source of Truth" & Trượt chuẩn ASPICE / ISO 26262:** File ARXML là bản thiết kế hệ thống gốc duy nhất. Nếu sửa code C mà không sửa trong ARXML, thiết kế và thực thi sẽ bị sai lệch $\rightarrow$ Bị đánh trượt kiểm toán an toàn (Audit Fail).
-> 3. **Gây lỗi ẩn trong nhóm (Silent Team Bugs):** Khi các thành viên trong team pull code về và bấm Generate trên máy của họ, mã nguồn sẽ bị khôi phục về trạng thái ARXML ban đầu, làm phát sinh lỗi crash không rõ nguyên nhân.
+> **Tuyệt đối không!** Có 3 lý do thực tế:
+> 1. **Mất sạch code khi Generate lại:** `Rte.c` / `Rte.h` là file sinh tự động từ ARXML. Chỉ cần đồng nghiệp thêm một signal rồi bấm Generate trên DaVinci/EB tresos là mọi dòng sửa tay bị ghi đè sạch.
+> 2. **Lệch thiết kế gốc (Single Source of Truth):** Thiết kế hệ thống nằm ở ARXML; sửa tay trong C làm bản thiết kế và code chạy thực tế vênh nhau, chắc chắn trượt đánh giá ASPICE / ISO 26262.
+> 3. **Lỗi ẩn khó tìm trong team:** Người khác pull về bấm Generate sẽ làm bug cũ tái xuất hiện hoặc đổi hành vi bất ngờ. Muốn sửa phải sửa ở ARXML rồi Generate lại.
 
 ---
 
-#### ❓ Câu 3: Hãy giải thích ý nghĩa viết tắt của các thuật ngữ cốt lõi: AUTOSAR, BSW, RTE, SWC, VFB, MCAL.
+#### ❓ Câu 3: Khi mới đọc tài liệu gặp cả rừng từ viết tắt (`BSW`, `RTE`, `SWC`, `VFB`, `MCAL`), em liên hệ thế nào với kiến thức nhúng bình thường cho dễ nhớ?
 > 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
-> * **AUTOSAR:** *AUTOmotive Open System ARchitecture* (Kiến trúc hệ thống mở cho ngành công nghiệp ô tô).
-> * **BSW:** *Basic Software* (Phần mềm cơ bản cung cấp các dịch vụ hệ điều hành, mạng, lưu trữ, chẩn đoán).
-> * **RTE:** *Runtime Environment* (Môi trường thực thi trung gian sinh mã tự động trên từng ECU).
-> * **SWC:** *Software Component* (Thành phần phần mềm ứng dụng chứa logic nghiệp vụ).
-> * **VFB:** *Virtual Functional Bus* (Bus chức năng ảo ở mức thiết kế toàn xe).
-> * **MCAL:** *Microcontroller Abstraction Layer* (Tầng trừu tượng hóa vi điều khiển, chứa các driver trực tiếp chạm thanh ghi chip).
+> * **`MCAL`** $\approx$ HAL / Driver thanh ghi của hãng chip (GPIO, ADC, CAN, Flash).
+> * **`BSW`** $\approx$ Toàn bộ phần hạ tầng (Driver + OS + Network stack + Storage + Diagnostic).
+> * **`SWC`** $\approx$ Các module/task nghiệp vụ ứng dụng của sản phẩm.
+> * **`VFB`** $\approx$ Sơ đồ kết nối logic giữa các SWC trên giấy ở giai đoạn thiết kế, chưa quan tâm chúng nằm chung hay khác ECU.
+> * **`RTE`** $\approx$ Bộ khung IPC/API được sinh code thật để hiện thực hóa VFB xuống từng ECU cụ thể.
 
 ---
 
@@ -1679,7 +1679,7 @@ void Fan_Control_Runnable(void)
 > | **Mô hình tương tác** | **Data-Oriented (Hướng dữ liệu):** Truyền nhận dữ liệu đo lường, trạng thái tín hiệu. | **Operation-Oriented (Hướng hành vi/dịch vụ):** Gọi hàm thực thi một dịch vụ cụ thể. |
 > | **Quan hệ gửi - nhận** | **1-to-Many (Broadcast):** Một SWC gửi, nhiều SWC khác có thể cùng nhận. | **1-to-1 hoặc Many-to-1:** Nhiều Client có thể gọi tới 1 Server cụ thể. |
 > | **Cơ chế thực thi** | **Bất đồng bộ (Asynchronous / Non-blocking):** Sender ghi dữ liệu vào buffer rồi tiếp tục chạy, không chờ Receiver. | Hỗ trợ cả **Đồng bộ (Synchronous - Client đợi Server trả về)** và **Bất đồng bộ (Asynchronous)**. |
-> | **API RTE sinh ra** | `Rte_Write_<Port>_<Data>()`<br>`Rte_Read_<Port>_<Data>()` | `Rte_Call_<Port>_<Operation>()`<br>`Rte_Result_<Port>_<Operation>()` |
+> | **API RTE sinh ra** | `Rte_Write_<Port>_<Data>`<br>`Rte_Read_<Port>_<Data>` | `Rte_Call_<Port>_<Operation>`<br>`Rte_Result_<Port>_<Operation>` |
 > | **Ví dụ thực tế** | Gửi tốc độ xe (*VehicleSpeed*), nhiệt độ pin (*BatteryTemp*). | Yêu cầu ghi bộ nhớ (`NvM_WriteBlock`), kiểm tra mã an toàn (`Dcm_GetSeed`). |
 
 ---
@@ -1703,16 +1703,16 @@ void Fan_Control_Runnable(void)
 >      * `System.arxml`: Mô tả toàn bộ mạng lưới xe, danh sách ECU, khung truyền CAN và tín hiệu.
 >      * `SWCD.arxml` (*Software Component Description*): Mô tả cấu trúc các cổng Port, Interface, Runnables, Events của ứng dụng.
 >      * `BSWMD.arxml` (*BSW Module Description*): Mô tả các tham số cấu hình của từng module BSW.
->   3. **Đầu vào của Code Generator:** Các công cụ sinh mã (Vector DaVinci, EB tresos, ArGen) đọc các file ARXML này để tự động sinh ra toàn bộ mã nguồn C tĩnh (`Rte.c`, `Os_Cfg.c`, `Com_PbCfg.c`) đảm bảo tính xác định (*Compile-time Determinism*).
+>   3. **Đầu vào của Code Generator:** Các công cụ sinh mã (Vector DaVinci, EB tresos, hoặc generator nội bộ) đọc các file ARXML này để tự động sinh ra toàn bộ mã nguồn C tĩnh (`Rte.c`, `Os_Cfg.c`, `Com_PbCfg.c`) đảm bảo tính xác định (*Compile-time Determinism*).
 
 ---
 
 ### 🔴 LEVEL 3: EXPERT (Senior / Lead / Architect)
 
-#### ❓ Câu 7: Trình bày sự khác biệt giữa Implicit IRV và Explicit IRV trong SWC. Tại sao trong hệ thống sử dụng Preemptive OS, Implicit IRV lại đảm bảo tính toàn vẹn dữ liệu (Data Consistency)?
+#### ❓ Câu 7: Ở FreeRTOS/Linux khi chia sẻ biến giữa 2 hàm chạy ở 2 độ ưu tiên khác nhau, em hay tự khóa Mutex/ngắt. Sang AUTOSAR, trong cùng 1 SWC có hai loại IRV (Implicit vs Explicit) — tại sao dùng Implicit IRV lại không cần tự khóa ngắt mà vẫn tránh được rách dữ liệu (Data Tearing)?
 > 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
 > * **Khái niệm IRV (*Inter-Runnable Variable*):** Là cơ chế chia sẻ dữ liệu giữa các Runnable thuộc **cùng một SWC**.
-> * **Explicit IRV:** Các Runnable đọc/ghi trực tiếp vào biến dùng chung tại thời điểm gọi API `Rte_IrvRead()` / `Rte_IrvWrite()`.
+> * **Explicit IRV:** Các Runnable đọc/ghi trực tiếp vào biến dùng chung tại thời điểm gọi API `Rte_IrvRead` / `Rte_IrvWrite`.
 >   * *Rủi ro:* Nếu Runnable A (ưu tiên thấp) đang đọc dở 4 bytes của một biến 32-bit thì bị Runnable B (ưu tiên cao) ngắt quãng (preempt) và ghi đè giá trị mới $\rightarrow$ Runnable A khi chạy tiếp sẽ đọc ra 2 byte cũ + 2 byte mới (**Lỗi xé dữ liệu - Data Tearing / Inconsistency**).
 > * **Implicit IRV (Nguyên lý Copy-in / Copy-out):**
 >   * Khi Runnable A bắt đầu chạy, RTE tự động chụp một bản sao cục bộ (**Snapshot copy-in**) của biến vào Stack/Local RAM của Runnable đó.
@@ -1753,7 +1753,7 @@ void Fan_Control_Runnable(void)
 > 
 > * **Giải thích:** RTE hoạt động như một bộ điều phối luồng thông minh:
 >   * Với **Receiver 1 (Intra-ECU):** RTE xử lý nội bộ qua vùng nhớ RAM dùng chung (Shared RAM buffer) với thời gian thực thi gần như tức thì (~0.1 us).
->   * Với **Receiver 2 (Inter-ECU):** RTE gọi API `Com_SendSignal()`. Module `COM` đóng gói signal vào I-PDU $\rightarrow$ chuyển sang `PduR` định tuyến $\rightarrow$ chuyển sang `CanIf` kiểm tra trạng thái Controller $\rightarrow$ gọi `Can_Write()` để đưa dữ liệu vào Mailbox của chip CAN $\rightarrow$ bắn ra mạng dây CAN tới ECU từ xa.
+>   * Với **Receiver 2 (Inter-ECU):** RTE gọi API `Com_SendSignal`. Module `COM` đóng gói signal vào I-PDU $\rightarrow$ chuyển sang `PduR` định tuyến $\rightarrow$ chuyển sang `CanIf` kiểm tra trạng thái Controller $\rightarrow$ gọi `Can_Write` để đưa dữ liệu vào Mailbox của chip CAN $\rightarrow$ bắn ra mạng dây CAN tới ECU từ xa.
 
 ---
 
@@ -1779,6 +1779,35 @@ void Fan_Control_Runnable(void)
 > 3. **`NvM` (Non-Volatile Memory Manager):** `EcuM` kích hoạt lệnh `NvM_WriteAll()` để lưu toàn bộ các thông số căn chỉnh, dữ liệu Odometer, DTC và trạng thái hệ thống từ RAM xuống Flash/EEPROM.
 > 4. **`CanSM` / `CanIf` / `CanTrcv`:** Chuyển bộ điều khiển CAN Controller về chế độ `SLEEP` và chuyển chip CAN Transceiver ngoài về chế độ `STANDBY/SLEEP` có bật tính năng bắt ngắt đánh thức (*Bus Wakeup Enabled*).
 > 5. **`EcuM` (ECU State Manager):** Thực hiện chuỗi `EcuM_GoHalt()` hoặc `EcuM_GoPoll()` $\rightarrow$ Tắt các nguồn xung Clock ngoại vi không dùng $\rightarrow$ Gọi xuống MCAL `Mcu_SetMode(MCU_MODE_SLEEP)` để đưa CPU vào trạng thái dừng tiêu thụ dòng điện thấp (< 1mA).
+
+---
+
+#### ❓ Câu 11: Trong giao tiếp Client-Server của RTE, khi nào ta dùng lời gọi đồng bộ (Synchronous) và khi nào bắt buộc dùng bất đồng bộ (Asynchronous)? Khác gì với việc gọi hàm bình thường trong C?
+> 💡 **Gợi ý trả lời chuẩn phỏng vấn (góc nhìn chuyển từ RTOS/C sang AUTOSAR):**
+> * Trong C thường, gọi hàm là chạy thẳng vào thân hàm đó. Trong AUTOSAR, Server SWC có thể nằm ở Task ưu tiên khác hoặc thậm chí ở nhân CPU khác.
+> * **Synchronous (`Rte_Call`):** Client dừng chờ Server chạy xong và trả kết quả ngay. Chỉ nên dùng cho tác vụ cực nhanh (< vài chục micro-giây) như đọc/tính toán tức thời hoặc gọi dịch vụ không đụng phần cứng chậm; nếu Server phải chờ Flash hoặc mạng, Client sẽ bị treo theo và lỡ hạn thời gian thực.
+> * **Asynchronous:** Client gọi `Rte_Call` để gửi yêu cầu rồi thoát ra làm việc khác; khi Server xử lý xong sẽ trả kết quả qua sự kiện đánh thức Runnable hoặc Client gọi `Rte_Result` ở chu kỳ sau để lấy kết quả — rất giống mô hình tách Request/Callback trong hệ thống bất đồng bộ.
+
+---
+
+#### ❓ Câu 12: Nếu một dự án cần đọc một cảm biến siêu âm hoặc điều khiển mạch kích công suất đòi hỏi độ trễ nano-giây mà kiến trúc chuẩn AUTOSAR đi qua nhiều tầng (`SWC -> RTE -> IoHwAb -> MCAL`) bị chậm quá, ta có cách nào hợp chuẩn không?
+> 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
+> * AUTOSAR cho phép một ngoại lệ hợp chuẩn là **Complex Device Driver (CDD)**.
+> * CDD là module đặc biệt nằm xuyên tầng: phía dưới nó được phép truy cập trực tiếp thanh ghi phần cứng / ngắt Cat 1 / DMA để đạt tốc độ cực nhanh (như điều khiển kim phun xăng, đánh lửa, cảm biến đặc thù chưa có chuẩn MCAL), còn phía trên nó vẫn cung cấp Port chuẩn để giao tiếp qua RTE với các SWC khác mà không phá vỡ cấu trúc toàn hệ thống.
+
+---
+
+#### ❓ Câu 13: Làm C bình thường muốn hai file nói chuyện với nhau chỉ cần `#include "module_b.h"` rồi gọi hàm. Sao AUTOSAR lại bày ra cả **Port**, **Interface** rồi **Data Element** rườm rà thế?
+> 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
+> * `#include` trực tiếp làm hai file dính chặt vào nhau về mặt biên dịch: đổi tên hàm hay đổi vị trí ECU chạy module B là phải sửa code của A.
+> * AUTOSAR tách **Interface** (bản hợp đồng mô tả dữ liệu là gì, kiểu gì) khỏi **Port** (điểm cắm P-Port cấp dữ liệu / R-Port nhận dữ liệu trên từng SWC). Nhờ vậy cùng một Interface tốc độ xe có thể cắm cho nhiều SWC khác nhau, và khi ghép nối toàn xe ở tầng System/ECU Extract, kỹ sư tích hợp chỉ cần nối dây giữa các Port trong ARXML rồi để RTE tự sinh code kết nối (nội bộ RAM hay qua CAN) mà không đụng vào code C của SWC.
+
+---
+
+#### ❓ Câu 14: Khi xe đỗ qua đêm, làm sao ECU vẫn ngủ tiết kiệm điện mà chỉ cần bấm khóa cửa từ xa hoặc cắm máy chẩn đoán là nó thức dậy kịp nhận gói tin CAN đầu tiên?
+> 💡 **Gợi ý trả lời chuẩn phỏng vấn:**
+> * Lúc ngủ sâu, MCU tắt xung clock chính nên bản thân CPU không chạy code kiểm tra CAN. Nhiệm vụ canh gác được giao cho mạch phần cứng: chân RX của **CAN Transceiver** (hoặc chân ngắt ngoài ICU nối vào đường bus) vẫn giữ nguồn cấp thường trực ở chế độ chờ dòng cực thấp.
+> * Khi có xung cạnh xuống đầu tiên của khung CAN trên dây bus, Transceiver phát tín hiệu đánh thức (`Wakeup`) kéo ngắt đánh thức MCU $\rightarrow$ `EcuM` kiểm tra nguồn đánh thức (`EcuM_ValidateWakeupEvent`) $\rightarrow$ `ComM` yêu cầu chế độ `FULL_COMMUNICATION` $\rightarrow$ bật lại bộ điều khiển CAN và hệ thống thức dậy giao tiếp bình thường.
 
 ---
 
